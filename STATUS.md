@@ -1,6 +1,6 @@
 # Living status
 
-Updated 2026-12-09. Objective: full upstream parity; **not achieved**. Hardware validation: **pending and not authorized**.
+Updated 2026-12-09. **PAUSED at the user’s explicit request.** Objective: full upstream parity; **not achieved**. Hardware validation: **pending and not authorized**.
 
 ## Completed evidence
 
@@ -16,9 +16,15 @@ Updated 2026-12-09. Objective: full upstream parity; **not achieved**. Hardware 
 - Cross-built CHDK r5560 + r6092 100c source with the SHA-pinned GCC 10 toolchain. `fir` completed and generated local DISKBOOT.BIN; this is not an M-Film-integrated or hardware-validated firmware. Tracked compatibility patches select ARMv5TE/common symbols and remove an obsolete loader linker flag.
 - Root `.git` is read-only under workspace policy. Milestone commits use `build/history.git` with this directory as work tree; original Git metadata stays unchanged.
 
-## Active work
+## Resume point
 
-Run host regression and asset-generation checks; prepare cross-build and exact API compatibility; implement DNG input and roll/capture adapters; measure peak memory; add camera diagnostics. PARITY.md must distinguish reused source from validated behavior.
+Implementation paused after the user requested it. Public repository: https://github.com/abdillahinur/mfilm-powershot. The two verified milestones preceding this checkpoint are `10761b5` (audit) and `03b6fed` (host/DNG). The last full host run passed 11 tests. The latest target driver also completed a CHDK baseline build successfully.
+
+The checkpoint adds a SHA-verified toolchain installer for macOS ARM64/Linux x64, a repeatable CHDK baseline build driver/report, staged CHDK compatibility patches, LUT cache preservation across restaging, and a CI workflow. CI has not yet been observed remotely and must not be described as passing. These build/CI changes need review on resume. In particular, ensure fresh upstream clones are checked out at the audited pin before running tools/audit.py when upstream HEAD has advanced.
+
+A small MIT printf implementation was downloaded and copied into third_party/printf while preparing target C-library compatibility; it is not linked by any build yet. It is pinned at mpaland/printf commit `2b2507fbfffe16103d5b97182787b037fbb58cc6`, with its original LICENSE. No M-Film CHDK module or resident capture/HUD integration exists yet.
+
+Next: inspect CI results; update parity rows with the existing test evidence; implement and test CHDK module/HAL compatibility; finish DNG discovery and bad-pixel correction; implement capture/roll persistence/log integration; add host demonstration and remaining regression suites; measure memory and prepare diagnostics. Keep physical tests pending until authorized. Do not resume implementation until the user asks.
 
 ## Blockers / limitations
 

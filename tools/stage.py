@@ -40,10 +40,19 @@ def stage_mfilm(fetch=False):
         return dest
     if dest.exists():
         import shutil
+        cache=ROOT/'build/cache/filmluts'
+        old=dest/'ml-dev/films/luts/filmluts'
+        if old.exists():
+            cache.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copytree(old,cache,dirs_exist_ok=True)
         shutil.rmtree(dest)
     archive(repo, lock["commit"], dest)
     for patch in patches:
         subprocess.run(["git", "apply", "--unsafe-paths", str(patch)], cwd=dest, check=True)
+    cache=ROOT/'build/cache/filmluts'
+    if cache.exists():
+        import shutil
+        shutil.copytree(cache,dest/'ml-dev/films/luts/filmluts',dirs_exist_ok=True)
     marker.write_text(stamp)
     return dest
 
@@ -65,10 +74,16 @@ def stage_chdk(fetch=False):
     ensure_repo(repo, lock["mirror_url"], lock["base_commit"], fetch)
     dest = ROOT / "build/chdk"
     marker = dest / ".stage-pin"
-    stamp = lock["base_commit"] + "+" + lock["port_commit"]
+    patches=sorted((ROOT/'patches/chdk').glob('*.patch'))
+    stamp = lock["base_commit"] + "+" + lock["port_commit"]+'\n'+'\n'.join(hashlib.sha256(p.read_bytes()).hexdigest() for p in patches)
+    if marker.exists() and marker.read_text()!=stamp:
+        import shutil
+        shutil.rmtree(dest)
     if not marker.exists():
         archive(repo, lock["base_commit"], dest)
         archive(repo, lock["port_commit"], dest, ("platform/ixus285_elph360hs/sub/100c",))
+        for patch in patches:
+            subprocess.run(['git','apply','--unsafe-paths',str(patch)],cwd=dest,check=True)
         marker.write_text(stamp)
     elif marker.read_text() != stamp:
         raise SystemExit("CHDK stage pin differs; remove build/chdk before restaging")

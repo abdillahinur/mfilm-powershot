@@ -9,3 +9,5 @@ Film-Luts by Yahia Angelo exports the G'MIC tables; its packaging is MIT. Fetch 
 Barlow by Jeremy Tribby is SIL OFL 1.1 (`ml-dev/filmos/fonts/OFL.txt`); retain this alongside generated font data. The upstream site also contains Noto Sans Thai under OFL and has its own license. Film names/art are descriptive, with the upstream non-affiliation notice. No new brand assets are substituted.
 
 xPack GNU Arm Embedded GCC and its bundled libraries/tools carry their own licenses in the downloaded distribution; compiler installation is local and is not a firmware runtime dependency. Host Python dependencies are numpy, Pillow, and rawpy, with their upstream licenses retained by their packages. Darkrooms is closed source and has no source/code included here. Its application releases are inventory evidence only.
+
+`third_party/printf` contains the unchanged MIT-licensed mpaland/printf sources at commit `2b2507fbfffe16103d5b97182787b037fbb58cc6` (https://github.com/mpaland/printf). Original LICENSE is adjacent. Copied while preparing CHDK bounded formatting compatibility; not linked yet.
