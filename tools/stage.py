@@ -48,6 +48,17 @@ def stage_mfilm(fetch=False):
     return dest
 
 
+def stage_reference(fetch=False):
+    lock=LOCK['mfilm']; repo=ROOT/'upstream-mfilm'; dest=ROOT/'build/reference'
+    ensure_repo(repo,lock['url'],lock['commit'],fetch)
+    marker=dest/'.stage-pin'
+    if not marker.exists():
+        archive(repo,lock['commit'],dest); marker.write_text(lock['commit'])
+    elif marker.read_text()!=lock['commit']:
+        raise SystemExit('Reference source pin differs; remove build/reference')
+    return dest
+
+
 def stage_chdk(fetch=False):
     lock = LOCK["chdk"]
     repo = ROOT / "build/chdk-source"
@@ -68,5 +79,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--chdk", action="store_true")
+    ap.add_argument("--reference", action="store_true")
     args = ap.parse_args()
-    print(stage_chdk(args.fetch) if args.chdk else stage_mfilm(args.fetch))
+    print(stage_chdk(args.fetch) if args.chdk else stage_reference(args.fetch) if args.reference else stage_mfilm(args.fetch))

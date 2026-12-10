@@ -23,6 +23,19 @@ The reference simulator runs from `build/mfilm/ml-dev/filmos/sim`; its scene fil
 
 The locked xPack cross compiler is installed only under build/toolchain. The old CHDK build has compiler and host portability constraints; the port records needed flags and failures. Never replace missing firmware stubs with guessed addresses. A failed target link is a blocker, not a reason to disable core features or CRC checks silently.
 
+The composite CHDK baseline compiled successfully with `OPT_USE_GCC_EABI=1`, `OPT_GEN_STUBS=` (no firmware dump), the tracked GCC10/loader patches, and an existing `bin/` output directory. This does not yet link the M-Film engine into firmware. No generated firmware binary is committed or uploaded.
+
+## Local history in this workspace
+
+The workspace policy permits source writes but makes the original `.git` read-only. The working history is therefore a separate local Git directory:
+
+```sh
+git --git-dir=build/history.git --work-tree=. status
+git --git-dir=build/history.git --work-tree=. log --oneline
+```
+
+The user authorized pushes to their public `abdillahinur/mfilm-powershot` repository. Do not include build/downloads, firmware binaries, mock RAWs, camera images, or boot backups in Git history. Regular clones of the published repository use normal Git commands; this workaround is specific to this workspace.
+
 ## Physical validation
 
 Read HARDWARE.md and TESTING.md. Diagnostics are prepared locally; installation or execution requires explicit user authorization. Nothing in a build command writes a card, opens a disk device, flashes firmware, or connects to a camera.

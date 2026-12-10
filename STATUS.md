@@ -9,7 +9,12 @@ Updated 2026-12-09. Objective: full upstream parity; **not achieved**. Hardware 
 - Located canonical CHDK repository and forum provenance. Staged historical r5560 plus the imported 100c source at r6092, explicitly distinct from binary-equivalent source.
 - Built the unmodified complete host simulator, development reference, ARM unaligned-load reference, synthetic CR2 generator and grain test. Compiler produced two upstream float-promotion warnings in graintest.
 - Fetched all 59 external LUT inputs and passed their upstream SHA checks.
-- Added bounded heap accounting, CRC/generation-based two-slot state codec, host filesystem RAW protection and simulator adapters. Integration tests are being built; no unrun test is counted as passed.
+- Generated all 68 exact film tables: 53 LUT-derived, nine spektrafilm, six original looks (no `--plain` fallback).
+- Added bounded heap accounting, CRC/generation-based two-slot state codec, host filesystem RAW protection and simulator/developer adapters.
+- Passed host regression: all 29 scene frame/palette sequences match independently built unmodified upstream byte-for-byte; original grain tests pass; state tests cover 512 torn-write lengths and 512 corruptions, generation wrap, invalid bounds and memory admission.
+- Added strict 12/16-bit, little/big-endian, single-strip DNG ingress into the original development pipeline. Five DNG tests pass, including exact packed-sample recovery, malformed metadata rejection, identical 12/16-bit development and a CR2/DNG bridge within 4/4096 in linear light. These are synthetic tests, not camera calibration evidence.
+- Cross-built CHDK r5560 + r6092 100c source with the SHA-pinned GCC 10 toolchain. `fir` completed and generated local DISKBOOT.BIN; this is not an M-Film-integrated or hardware-validated firmware. Tracked compatibility patches select ARMv5TE/common symbols and remove an obsolete loader linker flag.
+- Root `.git` is read-only under workspace policy. Milestone commits use `build/history.git` with this directory as work tree; original Git metadata stays unchanged.
 
 ## Active work
 
@@ -18,7 +23,7 @@ Run host regression and asset-generation checks; prepare cross-build and exact A
 ## Blockers / limitations
 
 - Canonical SVN anonymous access returned 401; mirrored SVN history is available. Supplied 5560 binary/source equivalence is unproven, and multiple forum builds share that number.
-- Upstream CR2 input and lab filename discovery do not accept CHDK DNG yet.
+- DNG ingress is implemented locally; lab filename discovery and real capture integration still need DNG support. Unsupported correction opcodes, non-D65 matrices, nonidentity calibration, nonunit analog balance, unsupported CFA/orientation, multi-strip/compressed layouts and crops wider than 3:2 fail explicitly. The CHDK zero-bad-pixel opcode is accepted only when no zero samples occur; required bad-pixel correction remains an implementation blocker.
 - Original platform marks one palette stub as guessed, disables firmware CRC, and copies its color matrix from IXUS175. Those limitations require physical evidence, not assumptions.
 - Camera free heap, biggest allocation, display/palette behavior and capture hook timing have not been measured.
 - Magic Lantern resident capture/playback/HUD hooks need CHDK integration beyond a standalone module.
@@ -27,4 +32,4 @@ Run host regression and asset-generation checks; prepare cross-build and exact A
 
 ## Authorization boundary
 
-No push/publication, firmware flash, raw disk access, SD-card changes, camera commands, or camera scripts have occurred. Original source and boot backups stay unchanged. Continue local implementation and testing across independent milestones.
+The user subsequently authorized ongoing pushes as their GitHub account and selected a **public** repository. Authenticated account: `abdillahinur`; Git author: Abdillahi Nur. No firmware flash, raw disk access, SD-card changes, camera commands, or camera scripts have occurred. Original source and boot backups stay unchanged.

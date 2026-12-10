@@ -1,0 +1,146 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -17,6 +17,9 @@
+ #include "fos.h"
+ #include "fos_dev.h"
+ #include "fos_jpeg.h"
++#ifdef MF_DNG
++#include "mf_dng.h"
++#endif
+ #include <math.h>
+ #include <string.h>
+ 
+@@ -355,6 +358,11 @@
+     uint32_t bitbuf;
+     int vbits;
+ 
++#ifdef MF_DNG
++    /* PowerShot port, 2026-12-09: explicit DNG metadata, never EOS calibration. */
++    int dng_input;
++    struct mf_dng dng;
++#endif
+     /* the raw */
+     int raw_w, raw_h, orient;
+     int rphase;                         /* 1: the mosaic's red rows are the odd ones, see row_phase() */
+@@ -564,11 +572,38 @@
+     return 0;
+ }
+ 
++#ifdef MF_DNG
++static int dng_read(void *ctx, uint32_t at, void *out, int size)
++{
++    return read_at((struct fos_dev *)ctx, at, out, size);
++}
++static int parse_dng(struct fos_dev *d)
++{
++    if (!mf_dng_parse(&d->dng, dng_read, d)) return fail(d, d->dng.error);
++    if ((long)d->dng.crop_w * FOS_PRINT_H > (long)d->dng.crop_h * FOS_PRINT_W)
++        return fail(d, "DNG wider than 3:2 needs vertical letterbox support");
++    d->dng_input = 1;
++    d->wide = d->dng.width; d->high = d->dng.height; d->clrs = 1; d->bits = d->dng.bits;
++    d->orient = d->dng.orientation;
++    d->crop_l = d->dng.crop_l; d->crop_t = d->dng.crop_t;
++    d->crop_w = d->dng.crop_w; d->crop_h = d->dng.crop_h;
++    d->ob_l = d->ob_r = 0;
++    d->white = d->dng.white; d->xyz = d->dng.xyz;
++    memcpy(d->wb, d->dng.wb, sizeof(d->wb));
++    d->file_pos = (int)d->dng.offset; d->file_end = (int)(d->dng.offset + d->dng.bytes);
++    return 1;
++}
++#endif
++
+ static int parse_tiff(struct fos_dev *d)
+ {
+     uint8_t h[16];
+     if (!read_at(d, 0, h, 16)) return fail(d, "can't read the file");
++#ifdef MF_DNG
++    if (h[0] != 'I' || h[1] != 'I' || h[8] != 'C' || h[9] != 'R') return parse_dng(d);
++#else
+     if (h[0] != 'I' || h[1] != 'I' || h[8] != 'C' || h[9] != 'R') return fail(d, "not a CR2 file");
++#endif
+     unsigned ifd0 = u32le(h + 4), raw_ifd = u32le(h + 12);
+     unsigned o = tiff_tag(d, ifd0, 0x0112, 0);
+     d->orient = o >= 1 && o <= 8 ? (int) o : 1;
+@@ -700,6 +735,9 @@
+ 
+ static int parse_ljpeg(struct fos_dev *d)
+ {
++#ifdef MF_DNG
++    if (d->dng_input) return 1;
++#endif
+     const int HDR = 2048;
+     uint8_t *hdr = fos_port_alloc(HDR);         /* not on the film OS task's small stack */
+     if (!hdr) return fail_mem(d, HDR);
+@@ -850,10 +888,16 @@
+     }
+     if (d->ob_r > d->crop_l - 20) d->ob_r = d->crop_l - 20;
+     d->rphase = row_phase(d->raw_w, d->raw_h);
++#ifdef MF_DNG
++    if (d->dng_input) d->rphase = d->dng.rphase;
++#endif
+     int portrait = d->orient == 6 || d->orient == 8;
+     d->rows_axis_x = portrait;
+     d->oh = FOS_PRINT_H;
+     d->ow = portrait ? FOS_PRINT_H * FOS_PRINT_H / FOS_PRINT_W : FOS_PRINT_W;
++#ifdef MF_DNG
++    if (d->dng_input) d->ow = portrait ? FOS_PRINT_H * d->crop_h / d->crop_w : FOS_PRINT_H * d->crop_w / d->crop_h;
++#endif
+     d->ox0 = (FOS_PRINT_W - d->ow) / 2;
+ 
+     d->rowoff = fos_port_alloc(d->raw_h * 4);
+@@ -939,8 +983,12 @@
+     memset(d->sums, 0, FOS_PRINT_W * FOS_PRINT_H * 3 * 4);
+     /* the top half of the raw range in WBINS bins (8 raw values each at 14
+      * bits); without the memory for it the frame clips at WHITE_LEVEL */
+-    d->wbase = 1 << (d->bits - 1);
+-    d->wshift = d->bits > 11 ? d->bits - 11 : 0;
++    int histbits = d->bits;
++#ifdef MF_DNG
++    if (d->dng_input) { histbits = 1; while (histbits < 16 && (1 << histbits) <= d->white) histbits++; }
++#endif
++    d->wbase = 1 << (histbits - 1);
++    d->wshift = histbits > 11 ? histbits - 11 : 0;
+     d->whist = fos_port_alloc(3 * WBINS * 4);
+     if (d->whist) memset(d->whist, 0, 3 * WBINS * 4);
+     /* the bigger print, the size asked for or the next one down that the
+@@ -1586,6 +1634,19 @@
+         if (k <= 0) { fail(d, "RAW slices don't add up"); return; }
+         if (k > UNPACK) k = UNPACK;
+         if (k > d->total - d->done) k = (int) (d->total - d->done);
++#ifdef MF_DNG
++        if (d->dng_input)
++        {
++            int bytes = k * d->bits / 8;
++            uint32_t at = d->dng.offset + (uint32_t)d->done * (unsigned)d->bits / 8;
++            if (!read_at(d, at, d->buf, bytes) || !mf_dng_unpack(&d->dng, d->buf, bytes, s, k))
++            { fail(d, "truncated/invalid DNG samples"); return; }
++            if (d->dng.reject_zero)
++                for (int i = 0; i < k; i++) if (!s[i])
++                { fail(d, "DNG bad-pixel correction required but not implemented"); return; }
++        }
++        else
++#endif
+         unpack(d, s, k);
+         scatter(d, s, k);
+         /* the last of each component, for the next ones' prediction */
+@@ -1694,6 +1755,10 @@
+     inv[2][2] = (m[0][0] * m[1][1] - m[0][1] * m[1][0]) / det;
+ 
+     float black = d->black_n ? (float) d->black_sum / (float) d->black_n : 2048;
++#ifdef MF_DNG
++    if (d->dng_input) black = d->dng.black16 / 16.0f;
++    else
++#endif
+     if (black < 0 || black > d->white / 2) black = 2048;     /* a damaged file */
+     d->black16 = (int) (black * 16 + 0.5f);
+     /* a blown pixel is neutral when every colour is cut at what the least
+@@ -3243,6 +3308,9 @@
+                     return fail(d, "no colour table for this film on the card");
+                 }
+                 decode(d, 1 << 14);
++#ifdef MF_DNG
++                if (d->err) return -1;
++#endif
+                 if (d->done >= d->total)
+                 {
+                     fos_port_close(d->f);

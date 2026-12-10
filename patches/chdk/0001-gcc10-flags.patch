@@ -1,0 +1,9 @@
+--- a/arm_rules.inc
++++ b/arm_rules.inc
+@@ -181,3 +181,6 @@
+ # Define empty recipes for source files (including the makefiles)
+ # to prevent make from trying implicit rules to create them. Speeds up build process
+ $(topdir)arm_rules.inc: ;
++
++# PowerShot port host toolchain compatibility, 2026-12-09.
++CFLAGS += -march=armv5te -mtune=arm946e-s -fcommon -fno-tree-loop-distribute-patterns

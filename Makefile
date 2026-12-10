@@ -3,8 +3,10 @@ PYTHON ?= python3
 all: host
 stage:
 	$(PYTHON) tools/stage.py
+	$(PYTHON) tools/stage.py --reference
 host: stage
 	$(MAKE) -C build/mfilm/ml-dev/filmos/sim out/sim out/devtest out/devtest-arm out/mkcr2 out/graintest
+	$(MAKE) -C build/reference/ml-dev/filmos/sim out/sim out/devtest out/devtest-arm out/mkcr2 out/graintest
 	$(PYTHON) tools/build_host.py
 fetch-assets: stage
 	$(PYTHON) build/mfilm/ml-dev/films/getluts.py
