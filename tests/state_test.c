@@ -27,9 +27,11 @@ int main(void)
     assert(mf_state_choose(x,sizeof(x),y,sizeof(y),&b,68)==1);
     a.roll.film=68; mf_state_encode(&a,y); assert(!mf_state_decode(&b,y,sizeof(y),68));
     a.roll.film=0; a.settings[FS_SCR_WARM]=7; mf_state_encode(&a,y); assert(!mf_state_decode(&b,y,sizeof(y),68));
-    mf_memory.limit=100; void *p=mf_alloc(60); assert(p);
+    mf_memory.limit=mf_allocation_charge(60)+mf_allocation_charge(40); void *p=mf_alloc(60); assert(p);
     assert(!mf_alloc(41) && mf_memory.live==60 && mf_memory.failures==1);
     void *q=mf_alloc(40); assert(q && mf_memory.peak==100); mf_free(p); mf_free(q); mf_free(NULL);
-    assert(mf_memory.live==0 && !mf_alloc(-1));
+    assert(mf_memory.live==0 && mf_memory.live_charged==0 && !mf_alloc(-1));
+    mf_memory.block_limit=mf_allocation_charge(31); assert(!mf_alloc(32));
+    p=mf_alloc(31); assert(p); mf_free(p);
     puts("state: 512 truncations, 512 corruptions, generation wrap, invalid bounds, memory admission passed");
 }

@@ -1,0 +1,85 @@
+--- a/ml-dev/filmos/fos_ui.c
++++ b/ml-dev/filmos/fos_ui.c
+@@ -710,28 +710,28 @@
+ /* how long frames take: drawing, copying to the screen, and the rest
+  * between them. A slow camera gets simpler canisters rather than a
+  * stuttering shelf. */
+-static struct fos_stat stat;
++static struct fos_stat ui_stats;
+ static int stat_since, frame_end;
+ 
+ static void frame_stats(int draw_ms, int present_ms)
+ {
+     static int slow, quick;
+-    stat.frames++;
+-    stat.cans_ms += ui_cans_ms;
++    ui_stats.frames++;
++    ui_stats.cans_ms += ui_cans_ms;
+     ui_cans_ms = 0;
+-    stat.draw_ms += draw_ms;
+-    stat.present_ms += present_ms;
+-    if (draw_ms + present_ms > stat.worst_ms) stat.worst_ms = draw_ms + present_ms;
++    ui_stats.draw_ms += draw_ms;
++    ui_stats.present_ms += present_ms;
++    if (draw_ms + present_ms > ui_stats.worst_ms) ui_stats.worst_ms = draw_ms + present_ms;
+     frame_end = fos_port_ms();
+     if (ui_now - stat_since < 1000) return;
+-    fos_port_stat(&stat);
+-    int avg = (stat.draw_ms + stat.present_ms) / stat.frames;
++    fos_port_stat(&ui_stats);
++    int avg = (ui_stats.draw_ms + ui_stats.present_ms) / ui_stats.frames;
+     if (avg > 50) { slow++; quick = 0; }
+     else if (avg < 26) { quick++; slow = 0; }
+     else slow = quick = 0;
+     if (slow >= 1 && fos_can_quality > 0) { fos_can_quality--; slow = 0; }
+     if (quick >= 3 && fos_can_quality < 2) { fos_can_quality++; quick = 0; }
+-    memset(&stat, 0, sizeof(stat));
++    memset(&ui_stats, 0, sizeof(ui_stats));
+     stat_since = ui_now;
+ }
+ 
+@@ -788,7 +788,7 @@
+     int last = fos_port_ms();
+     int boot_t = 0;
+     int opened = 0;
+-    memset(&stat, 0, sizeof(stat));
++    memset(&ui_stats, 0, sizeof(ui_stats));
+     stat_since = frame_end = 0;
+     while (!quit)
+     {
+@@ -796,7 +796,7 @@
+         int dt = fos_clamp(now - last, 0, 60);
+         last = now;
+         /* the rest after the last animated frame, slept or taken by others */
+-        if (frame_end) { stat.rest_ms += now - frame_end; frame_end = 0; }
++        if (frame_end) { ui_stats.rest_ms += now - frame_end; frame_end = 0; }
+         ui_now = now;
+ 
+         if (fos_port_abort())
+@@ -881,7 +881,7 @@
+             ui_clobbered = 1;
+             fos_port_present(cv->px, FOS_W, 0, FOS_H);
+             cv_on_screen = 1;
+-            if (!opened) { opened = 1; stat.open_ms = fos_port_ms() - t_open; }
++            if (!opened) { opened = 1; ui_stats.open_ms = fos_port_ms() - t_open; }
+             dmg_y0 = FOS_H; dmg_y1 = 0;
+             fos_port_sleep(frame_rest(now));
+             continue;
+@@ -916,7 +916,7 @@
+             {
+                 fos_port_present(cv->px + dmg_y0 * FOS_W, FOS_W, dmg_y0, dmg_y1);
+                 if (dmg_y0 == 0 && dmg_y1 == FOS_H) cv_on_screen = 1;
+-                if (!opened) { opened = 1; stat.open_ms = fos_port_ms() - t_open; }
++                if (!opened) { opened = 1; ui_stats.open_ms = fos_port_ms() - t_open; }
+             }
+             dmg_y0 = FOS_H; dmg_y1 = 0;
+             go_shown = 1;
+@@ -925,7 +925,7 @@
+             frame_stats(t_present - t_draw, fos_port_ms() - t_present);
+         fos_port_sleep(moving || in_tr ? frame_rest(now) : 40);
+     }
+-    if (stat.frames || stat.open_ms) fos_port_stat(&stat);     /* the last part second */
++    if (ui_stats.frames || ui_stats.open_ms) fos_port_stat(&ui_stats);     /* the last part second */
+     if (screen == SCR_SHELF) shelf_leave();
+     if (screen == SCR_DEVELOP) develop_leave();
+     if (screen == SCR_PRINTS) prints_leave();

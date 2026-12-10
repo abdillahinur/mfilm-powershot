@@ -25,6 +25,10 @@ The locked xPack cross compiler is installed only under build/toolchain. The old
 
 The composite CHDK baseline compiled successfully with `OPT_USE_GCC_EABI=1`, `OPT_GEN_STUBS=` (no firmware dump), the tracked GCC10/loader patches, and an existing `bin/` output directory. This does not yet link the M-Film engine into firmware. No generated firmware binary is committed or uploaded.
 
+`make module` compiles the complete portable engine with `src/chdk` into an experimental ELF and attempts FLT conversion. The current conversion fails on ARM/Thumb interworking for compiler floating-point helpers. Failure is recorded in build/module/report.json and build/module/build.log; it is not an installable module. No missing firmware export or helper has been replaced with a guessed address.
+
+Host per-stage memory reports can be reproduced with `build/venv/bin/python tools/profile_memory.py`, followed by `python3 tools/performance_budget.py`. They use synthetic 5344×3950 packed DNG data, never camera media. See MEMORY.md for measured peaks, excluded target overhead, and the hard 1,087,704-byte initial heap ceiling.
+
 ## Local history in this workspace
 
 The workspace policy permits source writes but makes the original `.git` read-only. The working history is therefore a separate local Git directory:

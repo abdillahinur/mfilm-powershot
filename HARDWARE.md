@@ -15,7 +15,25 @@ User-reported physical validation is recorded in [HW-USER-001](audit/hardware.js
 | RAW geometry | **CONFIRMED** | 5344 × 3950, 12-bit, 21,108,800 samples |
 | DNG format and payload | **CONFIRMED** | DNG 1.3; 31,663,200 RAW payload bytes (container overhead excluded) |
 
-Available RAM/largest block, processing and SD throughput, PTP, custom rendering/palette ownership, and in-camera image development remain **unverified**. Existing developer reports of ISO/shutter/focus overrides remain developer reports; this update supplied no new override test result. Capture success does not establish those remaining capabilities. Source equivalence to the supplied build is still unproven.
+Total free heap and the benchmark rates below are now physically reported. Largest contiguous block, actual M-Film stage throughput, random SD seeks/close latency, PTP, custom rendering/palette ownership, and in-camera image development remain **unverified**. Existing developer reports of ISO/shutter/focus overrides remain developer reports. Source equivalence to the supplied build is still unproven.
+
+## Physical memory and performance reports
+
+[HW-USER-002](audit/memory-hardware.json) establishes a **hard initial free-heap ceiling of 1,087,704 bytes**. The largest contiguous block is unknown. CHDK size is 132,440 bytes and its load address is 0x2F6598 (matching the pinned 100c source). A packed RAW frame is 31,663,200 bytes; unpacked uint16 samples require 42,217,600 bytes. Neither may be assumed to fit the heap.
+
+[HW-USER-003](audit/benchmark-hardware.json) contains the user's measured benchmark results:
+
+| Benchmark | Physical result |
+|---|---|
+| CPU | 83 MIPS (synthetic benchmark) |
+| Screen write / read | 9,585 KB/s, 37 FPS / 3,521 KB/s, 13 FPS |
+| Cached memory write / read | 63,627 / 47,148 KB/s |
+| Uncached memory write / read | 38,012 / 13,739 KB/s |
+| Text | 10,386 / 10,375 characters/s; 15 / 15 FPS |
+| SD RAW / memory write | 20,614 / 21,186 KB/s |
+| SD 64 KB block write / read | 8,031 / 16,890 KB/s |
+
+The pinned CHDK benchmark divides byte rates by 1024. These are physical benchmark results, not application FPS or image-development estimates. [MEMORY.md](MEMORY.md) derives transfer-only baselines, gives stage budgets, records host allocation measurements, and audits native RAW/ARAM/EXMEM candidates. No additional pool or native RAW workspace is credited as available memory.
 
 ## Sources
 
@@ -29,7 +47,7 @@ Available RAM/largest block, processing and SD throughput, PTP, custom rendering
 | Area | Evidence in pinned CHDK | Consequence / pending check |
 |---|---|---|
 | CPU/OS | platform/ixus285_elph360hs/makefile.inc; sub/100c/makefile.inc | DIGIC=41; DryOS 58; ARMv5TE soft-float build |
-| Load/heap | sub/100c/makefile.inc, boot.c | MEMBASEADDR, ROMBASEADDR, MEMISOSTART come only from source; actual free heap and largest block unknown |
+| Load/heap | sub/100c/makefile.inc, boot.c; HW-USER-002/003 | Load address 0x2F6598; CHDK 132,440 bytes; free heap ceiling 1,087,704 bytes; largest contiguous block unknown |
 | RAW | platform_camera.h; lib.c; sub/100c/capt_seq.c; HW-USER-001 | Physical capture/JPEG+DNG and 5344x3950/12-bit payload confirmed; active-buffer lifetime and crop/color accuracy still need port-specific tests |
 | CFA/color | platform_camera.h | RGGB; matrix explicitly copied from IXUS175 upstream, so camera color calibration is unverified |
 | RAW hooks | capt_seq.c, generic/capt_seq.c | Hook sequencing and DNG save timing require capture tests; never hold firmware RAW memory after hook release |

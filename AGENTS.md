@@ -13,4 +13,4 @@ Target: Canon PowerShot ELPH 360 HS / IXUS 285 HS, GM1.00C. Full parity with the
 - Every incomplete requirement needs a status, source, test, and limitation. Record failures honestly in STATUS.md; continue independent work.
 - Do not add fabricated golden files. Generate references using an independently built, unmodified pinned upstream, then compare the adapter output.
 
-The user's physical CHDK validation is recorded as HW-USER-001 in audit/hardware.json. Boot/menu/capture/JPEG+DNG and RAW geometry/decoding passed. RAM, throughput, PTP, custom rendering and in-camera M-Film development remain unverified. No agent camera execution is authorized.
+The user's physical CHDK validation is recorded as HW-USER-001/002/003. Boot/menu/capture/JPEG+DNG and RAW geometry/decoding passed. Initial free heap is a hard 1,087,704-byte ceiling; largest contiguous block is unknown. Physical CPU/display/memory/SD benchmarks are recorded, but application throughput, PTP, custom rendering and in-camera M-Film development remain unverified. No agent camera execution is authorized.

@@ -12,17 +12,17 @@ Memory reports distinguish live/peak allocated payload, largest allocation, allo
 
 ## Pending physical checks
 
-Every row below is **pending**. No diagnostic has run on the camera.
+HW-USER-001/002/003 record user-reported physical CHDK boot/menu/capture/DNG decoding, free heap and benchmark results. No diagnostic has been run by this agent. The M-Film-specific checks below remain pending; raw geometry and the baseline CHDK capture prerequisite are confirmed.
 
 | Check | Required evidence |
 |---|---|
 | Firmware identity | GM1.00C independently recorded; matching platform ID; CRC limitation acknowledged |
-| Memory | Free bytes/largest block before module, shelf, developing S/M/L and unload; repeated runs |
+| Memory | Initial total free bytes confirmed at 1,087,704. Largest block and memory before/after M-Film shelf, S/M/L and unload remain pending |
 | RAW/DNG | Original capture checksums, dimensions, strip layout/CFA/levels/balance, successful read in independent developer |
 | Display | Active buffer geometry/pitch, all original colors, refresh, playback switch, Canon overdraw, recovery |
 | Buttons | Press/release/hold for every physical key; ALT/half-shutter/exit behavior; no lost capture events |
 | Capture/persistence | Single and burst, filename wrap/folder change, reboot during each persistence phase, repeated capture deduplication |
-| SD throughput | Bounded test file in dedicated diagnostic folder; sustained read/write/close latency, free-space check |
+| SD throughput | Baseline CHDK sequential/block rates confirmed. M-Film workload read/write/close/seek latency and free-space/failure recovery remain pending |
 | Development | All films, S/M/L, cancel/retry, missing/corrupt DNG, memory denial, input checksums unchanged |
 | Lifecycle | Load/unload, sleep, battery, playback concealment, Canon-menu handoff, long-running HUD |
 | Desktop | Roll logs/table compatibility and actual Darkrooms import of PowerShot DNG |

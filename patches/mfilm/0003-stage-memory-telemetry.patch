@@ -1,0 +1,89 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -17,6 +17,9 @@
+ #include "fos.h"
+ #include "fos_dev.h"
+ #include "fos_jpeg.h"
++#ifdef MF_PROFILE
++#include "mf_profile.h"
++#endif
+ #ifdef MF_DNG
+ #include "mf_dng.h"
+ #endif
+@@ -2051,6 +2054,9 @@
+ struct fos_dev *fos_dev_start(const char *cr2, const char *print, int film, int frame,
+                               const char *when, const char *fstop)
+ {
++#ifdef MF_PROFILE
++    mf_memory_stage("dev:context");
++#endif
+     struct fos_dev *d = fos_port_alloc(sizeof(struct fos_dev));
+     if (!d) return 0;
+     memset(d, 0, sizeof(*d));
+@@ -3272,6 +3278,13 @@
+         d->t_mark = now;
+         d->t_stage = d->stage;
+         if (!((now - t0 < budget_ms || d->stage == ST_OPEN) && (!cap || slices++ < cap))) break;
++#ifdef MF_PROFILE
++        static const char *const stage_names[ST_COUNT] = {
++            "dev:open", "dev:decode", "dev:key", "dev:expose", "dev:glow", "dev:finish",
++            "dev:jpeg", "dev:quant", "dev:dither", "dev:big", "dev:write", "dev:done", "dev:fail"
++        };
++        if (d->stage >= 0 && d->stage < ST_COUNT) mf_memory_stage(stage_names[d->stage]);
++#endif
+         switch (d->stage)
+         {
+             case ST_OPEN:
+@@ -3434,6 +3447,9 @@
+ {
+     struct fos_dev *d = fos_dev_start("", sheet, film, 0, "", "");
+     if (!d) return 0;
++#ifdef MF_PROFILE
++    mf_memory_stage("dev:contact-sheet");
++#endif
+     const int W = FOS_PRINT_W, H = FOS_PRINT_H;
+     d->rgb = fos_port_alloc(W * H * 3);
+     uint8_t *thumb = fos_port_alloc(FOS_THUMB_W * FOS_THUMB_H * 3);
+--- a/ml-dev/filmos/fos_ui.c
++++ b/ml-dev/filmos/fos_ui.c
+@@ -7,6 +7,9 @@
+  * that changed to the camera's bitmap overlay.
+  */
+ 
++#ifdef MF_PROFILE
++#include "mf_profile.h"
++#endif
+ #include "fos_ui.h"
+ #include "fos_dev.h"
+ #include <string.h>
+@@ -557,6 +560,10 @@
+      * has it. The fade keeps what is on screen now; that buffer is only
+      * taken the first time one is wanted, and given back once the setting
+      * is off */
++#ifdef MF_PROFILE
++    static const char *const names[] = { "ui:none", "ui:boot", "ui:shelf", "ui:home", "ui:page", "ui:roll", "ui:dark", "ui:develop", "ui:prints" };
++    if (to >= SCR_NONE && to <= SCR_PRINTS) mf_memory_stage(names[to]);
++#endif
+     int fades = fos_port_get(FS_FADE), fade = how == GO_FADE && fades;
+     if (!fades && buf_snap) { fos_port_free(buf_snap); buf_snap = 0; }
+     if (fade && !buf_snap) buf_snap = fos_port_alloc(FOS_W * FOS_H);
+@@ -678,6 +685,9 @@
+ 
+ static int ui_alloc()
+ {
++#ifdef MF_PROFILE
++    mf_memory_stage("ui:buffers");
++#endif
+     buf_cv = fos_port_alloc(FOS_W * FOS_H);
+     buf_bg = fos_port_alloc(FOS_W * FOS_H);
+     buf_snap = 0;               /* the fade's, taken when one is first wanted (ui_go) */
+@@ -762,6 +772,9 @@
+     screen_from = SCR_NONE;
+     enter_t = 0;
+ 
++#ifdef MF_PROFILE
++    mf_memory_stage("ui:initial-screen");
++#endif
+     /* what is under the shutter while it closes: LiveView */
+     memset(buf_cv, IX_CLEAR, FOS_W * FOS_H);
+     ui_clobbered = 1;

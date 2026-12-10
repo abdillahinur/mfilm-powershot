@@ -1,0 +1,26 @@
+{
+  "scope": "Transfer-only arithmetic at reported benchmark rates; elapsed development and application FPS unknown",
+  "bytes_per_reported_KB": 1024,
+  "total_heap_ceiling": 1087704,
+  "largest_contiguous_allocation": null,
+  "exact_lut": {
+    "rgb_bytes": 107811,
+    "cineon_coordinate_bytes": 15874
+  },
+  "example_buffers": {
+    "raw_u16_row": 10688,
+    "rgb_large_row": 7776,
+    "indexed_canvas": 345600,
+    "preview_sums": 4147200,
+    "preview_linear": 2073600,
+    "halation_grid": 86400,
+    "tile_64x32_rgb_u16": 12288
+  },
+  "transfer_seconds": {
+    "packed_raw_read_at_64KB_rate": 1.8307337921847247,
+    "packed_raw_write_at_RAW_rate": 1.5000045478800814,
+    "packed_raw_write_at_64KB_rate": 3.850217127381397,
+    "bitmap_full_write": 0.02640845070422535,
+    "bitmap_full_read": 0.07189008804316956
+  }
+}

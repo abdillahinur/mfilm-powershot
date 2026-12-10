@@ -37,6 +37,12 @@ class Regression(unittest.TestCase):
              '-I'+str(ROOT/'src/common'),'-I'+str(SIM.parent),'tests/state_test.c','src/common/state.c','src/common/memory.c','-o',exe])
         r=run([exe]); self.assertIn('512 truncations',r.stdout)
 
+    def test_display_mapping(self):
+        exe=self.tmp/'display-test'
+        run([os.environ.get('CC','cc'),'-std=c99','-Wall','-Wextra','-Werror','-fsanitize=address,undefined',
+             '-I'+str(ROOT/'src/common'),'tests/display_test.c','src/common/display.c','-o',exe])
+        self.assertIn('bounded mapping',run([exe]).stdout)
+
     def test_all_ui_scenes_match_original(self):
         # Relative mock card paths fit the original camera's path bounds.
         card=self.tmp/'card'; card.mkdir(exist_ok=True)

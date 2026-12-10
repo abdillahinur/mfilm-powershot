@@ -5,10 +5,16 @@
 #include <stdint.h>
 #include "fos.h"
 
-struct mf_memory { size_t live, peak, limit, largest; unsigned allocations, failures; };
+struct mf_memory {
+    size_t live, peak, limit, largest;
+    unsigned allocations, failures;
+    size_t live_charged,peak_charged,largest_charged,block_limit;
+    unsigned live_blocks;
+};
 extern struct mf_memory mf_memory;
 void *mf_alloc(int size);
 void mf_free(void *p);
+size_t mf_allocation_charge(size_t payload);
 
 #define MF_STATE_BYTES 512
 struct mf_state {

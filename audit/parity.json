@@ -2452,10 +2452,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/browse.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-002",
@@ -2464,10 +2464,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/darkroom.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-003",
@@ -2476,10 +2476,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/darkroom2.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-004",
@@ -2488,10 +2488,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/darkroom_problems.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-005",
@@ -2500,10 +2500,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/darkroom_redo.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-006",
@@ -2512,10 +2512,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/delete_cancel.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-007",
@@ -2524,10 +2524,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/delete_loaded.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-008",
@@ -2536,10 +2536,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/delete_prints.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-009",
@@ -2548,10 +2548,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/delete_whole.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-010",
@@ -2560,10 +2560,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/endroll.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-011",
@@ -2572,10 +2572,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/endroll_dev.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-012",
@@ -2584,10 +2584,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/home.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-013",
@@ -2596,10 +2596,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/idle.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-014",
@@ -2608,10 +2608,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/load.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-015",
@@ -2620,10 +2620,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/pages.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-016",
@@ -2632,10 +2632,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/prints.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-017",
@@ -2644,10 +2644,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/prints_none.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-018",
@@ -2656,10 +2656,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/recent.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-019",
@@ -2668,10 +2668,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/roll.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-020",
@@ -2680,10 +2680,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/sample.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-021",
@@ -2692,10 +2692,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/screen.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-022",
@@ -2704,10 +2704,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/shelf.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-023",
@@ -2716,10 +2716,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/shelf_open.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-024",
@@ -2728,10 +2728,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/shelf_roll.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-025",
@@ -2740,10 +2740,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/shelf_settle.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-026",
@@ -2752,10 +2752,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/shelf_switch.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-027",
@@ -2764,10 +2764,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/shelves.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-028",
@@ -2776,10 +2776,10 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/support.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "SCENE-029",
@@ -2788,17 +2788,18 @@
     "sources": [
       "ml-dev/filmos/sim/scenes/toast.txt:1"
     ],
-    "implementation": "reused; integration pending",
+    "implementation": "PASS: frame/palette sequences match independent original on empty mock card",
     "target": "pending",
-    "tests": "planned: original-versus-adapter frame comparison",
-    "limitations": "Host replay proves rendering only; no camera input/display evidence"
+    "tests": "tests/test_regression.py: test_all_ui_scenes_match_original",
+    "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
     "id": "HARDWARE-001",
     "category": "hardware",
     "requirement": "CHDK autoboot",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "chdk-base/loader/ixus285_elph360hs/main.c:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
     "target": "PASS: user-reported physical CHDK validation",
@@ -2810,7 +2811,8 @@
     "category": "hardware",
     "requirement": "CHDK splash screen",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "chdk-base/core/main.c:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
     "target": "PASS: user-reported physical CHDK validation",
@@ -2822,7 +2824,8 @@
     "category": "hardware",
     "requirement": "ALT mode",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "chdk-base/core/kbd_process.c:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
     "target": "PASS: user-reported physical CHDK validation",
@@ -2834,7 +2837,8 @@
     "category": "hardware",
     "requirement": "CHDK menu navigation",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "chdk-base/core/gui.c:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
     "target": "PASS: user-reported physical CHDK validation",
@@ -2846,7 +2850,8 @@
     "category": "hardware",
     "requirement": "RAW/DNG configuration",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "chdk-base/core/gui.c:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
     "target": "PASS: user-reported physical CHDK validation",
@@ -2858,7 +2863,8 @@
     "category": "hardware",
     "requirement": "Physical image capture",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "chdk-port/platform/ixus285_elph360hs/sub/100c/capt_seq.c:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
     "target": "PASS: user-reported physical CHDK validation",
@@ -2870,7 +2876,8 @@
     "category": "hardware",
     "requirement": "Simultaneous JPEG and DNG generation",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "chdk-base/core/raw.c:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
     "target": "PASS: user-reported physical CHDK validation",
@@ -2882,7 +2889,8 @@
     "category": "hardware",
     "requirement": "DNG metadata and packed sensor data decoding",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "chdk-base/modules/dng.c:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
     "target": "PASS: user-reported physical CHDK validation",
@@ -2894,7 +2902,8 @@
     "category": "hardware",
     "requirement": "DNG 1.3: 5344\u00d73950, 12-bit, 21108800 samples, 31663200 payload bytes",
     "sources": [
-      "ml-dev/filmos/fos_dev.c:1"
+      "chdk-base/platform/ixus285_elph360hs/platform_camera.h:1",
+      "evidence/audit/hardware.json:1"
     ],
     "implementation": "strict DNG ingress implemented; synthetic regression passes",
     "target": "CONFIRMED: user-reported physical capture and decode",
@@ -2904,9 +2913,11 @@
   {
     "id": "HARDWARE-010",
     "category": "hardware",
-    "requirement": "Available RAM and largest allocation",
+    "requirement": "Largest contiguous allocation (total free heap now confirmed)",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "evidence/audit/hardware.json:1",
+      "evidence/audit/memory-hardware.json:1",
+      "evidence/audit/benchmark-hardware.json:1"
     ],
     "implementation": "pending",
     "target": "UNVERIFIED",
@@ -2916,9 +2927,11 @@
   {
     "id": "HARDWARE-011",
     "category": "hardware",
-    "requirement": "Processing and SD throughput",
+    "requirement": "Actual M-Film processing throughput and random-seek/flush latency (SD benchmarks confirmed)",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "evidence/audit/hardware.json:1",
+      "evidence/audit/memory-hardware.json:1",
+      "evidence/audit/benchmark-hardware.json:1"
     ],
     "implementation": "pending",
     "target": "UNVERIFIED",
@@ -2930,7 +2943,9 @@
     "category": "hardware",
     "requirement": "PTP",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "evidence/audit/hardware.json:1",
+      "evidence/audit/memory-hardware.json:1",
+      "evidence/audit/benchmark-hardware.json:1"
     ],
     "implementation": "pending",
     "target": "UNVERIFIED",
@@ -2942,7 +2957,9 @@
     "category": "hardware",
     "requirement": "Custom rendering, palettes, and display ownership",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "evidence/audit/hardware.json:1",
+      "evidence/audit/memory-hardware.json:1",
+      "evidence/audit/benchmark-hardware.json:1"
     ],
     "implementation": "pending",
     "target": "UNVERIFIED",
@@ -2954,7 +2971,9 @@
     "category": "hardware",
     "requirement": "In-camera M-Film development",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "evidence/audit/hardware.json:1",
+      "evidence/audit/memory-hardware.json:1",
+      "evidence/audit/benchmark-hardware.json:1"
     ],
     "implementation": "pending",
     "target": "UNVERIFIED",
@@ -2966,7 +2985,9 @@
     "category": "hardware",
     "requirement": "Loading and lifecycle of the newly built M-Film module",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "evidence/audit/hardware.json:1",
+      "evidence/audit/memory-hardware.json:1",
+      "evidence/audit/benchmark-hardware.json:1"
     ],
     "implementation": "pending",
     "target": "UNVERIFIED",
@@ -2978,12 +2999,366 @@
     "category": "hardware",
     "requirement": "Source/binary equivalence of the composite CHDK build",
     "sources": [
-      "ml-dev/filmos/fos.h:1"
+      "evidence/audit/hardware.json:1",
+      "evidence/audit/memory-hardware.json:1",
+      "evidence/audit/benchmark-hardware.json:1"
     ],
     "implementation": "pending",
     "target": "UNVERIFIED",
     "tests": "pending physical test",
     "limitations": "HW-USER-001 explicitly leaves this unverified"
+  },
+  {
+    "id": "MEMORY-001",
+    "category": "memory",
+    "requirement": "Hard initial total free heap: 1,087,704 bytes; maximum contiguous block unknown",
+    "sources": [
+      "chdk-base/core/memmgmt.c:1",
+      "evidence/audit/memory-hardware.json:1"
+    ],
+    "implementation": "charged allocation ceiling and separate block limit enforced",
+    "target": "total measured; largest block unverified",
+    "tests": "HW-USER-002/003; tests/test_memory.py; tests/state_test.c",
+    "limitations": "Module, stack, file and camera allocator overhead also need admission"
+  },
+  {
+    "id": "MEMORY-002",
+    "category": "memory",
+    "requirement": "CHDK size 132,440 bytes; load address 0x2F6598",
+    "sources": [
+      "chdk-port/platform/ixus285_elph360hs/sub/100c/makefile.inc:1",
+      "evidence/audit/memory-hardware.json:1"
+    ],
+    "implementation": "source load address agrees with physical report",
+    "target": "CONFIRMED",
+    "tests": "HW-USER-002/003",
+    "limitations": "Newly linked firmware/module layout still requires validation"
+  },
+  {
+    "id": "MEMORY-003",
+    "category": "memory",
+    "requirement": "Native RAW lifetime, ARAM and EXMEM ownership; no additional pool assumed",
+    "sources": [
+      "chdk-base/platform/ixus285_elph360hs/lib.c:1",
+      "chdk-port/platform/ixus285_elph360hs/sub/100c/stubs_entry.S:1",
+      "chdk-base/core/memmgmt.c:1"
+    ],
+    "implementation": "source audit and bounded-store design in MEMORY.md",
+    "target": "UNVERIFIED; zero memory credited",
+    "tests": "source audit; physical ownership/corruption checks pending",
+    "limitations": "No native buffer or extra pool borrowed, allocated or enabled"
+  },
+  {
+    "id": "BENCHMARK-001",
+    "category": "benchmark",
+    "requirement": "CPU synthetic MIPS: 83",
+    "sources": [
+      "chdk-base/modules/gui_bench.c:1",
+      "evidence/audit/benchmark-hardware.json:1"
+    ],
+    "implementation": "transfer-only budgets in MEMORY.md",
+    "target": "MEASURED: user-reported physical benchmark",
+    "tests": "HW-USER-003",
+    "limitations": "Benchmark rates are not application FPS or image-development estimates"
+  },
+  {
+    "id": "BENCHMARK-002",
+    "category": "benchmark",
+    "requirement": "screen: {\"write_KB_per_s\":9585,\"write_FPS\":37,\"read_KB_per_s\":3521,\"read_FPS\":13}",
+    "sources": [
+      "chdk-base/modules/gui_bench.c:1",
+      "evidence/audit/benchmark-hardware.json:1"
+    ],
+    "implementation": "transfer-only budgets in MEMORY.md",
+    "target": "MEASURED: user-reported physical benchmark",
+    "tests": "HW-USER-003",
+    "limitations": "Benchmark rates are not application FPS or image-development estimates"
+  },
+  {
+    "id": "BENCHMARK-003",
+    "category": "benchmark",
+    "requirement": "cached/uncached memory KB/s: {\"cached_write\":63627,\"uncached_write\":38012,\"cached_read\":47148,\"uncached_read\":13739}",
+    "sources": [
+      "chdk-base/modules/gui_bench.c:1",
+      "evidence/audit/benchmark-hardware.json:1"
+    ],
+    "implementation": "transfer-only budgets in MEMORY.md",
+    "target": "MEASURED: user-reported physical benchmark",
+    "tests": "HW-USER-003",
+    "limitations": "Benchmark rates are not application FPS or image-development estimates"
+  },
+  {
+    "id": "BENCHMARK-004",
+    "category": "benchmark",
+    "requirement": "text output: {\"characters_per_s\":[10386,10375],\"FPS\":[15,15]}",
+    "sources": [
+      "chdk-base/modules/gui_bench.c:1",
+      "evidence/audit/benchmark-hardware.json:1"
+    ],
+    "implementation": "transfer-only budgets in MEMORY.md",
+    "target": "MEASURED: user-reported physical benchmark",
+    "tests": "HW-USER-003",
+    "limitations": "Benchmark rates are not application FPS or image-development estimates"
+  },
+  {
+    "id": "BENCHMARK-005",
+    "category": "benchmark",
+    "requirement": "SD KB/s: {\"raw_write\":20614,\"memory_write\":21186,\"block_64KB_write\":8031,\"block_64KB_read\":16890}",
+    "sources": [
+      "chdk-base/modules/gui_bench.c:1",
+      "evidence/audit/benchmark-hardware.json:1"
+    ],
+    "implementation": "transfer-only budgets in MEMORY.md",
+    "target": "MEASURED: user-reported physical benchmark",
+    "tests": "HW-USER-003",
+    "limitations": "Benchmark rates are not application FPS or image-development estimates"
+  },
+  {
+    "id": "MEMORY-004",
+    "category": "memory",
+    "requirement": "bootstrap: host peak 129,940 charged bytes; largest request 87,240 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_ui.c:679",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-005",
+    "category": "memory",
+    "requirement": "ui:buffers: host peak 821,156 charged bytes; largest request 345,600 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_ui.c:679",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-006",
+    "category": "memory",
+    "requirement": "ui:initial-screen: host peak 1,850,764 charged bytes; largest request 345,600 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_ui.c:679",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-007",
+    "category": "memory",
+    "requirement": "ui:page: host peak 1,262,812 charged bytes; largest request 0 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_ui.c:679",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-008",
+    "category": "memory",
+    "requirement": "ui:shelf: host peak 1,716,132 charged bytes; largest request 345,600 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_ui.c:679",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-009",
+    "category": "memory",
+    "requirement": "ui:dark: host peak 1,527,988 charged bytes; largest request 345,600 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_ui.c:679",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-010",
+    "category": "memory",
+    "requirement": "ui:home: host peak 1,624,036 charged bytes; largest request 96,000 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_ui.c:679",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-011",
+    "category": "memory",
+    "requirement": "dev:context: host peak 118,180 charged bytes; largest request 75,480 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-012",
+    "category": "memory",
+    "requirement": "dev:open: host peak 36,585,482 charged bytes; largest request 4,147,200 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-013",
+    "category": "memory",
+    "requirement": "dev:decode: host peak 36,147,602 charged bytes; largest request 1,036,800 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-014",
+    "category": "memory",
+    "requirement": "dev:key: host peak 36,147,602 charged bytes; largest request 0 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-015",
+    "category": "memory",
+    "requirement": "dev:expose: host peak 36,147,602 charged bytes; largest request 0 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-016",
+    "category": "memory",
+    "requirement": "dev:glow: host peak 36,147,602 charged bytes; largest request 0 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-017",
+    "category": "memory",
+    "requirement": "dev:finish: host peak 36,150,118 charged bytes; largest request 2,508 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-018",
+    "category": "memory",
+    "requirement": "dev:jpeg: host peak 1,365,306 charged bytes; largest request 10,488 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-019",
+    "category": "memory",
+    "requirement": "dev:quant: host peak 32,521,046 charged bytes; largest request 345,600 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-020",
+    "category": "memory",
+    "requirement": "dev:dither: host peak 32,521,046 charged bytes; largest request 0 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-021",
+    "category": "memory",
+    "requirement": "dev:write: host peak 1,913,082 charged bytes; largest request 0 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-022",
+    "category": "memory",
+    "requirement": "dev:big: host peak 32,571,678 charged bytes; largest request 40,128 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "memory fit pending bounded-store implementation",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "ARTIFACT-001",

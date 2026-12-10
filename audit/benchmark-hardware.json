@@ -1,0 +1,22 @@
+{
+  "report_id": "HW-USER-003",
+  "date_received": "2026-12-09",
+  "evidence": "User supplied measured physical CHDK benchmark results in this conversation",
+  "camera": "Canon PowerShot ELPH 360 HS",
+  "firmware": "100c",
+  "chdk": "1.5.0-5560",
+  "cpu_mips": 83,
+  "screen": {"write_KB_per_s": 9585, "write_FPS": 37, "read_KB_per_s": 3521, "read_FPS": 13},
+  "memory_KB_per_s": {"cached_write": 63627, "uncached_write": 38012, "cached_read": 47148, "uncached_read": 13739},
+  "text": {"characters_per_s": [10386, 10375], "FPS": [15, 15]},
+  "sd_KB_per_s": {"raw_write": 20614, "memory_write": 21186, "block_64KB_write": 8031, "block_64KB_read": 16890},
+  "free_heap_bytes": 1087704,
+  "chdk_size_bytes": 132440,
+  "chdk_load_address": "0x2F6598",
+  "limitations": [
+    "Screen benchmark FPS is not M-Film application FPS",
+    "Synthetic CPU MIPS does not predict image-development throughput",
+    "Random-seek latency, close/flush latency, actual development throughput, and largest contiguous heap block remain unmeasured",
+    "Native RAW-buffer lifetime and alternate-pool availability are not established by these results"
+  ]
+}

@@ -13,6 +13,7 @@
 #undef fos_port_action
 #undef fos_port_set
 #include "runtime.h"
+#include "mf_profile.h"
 #include <unistd.h>
 
 static const char *state_dir;
@@ -49,6 +50,7 @@ void fos_port_action(int a,int x,int y)
 int main(int argc,char **argv)
 {
     if(getenv("MF_MEMORY_LIMIT")) mf_memory.limit=(size_t)strtoull(getenv("MF_MEMORY_LIMIT"),NULL,10);
+    if(getenv("MF_BLOCK_LIMIT")) mf_memory.block_limit=(size_t)strtoull(getenv("MF_BLOCK_LIMIT"),NULL,10);
     state_dir=getenv("MF_STATE");
     if(state_dir) {
         char path[512]; uint8_t bytes[2][MF_STATE_BYTES+1]; size_t ns[2]={0,0}; int exists=0;
@@ -67,6 +69,7 @@ int main(int argc,char **argv)
     }
     int rc=mf_upstream_main(argc,argv);
     if(!rc) save_state();
+    mf_profile_save(getenv("MF_PROFILE_PATH"));
     fprintf(stderr,"memory: live=%zu peak=%zu largest=%zu limit=%zu allocations=%u failures=%u\n",
             mf_memory.live,mf_memory.peak,mf_memory.largest,mf_memory.limit,mf_memory.allocations,mf_memory.failures);
     return rc;

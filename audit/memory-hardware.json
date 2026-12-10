@@ -1,0 +1,13 @@
+{
+  "report_id": "HW-USER-002",
+  "date_received": "2026-12-09",
+  "evidence": "User supplied physical CHDK memory information in this conversation",
+  "free_heap_bytes": 1087704,
+  "largest_contiguous_allocation_bytes": null,
+  "chdk_size_bytes": 132440,
+  "chdk_load_address": "0x2F6598",
+  "packed_raw_bytes": 31663200,
+  "unpacked_u16_raw_bytes": 42217600,
+  "constraint": "1087704 bytes is the hard initial total-free-heap ceiling; no full-frame allocation or additional pool may be assumed",
+  "unverified": ["Largest contiguous free block", "Additional memory pool availability and ownership", "Processing throughput", "SD throughput", "PTP", "Custom rendering", "In-camera M-Film development"]
+}

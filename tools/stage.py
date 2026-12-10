@@ -25,6 +25,9 @@ def ensure_repo(path, url, commit, fetch):
         if not fetch:
             raise SystemExit(f"Missing {path}; run this command with --fetch")
         subprocess.run(["git", "clone", "--filter=blob:none", url, str(path)], check=True)
+        # Only the checkout we just created is changed. Supplied upstream trees
+        # remain untouched, even when their branch has advanced since our pin.
+        subprocess.run(["git", "-C", str(path), "checkout", "--detach", commit], check=True)
     subprocess.run(["git", "-C", str(path), "cat-file", "-e", commit + "^{commit}"], check=True)
 
 

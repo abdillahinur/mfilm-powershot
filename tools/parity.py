@@ -2,10 +2,12 @@
 """Generate explicit requirements and coverage annexes from the pinned audit."""
 import json
 import re
+import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 A=json.loads((ROOT/'audit/upstream.json').read_text())
 BASE='https://github.com/HNGSeries/mfilm-canon-film-simulation/blob/'+A['upstream']['commit']+'/'
+LOCK=json.loads((ROOT/'locks/sources.json').read_text())
 
 # Each line is a distinct behavior, including less visible error and lifecycle paths.
 BEHAVIORS='''
@@ -125,21 +127,68 @@ def generate():
     for m in A['menus']:
         add('menu',m['label']+' / '+m['binding'],[m['source']],tests='planned: scene rendering and interaction')
     for s in A['scenes']:
-        add('scene',Path(s).stem,[s+':1'],tests='planned: original-versus-adapter frame comparison',limit='Host replay proves rendering only; no camera input/display evidence')
+        add('scene',Path(s).stem,[s+':1'],host='PASS: frame/palette sequences match independent original on empty mock card',
+            tests='tests/test_regression.py: test_all_ui_scenes_match_original',limit='Script replay does not verify capture, populated-card workflows or physical rendering')
     hardware=json.loads((ROOT/'audit/hardware.json').read_text())
+    source_files={
+        'CHDK autoboot':'chdk-base/loader/ixus285_elph360hs/main.c:1',
+        'CHDK splash screen':'chdk-base/core/main.c:1',
+        'ALT mode':'chdk-base/core/kbd_process.c:1',
+        'CHDK menu navigation':'chdk-base/core/gui.c:1',
+        'RAW/DNG configuration':'chdk-base/core/gui.c:1',
+        'Physical image capture':'chdk-port/platform/ixus285_elph360hs/sub/100c/capt_seq.c:1',
+        'Simultaneous JPEG and DNG generation':'chdk-base/core/raw.c:1',
+        'DNG metadata and packed sensor data decoding':'chdk-base/modules/dng.c:1'
+    }
     for capability in hardware['passes']:
-        add('hardware',capability,['ml-dev/filmos/fos.h:1'],
+        add('hardware',capability,[source_files[capability],'evidence/audit/hardware.json:1'],
             host='platform prerequisite; see HARDWARE.md / audit/hardware.json',
             target='PASS: user-reported physical CHDK validation',tests='HW-USER-001: '+capability,
             limit='Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified')
     raw=hardware['raw']
     add('hardware',f"DNG {raw['dng_version']}: {raw['width']}×{raw['height']}, {raw['bits_per_sample']}-bit, {raw['samples']} samples, {raw['payload_bytes']} payload bytes",
-        ['ml-dev/filmos/fos_dev.c:1'],host='strict DNG ingress implemented; synthetic regression passes',
+        ['chdk-base/platform/ixus285_elph360hs/platform_camera.h:1','evidence/audit/hardware.json:1'],host='strict DNG ingress implemented; synthetic regression passes',
         target='CONFIRMED: user-reported physical capture and decode',tests='HW-USER-001; tests/test_dng.py',
         limit='Capture files were not attached; port-specific color/crop/processing checks pending')
     for capability in hardware['unverified']:
-        add('hardware',capability,['ml-dev/filmos/fos.h:1'],host='pending',target='UNVERIFIED',
+        if capability=='Available RAM and largest allocation': capability='Largest contiguous allocation (total free heap now confirmed)'
+        if capability=='Processing and SD throughput': capability='Actual M-Film processing throughput and random-seek/flush latency (SD benchmarks confirmed)'
+        add('hardware',capability,['evidence/audit/hardware.json:1','evidence/audit/memory-hardware.json:1','evidence/audit/benchmark-hardware.json:1'],host='pending',target='UNVERIFIED',
             tests='pending physical test',limit='HW-USER-001 explicitly leaves this unverified')
+    mem=json.loads((ROOT/'audit/memory-hardware.json').read_text())
+    add('memory',f"Hard initial total free heap: {mem['free_heap_bytes']:,} bytes; maximum contiguous block unknown",
+        ['chdk-base/core/memmgmt.c:1','evidence/audit/memory-hardware.json:1'],
+        host='charged allocation ceiling and separate block limit enforced',target='total measured; largest block unverified',
+        tests='HW-USER-002/003; tests/test_memory.py; tests/state_test.c',limit='Module, stack, file and camera allocator overhead also need admission')
+    add('memory',f"CHDK size {mem['chdk_size_bytes']:,} bytes; load address {mem['chdk_load_address']}",
+        ['chdk-port/platform/ixus285_elph360hs/sub/100c/makefile.inc:1','evidence/audit/memory-hardware.json:1'],
+        host='source load address agrees with physical report',target='CONFIRMED',tests='HW-USER-002/003',limit='Newly linked firmware/module layout still requires validation')
+    add('memory','Native RAW lifetime, ARAM and EXMEM ownership; no additional pool assumed',
+        ['chdk-base/platform/ixus285_elph360hs/lib.c:1','chdk-port/platform/ixus285_elph360hs/sub/100c/stubs_entry.S:1','chdk-base/core/memmgmt.c:1'],
+        host='source audit and bounded-store design in MEMORY.md',target='UNVERIFIED; zero memory credited',tests='source audit; physical ownership/corruption checks pending',
+        limit='No native buffer or extra pool borrowed, allocated or enabled')
+    bench=json.loads((ROOT/'audit/benchmark-hardware.json').read_text())
+    for name,value in [('CPU synthetic MIPS',bench['cpu_mips']),('screen',bench['screen']),('cached/uncached memory KB/s',bench['memory_KB_per_s']),
+                       ('text output',bench['text']),('SD KB/s',bench['sd_KB_per_s'])]:
+        add('benchmark',name+': '+json.dumps(value,separators=(',',':')),
+            ['chdk-base/modules/gui_bench.c:1','evidence/audit/benchmark-hardware.json:1'],
+            host='transfer-only budgets in MEMORY.md',target='MEASURED: user-reported physical benchmark',tests='HW-USER-003',
+            limit='Benchmark rates are not application FPS or image-development estimates')
+    profile_path=ROOT/'audit/memory-profile.json'
+    if profile_path.exists():
+        stages={}
+        for case in json.loads(profile_path.read_text())['cases']:
+            p=case['allocation_profile']
+            if not p: continue
+            for stage in p['stages']:
+                name=stage['name'];record=stages.setdefault(name,dict(peak=0,request=0,failures=0))
+                record['peak']=max(record['peak'],stage['peak_charged']);record['request']=max(record['request'],stage['largest_request'])
+                record['failures']+=stage['failures']
+        for name,p in stages.items():
+            add('memory',f"{name}: host peak {p['peak']:,} charged bytes; largest request {p['request']:,} bytes",
+                [source('fos_dev.c' if name.startswith('dev:') else 'fos_ui.c','dev_step' if name.startswith('dev:') else 'ui_alloc'),'evidence/audit/memory-profile.json:1'],
+                host='measured stage telemetry; allocation counters retained',target='memory fit pending bounded-store implementation',
+                tests='tools/profile_memory.py; tests/test_memory.py',limit='Host payload + port headers; excludes target code/stack/file buffers/allocator overhead')
     # Coverage of every tracked artifact, including tooling, docs and media, is explicit.
     for f in A['files']:
         add('artifact',f['path'],[f['path']+':1'],host='inventoried SHA-256; retained unchanged',tests='tools/audit.py --check',
@@ -149,22 +198,33 @@ def generate():
 
 def link(ref):
     p,_,n=ref.partition(':')
+    if p.startswith('chdk-base/'):
+        return f'[{p}:{n}](https://github.com/eoschdk/trunk/blob/{LOCK["chdk"]["base_commit"]}/{p[len("chdk-base/"):]}#L{n})'
+    if p.startswith('chdk-port/'):
+        return f'[{p}:{n}](https://github.com/eoschdk/trunk/blob/{LOCK["chdk"]["port_commit"]}/{p[len("chdk-port/"):]}#L{n})'
+    if p.startswith('evidence/'):
+        return f'[{p[len("evidence/"):]}]({p[len("evidence/"):]})'
     return f'[{p}:{n}]({BASE}{p}#L{n})'
 
 
 def main():
     rows=generate()
-    (ROOT/'audit/parity.json').write_text(json.dumps(rows,indent=2)+'\n')
+    json_text=json.dumps(rows,indent=2)+'\n'
     text=['# Upstream parity matrix','',f"Baseline: `{A['upstream']['commit']}` (v{A['upstream']['version']}). Full parity is **not achieved**.",
           '',f"Derived inventory: {len(A['profiles'])} profiles, {len(A['settings'])} settings, {len(A['menus'])} menu rows, {len(A['scenes'])} replay scenes, {len(A['files'])} tracked artifacts. [Machine-readable requirements](audit/parity.json) include every row and its sources, implementation, test status and limitation.",
           '', '“Reused” describes source reuse, not a passing test. “Pending” is not an omission or acceptance waiver. Physical-only absences require an explicit equivalent or recorded limitation. Closed-source Darkrooms features remain external requirements.',
           '', 'The artifact annex covers the entire tracked tree and hashes every binary. [The full audit](audit/upstream.json) additionally indexes source strings, functions, documentation headings and all film parameters. Automated indexing cannot certify that every semantic edge case has been manually reviewed; that review remains open.',
-          '', '## Behavior, film, settings, menus and scenes','', '| ID | Requirement | Upstream evidence | Host implementation | Target | Tests | Remaining limit |', '|---|---|---|---|---|---|---|']
+          '', 'Hardware, memory and benchmark updates: HW-USER-001/002/003. The hard initial total free heap is 1,087,704 bytes; maximum contiguous allocation remains unknown. See HARDWARE.md and MEMORY.md. Current host profiles exceed this ceiling; memory fit is not accepted.',
+          '', '## Behavior, film, settings, menus, scenes and platform constraints','', '| ID | Requirement | Source / evidence | Host implementation | Target | Tests | Remaining limit |', '|---|---|---|---|---|---|---|']
     for r in rows:
         if r['category']=='artifact': continue
         text.append('| '+' | '.join([r['id'],r['requirement'],', '.join(map(link,r['sources'])),r['implementation'],r['target'],r['tests'],r['limitations']])+' |')
     text+=['','## Entire-tree artifact coverage','', 'Each file is listed in audit/parity.json as an ARTIFACT requirement, with size/SHA in audit/upstream.json. Original assets are retained, not redrawn. Release metadata is retained separately in audit/releases.json (including assets, digests and release notes). CI/build scripts, translated documentation, binaries, samples, website, fonts, film-generation/tuning tools, ML patches and simulator fixtures are all included. Release executables are not executed in this audit.','']
-    (ROOT/'PARITY.md').write_text('\n'.join(text))
+    md_text='\n'.join(text)
+    for path,content in [(ROOT/'audit/parity.json',json_text),(ROOT/'PARITY.md',md_text)]:
+        if '--check' in sys.argv:
+            if not path.exists() or path.read_text()!=content: raise SystemExit(f'{path.name} is stale; run python3 tools/parity.py')
+        else:path.write_text(content)
     print(f'{len(rows)} traced rows generated')
 
 
