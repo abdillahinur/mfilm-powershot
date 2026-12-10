@@ -126,6 +126,20 @@ def generate():
         add('menu',m['label']+' / '+m['binding'],[m['source']],tests='planned: scene rendering and interaction')
     for s in A['scenes']:
         add('scene',Path(s).stem,[s+':1'],tests='planned: original-versus-adapter frame comparison',limit='Host replay proves rendering only; no camera input/display evidence')
+    hardware=json.loads((ROOT/'audit/hardware.json').read_text())
+    for capability in hardware['passes']:
+        add('hardware',capability,['ml-dev/filmos/fos.h:1'],
+            host='platform prerequisite; see HARDWARE.md / audit/hardware.json',
+            target='PASS: user-reported physical CHDK validation',tests='HW-USER-001: '+capability,
+            limit='Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified')
+    raw=hardware['raw']
+    add('hardware',f"DNG {raw['dng_version']}: {raw['width']}×{raw['height']}, {raw['bits_per_sample']}-bit, {raw['samples']} samples, {raw['payload_bytes']} payload bytes",
+        ['ml-dev/filmos/fos_dev.c:1'],host='strict DNG ingress implemented; synthetic regression passes',
+        target='CONFIRMED: user-reported physical capture and decode',tests='HW-USER-001; tests/test_dng.py',
+        limit='Capture files were not attached; port-specific color/crop/processing checks pending')
+    for capability in hardware['unverified']:
+        add('hardware',capability,['ml-dev/filmos/fos.h:1'],host='pending',target='UNVERIFIED',
+            tests='pending physical test',limit='HW-USER-001 explicitly leaves this unverified')
     # Coverage of every tracked artifact, including tooling, docs and media, is explicit.
     for f in A['files']:
         add('artifact',f['path'],[f['path']+':1'],host='inventoried SHA-256; retained unchanged',tests='tools/audit.py --check',

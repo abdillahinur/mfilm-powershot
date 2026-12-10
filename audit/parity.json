@@ -2794,6 +2794,198 @@
     "limitations": "Host replay proves rendering only; no camera input/display evidence"
   },
   {
+    "id": "HARDWARE-001",
+    "category": "hardware",
+    "requirement": "CHDK autoboot",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
+    "target": "PASS: user-reported physical CHDK validation",
+    "tests": "HW-USER-001: CHDK autoboot",
+    "limitations": "Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified"
+  },
+  {
+    "id": "HARDWARE-002",
+    "category": "hardware",
+    "requirement": "CHDK splash screen",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
+    "target": "PASS: user-reported physical CHDK validation",
+    "tests": "HW-USER-001: CHDK splash screen",
+    "limitations": "Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified"
+  },
+  {
+    "id": "HARDWARE-003",
+    "category": "hardware",
+    "requirement": "ALT mode",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
+    "target": "PASS: user-reported physical CHDK validation",
+    "tests": "HW-USER-001: ALT mode",
+    "limitations": "Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified"
+  },
+  {
+    "id": "HARDWARE-004",
+    "category": "hardware",
+    "requirement": "CHDK menu navigation",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
+    "target": "PASS: user-reported physical CHDK validation",
+    "tests": "HW-USER-001: CHDK menu navigation",
+    "limitations": "Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified"
+  },
+  {
+    "id": "HARDWARE-005",
+    "category": "hardware",
+    "requirement": "RAW/DNG configuration",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
+    "target": "PASS: user-reported physical CHDK validation",
+    "tests": "HW-USER-001: RAW/DNG configuration",
+    "limitations": "Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified"
+  },
+  {
+    "id": "HARDWARE-006",
+    "category": "hardware",
+    "requirement": "Physical image capture",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
+    "target": "PASS: user-reported physical CHDK validation",
+    "tests": "HW-USER-001: Physical image capture",
+    "limitations": "Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified"
+  },
+  {
+    "id": "HARDWARE-007",
+    "category": "hardware",
+    "requirement": "Simultaneous JPEG and DNG generation",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
+    "target": "PASS: user-reported physical CHDK validation",
+    "tests": "HW-USER-001: Simultaneous JPEG and DNG generation",
+    "limitations": "Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified"
+  },
+  {
+    "id": "HARDWARE-008",
+    "category": "hardware",
+    "requirement": "DNG metadata and packed sensor data decoding",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "platform prerequisite; see HARDWARE.md / audit/hardware.json",
+    "target": "PASS: user-reported physical CHDK validation",
+    "tests": "HW-USER-001: DNG metadata and packed sensor data decoding",
+    "limitations": "Experimental CHDK 1.5.0-5560/100c; newly built M-Film artifacts unverified"
+  },
+  {
+    "id": "HARDWARE-009",
+    "category": "hardware",
+    "requirement": "DNG 1.3: 5344\u00d73950, 12-bit, 21108800 samples, 31663200 payload bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:1"
+    ],
+    "implementation": "strict DNG ingress implemented; synthetic regression passes",
+    "target": "CONFIRMED: user-reported physical capture and decode",
+    "tests": "HW-USER-001; tests/test_dng.py",
+    "limitations": "Capture files were not attached; port-specific color/crop/processing checks pending"
+  },
+  {
+    "id": "HARDWARE-010",
+    "category": "hardware",
+    "requirement": "Available RAM and largest allocation",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "pending",
+    "target": "UNVERIFIED",
+    "tests": "pending physical test",
+    "limitations": "HW-USER-001 explicitly leaves this unverified"
+  },
+  {
+    "id": "HARDWARE-011",
+    "category": "hardware",
+    "requirement": "Processing and SD throughput",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "pending",
+    "target": "UNVERIFIED",
+    "tests": "pending physical test",
+    "limitations": "HW-USER-001 explicitly leaves this unverified"
+  },
+  {
+    "id": "HARDWARE-012",
+    "category": "hardware",
+    "requirement": "PTP",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "pending",
+    "target": "UNVERIFIED",
+    "tests": "pending physical test",
+    "limitations": "HW-USER-001 explicitly leaves this unverified"
+  },
+  {
+    "id": "HARDWARE-013",
+    "category": "hardware",
+    "requirement": "Custom rendering, palettes, and display ownership",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "pending",
+    "target": "UNVERIFIED",
+    "tests": "pending physical test",
+    "limitations": "HW-USER-001 explicitly leaves this unverified"
+  },
+  {
+    "id": "HARDWARE-014",
+    "category": "hardware",
+    "requirement": "In-camera M-Film development",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "pending",
+    "target": "UNVERIFIED",
+    "tests": "pending physical test",
+    "limitations": "HW-USER-001 explicitly leaves this unverified"
+  },
+  {
+    "id": "HARDWARE-015",
+    "category": "hardware",
+    "requirement": "Loading and lifecycle of the newly built M-Film module",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "pending",
+    "target": "UNVERIFIED",
+    "tests": "pending physical test",
+    "limitations": "HW-USER-001 explicitly leaves this unverified"
+  },
+  {
+    "id": "HARDWARE-016",
+    "category": "hardware",
+    "requirement": "Source/binary equivalence of the composite CHDK build",
+    "sources": [
+      "ml-dev/filmos/fos.h:1"
+    ],
+    "implementation": "pending",
+    "target": "UNVERIFIED",
+    "tests": "pending physical test",
+    "limitations": "HW-USER-001 explicitly leaves this unverified"
+  },
+  {
     "id": "ARTIFACT-001",
     "category": "artifact",
     "requirement": ".gitattributes",

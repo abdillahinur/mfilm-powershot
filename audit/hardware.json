@@ -1,0 +1,36 @@
+{
+  "report_id": "HW-USER-001",
+  "date_received": "2026-12-09",
+  "evidence": "User supplied physical hardware validation update in this conversation; no capture files or diagnostic logs attached",
+  "camera": "Canon PowerShot ELPH 360 HS / IXUS 285 HS",
+  "firmware": "GM1.00C",
+  "chdk": "1.5.0-5560, experimental 100c build",
+  "passes": [
+    "CHDK autoboot",
+    "CHDK splash screen",
+    "ALT mode",
+    "CHDK menu navigation",
+    "RAW/DNG configuration",
+    "Physical image capture",
+    "Simultaneous JPEG and DNG generation",
+    "DNG metadata and packed sensor data decoding"
+  ],
+  "raw": {
+    "width": 5344,
+    "height": 3950,
+    "bits_per_sample": 12,
+    "samples": 21108800,
+    "payload_bytes": 31663200,
+    "dng_version": "1.3"
+  },
+  "unverified": [
+    "Available RAM and largest allocation",
+    "Processing and SD throughput",
+    "PTP",
+    "Custom rendering, palettes, and display ownership",
+    "In-camera M-Film development",
+    "Loading and lifecycle of the newly built M-Film module",
+    "Source/binary equivalence of the composite CHDK build"
+  ],
+  "authorization": "Evidence update only; camera execution, flashing, raw disks, and SD writes still require explicit approval"
+}

@@ -1,8 +1,10 @@
 # Living status
 
-Updated 2026-12-09. **PAUSED at the user’s explicit request.** Objective: full upstream parity; **not achieved**. Hardware validation: **pending and not authorized**.
+Updated 2026-12-09. **Resumed at the user’s explicit request.** Objective: full upstream parity; **not achieved**. Hardware: **CHDK boot/menu/capture/JPEG+DNG and RAW decode confirmed by the user; M-Film-specific checks pending**. Agent camera execution remains unauthorized.
 
 ## Completed evidence
+
+- **HW-USER-001:** the user physically verified CHDK 1.5.0-5560/100c autoboot, splash, ALT/menu navigation, RAW/DNG configuration, capture and simultaneous JPEG+DNG. DNG 1.3 metadata/packed-data decoding passed: 5344×3950, 12-bit, 21,108,800 samples, 31,663,200 RAW payload bytes. See audit/hardware.json. These results cover the existing experimental CHDK build.
 
 - Locked M-Film v0.2.5 commit/tree and inventoried all 370 tracked files, including binary hashes, code symbols, strings, documentation headings, 68 complete film parameter records, 27 settings, 29 menu items and 29 scenes.
 - Archived release metadata (24 releases, including historical desktop binary releases) and supplied CHDK ZIP metadata/notes; hashed both boot files without changing them.
@@ -18,20 +20,20 @@ Updated 2026-12-09. **PAUSED at the user’s explicit request.** Objective: full
 
 ## Resume point
 
-Implementation paused after the user requested it. Public repository: https://github.com/abdillahinur/mfilm-powershot. The two verified milestones preceding this checkpoint are `10761b5` (audit) and `03b6fed` (host/DNG). The last full host run passed 11 tests. The latest target driver also completed a CHDK baseline build successfully.
+Implementation resumed after the user requested it. Public repository: https://github.com/abdillahinur/mfilm-powershot. The two verified milestones preceding the pause were `10761b5` (audit) and `03b6fed` (host/DNG). The last full host run passed 11 tests. The latest target driver also completed a CHDK baseline build successfully. The first remote CI run was cancelled; it provides no passing or failing build evidence.
 
 The checkpoint adds a SHA-verified toolchain installer for macOS ARM64/Linux x64, a repeatable CHDK baseline build driver/report, staged CHDK compatibility patches, LUT cache preservation across restaging, and a CI workflow. CI has not yet been observed remotely and must not be described as passing. These build/CI changes need review on resume. In particular, ensure fresh upstream clones are checked out at the audited pin before running tools/audit.py when upstream HEAD has advanced.
 
 A small MIT printf implementation was downloaded and copied into third_party/printf while preparing target C-library compatibility; it is not linked by any build yet. It is pinned at mpaland/printf commit `2b2507fbfffe16103d5b97182787b037fbb58cc6`, with its original LICENSE. No M-Film CHDK module or resident capture/HUD integration exists yet.
 
-Next: inspect CI results; update parity rows with the existing test evidence; implement and test CHDK module/HAL compatibility; finish DNG discovery and bad-pixel correction; implement capture/roll persistence/log integration; add host demonstration and remaining regression suites; measure memory and prepare diagnostics. Keep physical tests pending until authorized. Do not resume implementation until the user asks.
+Next: establish CI results; update parity rows with the existing test evidence; implement and test CHDK module/HAL compatibility; finish DNG discovery and bad-pixel correction; implement capture/roll persistence/log integration; add host demonstration and remaining regression suites; measure memory and prepare diagnostics. Keep physical tests pending until authorized.
 
 ## Blockers / limitations
 
 - Canonical SVN anonymous access returned 401; mirrored SVN history is available. Supplied 5560 binary/source equivalence is unproven, and multiple forum builds share that number.
 - DNG ingress is implemented locally; lab filename discovery and real capture integration still need DNG support. Unsupported correction opcodes, non-D65 matrices, nonidentity calibration, nonunit analog balance, unsupported CFA/orientation, multi-strip/compressed layouts and crops wider than 3:2 fail explicitly. The CHDK zero-bad-pixel opcode is accepted only when no zero samples occur; required bad-pixel correction remains an implementation blocker.
 - Original platform marks one palette stub as guessed, disables firmware CRC, and copies its color matrix from IXUS175. Those limitations require physical evidence, not assumptions.
-- Camera free heap, biggest allocation, display/palette behavior and capture hook timing have not been measured.
+- Camera free heap/largest block, processing/SD throughput, PTP, custom display/palette behavior, port capture-hook timing and in-camera M-Film development remain unverified. Existing physical capture and DNG decoding are now confirmed by the user.
 - Magic Lantern resident capture/playback/HUD hooks need CHDK integration beyond a standalone module.
 - Darkrooms is closed source, absent from upstream; PowerShot DNG import is unknown. Binary releases cannot provide its source or prove interoperability.
 - Docker daemon is unavailable. A local, SHA-pinned ARM compiler is available as an independent cross-build route.
