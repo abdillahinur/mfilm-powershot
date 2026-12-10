@@ -1,0 +1,25 @@
+{
+  "mfilm": {
+    "url": "https://github.com/HNGSeries/mfilm-canon-film-simulation.git",
+    "commit": "7aad4c6f130fa6e43cd7cecba18757c04f5bcc4e",
+    "version": "0.2.5"
+  },
+  "chdk": {
+    "canonical_url": "https://subversion.assembla.com/svn/chdk/trunk",
+    "mirror_url": "https://github.com/eoschdk/trunk.git",
+    "base_revision": 5560,
+    "base_commit": "82e82407ce7b917d05f91f7b2b760022f028dfcc",
+    "port_commit": "ce9f13a6ae7b5051d4c36b8152771e22a88ff8aa",
+    "port_revision": 6092,
+    "strategy": "r5560 plus 100c subdirectory from r6092; source equivalence to supplied ZIP unproven"
+  },
+  "supplied_chdk": {
+    "name": "ixus285_elph360hs-100c-1.5.0-5560-full.zip",
+    "sha256": "e8aea25600aada4510eb3f45aa9936cb443a0621128cd7ed207d3e205be78102",
+    "bytes": 755529
+  },
+  "protected_files": {
+    "sd-boot-backup.bin": "8dbb2063631254a2f92f15e47445e7f1d08e10b2b3d8941704b4d4184d6cc8c0",
+    "sd-boot-patched.bin": "d6f1fad529c242eeb8dc828c93c23ae8cfaa49ec7f5117794ba560f3e90a0e5c"
+  }
+}

@@ -1,0 +1,1310 @@
+{
+  "comment": "CHDK-CHDK for ixus285_elph360hs fw:100c build:1.5.0-5560 date:Mon, 07 Sep 2020 14:52:04 +0200",
+  "entries": [
+    {
+      "name": "DISKBOOT.BIN",
+      "size": 126513,
+      "crc32": "b10f5f7d"
+    },
+    {
+      "name": "changelog.txt",
+      "size": 7983,
+      "crc32": "365b30fa"
+    },
+    {
+      "name": "readme.txt",
+      "size": 10951,
+      "crc32": "c401aa49"
+    },
+    {
+      "name": "camnotes.txt",
+      "size": 713,
+      "crc32": "ad211569"
+    },
+    {
+      "name": "vers.req",
+      "size": 107,
+      "crc32": "76fef3b0"
+    },
+    {
+      "name": "CHDK/BOOKS/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/BOOKS/readme.txt",
+      "size": 90,
+      "crc32": "7e97f01f"
+    },
+    {
+      "name": "CHDK/CURVES/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/CURVES/readme.txt",
+      "size": 20,
+      "crc32": "fd038513"
+    },
+    {
+      "name": "CHDK/DATA/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/DATA/geo_data.txt",
+      "size": 833,
+      "crc32": "c162e600"
+    },
+    {
+      "name": "CHDK/DATA/GPS_compass.txt",
+      "size": 10974,
+      "crc32": "65e80fbe"
+    },
+    {
+      "name": "CHDK/DATA/GPS_Kreis.txt",
+      "size": 10974,
+      "crc32": "c89e0c47"
+    },
+    {
+      "name": "CHDK/DATA/GPS_needle.txt",
+      "size": 3843,
+      "crc32": "870e9be3"
+    },
+    {
+      "name": "CHDK/DATA/GPS_Sat.txt",
+      "size": 899,
+      "crc32": "eb4abb92"
+    },
+    {
+      "name": "CHDK/DATA/GPS_Track_1.txt",
+      "size": 986,
+      "crc32": "61a30aa3"
+    },
+    {
+      "name": "CHDK/DATA/GPS_Track_2.txt",
+      "size": 986,
+      "crc32": "b51b5ba7"
+    },
+    {
+      "name": "CHDK/DATA/GPS_Track_3.txt",
+      "size": 986,
+      "crc32": "ecd59be1"
+    },
+    {
+      "name": "CHDK/DATA/logo.dat",
+      "size": 2458,
+      "crc32": "e01f2ac0"
+    },
+    {
+      "name": "CHDK/FONTS/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/FONTS/Arial14.rbf",
+      "size": 11092,
+      "crc32": "dd45b7e5"
+    },
+    {
+      "name": "CHDK/FONTS/Arial14b.rbf",
+      "size": 11092,
+      "crc32": "b019697b"
+    },
+    {
+      "name": "CHDK/FONTS/Arial16.rbf",
+      "size": 12436,
+      "crc32": "19411016"
+    },
+    {
+      "name": "CHDK/FONTS/Arial16b.rbf",
+      "size": 12436,
+      "crc32": "1469f87a"
+    },
+    {
+      "name": "CHDK/FONTS/Arial18.rbf",
+      "size": 14452,
+      "crc32": "6fd20a98"
+    },
+    {
+      "name": "CHDK/FONTS/Arial18b.rbf",
+      "size": 14452,
+      "crc32": "f3b82b3d"
+    },
+    {
+      "name": "CHDK/FONTS/Arial20.rbf",
+      "size": 15796,
+      "crc32": "5f4f8e5c"
+    },
+    {
+      "name": "CHDK/FONTS/Arial20b.rbf",
+      "size": 15796,
+      "crc32": "1324bd71"
+    },
+    {
+      "name": "CHDK/FONTS/arialround16.rbf",
+      "size": 13108,
+      "crc32": "b441d4ae"
+    },
+    {
+      "name": "CHDK/FONTS/arialround18.rbf",
+      "size": 14452,
+      "crc32": "32508ed0"
+    },
+    {
+      "name": "CHDK/FONTS/ArilGR14.rbf",
+      "size": 11092,
+      "crc32": "06e9fd41"
+    },
+    {
+      "name": "CHDK/FONTS/AriUni14.rbf",
+      "size": 13108,
+      "crc32": "921e0aad"
+    },
+    {
+      "name": "CHDK/FONTS/BookAn14.rbf",
+      "size": 7956,
+      "crc32": "fcf679e0"
+    },
+    {
+      "name": "CHDK/FONTS/Cour14B.rbf",
+      "size": 11092,
+      "crc32": "d93efb14"
+    },
+    {
+      "name": "CHDK/FONTS/Cour14BI.rbf",
+      "size": 11092,
+      "crc32": "3a8e3308"
+    },
+    {
+      "name": "CHDK/FONTS/Cour16B.rbf",
+      "size": 12436,
+      "crc32": "e5a1c0b8"
+    },
+    {
+      "name": "CHDK/FONTS/Courier14.rbf",
+      "size": 7508,
+      "crc32": "78cf4131"
+    },
+    {
+      "name": "CHDK/FONTS/Courier14b.rbf",
+      "size": 11092,
+      "crc32": "1dcf5e66"
+    },
+    {
+      "name": "CHDK/FONTS/Courier16.rbf",
+      "size": 8404,
+      "crc32": "86d94211"
+    },
+    {
+      "name": "CHDK/FONTS/Courier16b.rbf",
+      "size": 12436,
+      "crc32": "b992fff5"
+    },
+    {
+      "name": "CHDK/FONTS/Courier18.rbf",
+      "size": 9300,
+      "crc32": "aca700fa"
+    },
+    {
+      "name": "CHDK/FONTS/Courier18b.rbf",
+      "size": 13780,
+      "crc32": "4ee10743"
+    },
+    {
+      "name": "CHDK/FONTS/Courier20.rbf",
+      "size": 10644,
+      "crc32": "7f069057"
+    },
+    {
+      "name": "CHDK/FONTS/Courier20b.rbf",
+      "size": 20948,
+      "crc32": "9383a7f4"
+    },
+    {
+      "name": "CHDK/FONTS/Garam14B.rbf",
+      "size": 11092,
+      "crc32": "e2dec27e"
+    },
+    {
+      "name": "CHDK/FONTS/Garam16B.rbf",
+      "size": 12436,
+      "crc32": "83ae24f2"
+    },
+    {
+      "name": "CHDK/FONTS/Geor14B.rbf",
+      "size": 11092,
+      "crc32": "d86deb53"
+    },
+    {
+      "name": "CHDK/FONTS/Geor16B.rbf",
+      "size": 12436,
+      "crc32": "7a8a9d83"
+    },
+    {
+      "name": "CHDK/FONTS/Gill14.rbf",
+      "size": 11092,
+      "crc32": "15521acf"
+    },
+    {
+      "name": "CHDK/FONTS/Gill14B.rbf",
+      "size": 7508,
+      "crc32": "09e10d1e"
+    },
+    {
+      "name": "CHDK/FONTS/Lucida14.rbf",
+      "size": 10196,
+      "crc32": "0612494d"
+    },
+    {
+      "name": "CHDK/FONTS/Lucida16.rbf",
+      "size": 11540,
+      "crc32": "7c1f6a32"
+    },
+    {
+      "name": "CHDK/FONTS/Lucida18.rbf",
+      "size": 19156,
+      "crc32": "71563396"
+    },
+    {
+      "name": "CHDK/FONTS/Lucida20.rbf",
+      "size": 21172,
+      "crc32": "400d2e86"
+    },
+    {
+      "name": "CHDK/FONTS/LucSC14.rbf",
+      "size": 10196,
+      "crc32": "5f41abfb"
+    },
+    {
+      "name": "CHDK/FONTS/Menu-A16b.rbf",
+      "size": 12436,
+      "crc32": "dfbf94c9"
+    },
+    {
+      "name": "CHDK/FONTS/Menu-A20.rbf",
+      "size": 14452,
+      "crc32": "1f89c131"
+    },
+    {
+      "name": "CHDK/FONTS/Menu-AN18b.rbf",
+      "size": 8852,
+      "crc32": "fa8482b3"
+    },
+    {
+      "name": "CHDK/FONTS/Menu-AN20b.rbf",
+      "size": 14452,
+      "crc32": "240ff3cf"
+    },
+    {
+      "name": "CHDK/FONTS/Tahoma14.rbf",
+      "size": 11764,
+      "crc32": "b2502a83"
+    },
+    {
+      "name": "CHDK/FONTS/Tahoma14b.rbf",
+      "size": 11764,
+      "crc32": "2f7bf3fe"
+    },
+    {
+      "name": "CHDK/FONTS/Tahoma16.rbf",
+      "size": 13108,
+      "crc32": "b382a38c"
+    },
+    {
+      "name": "CHDK/FONTS/Tahoma16b.rbf",
+      "size": 17364,
+      "crc32": "10df3970"
+    },
+    {
+      "name": "CHDK/FONTS/Tahoma18.rbf",
+      "size": 20052,
+      "crc32": "367e5479"
+    },
+    {
+      "name": "CHDK/FONTS/Tahoma18b.rbf",
+      "size": 20052,
+      "crc32": "f5a81603"
+    },
+    {
+      "name": "CHDK/FONTS/Tahoma20.rbf",
+      "size": 21844,
+      "crc32": "30723693"
+    },
+    {
+      "name": "CHDK/FONTS/Tahoma20b.rbf",
+      "size": 27220,
+      "crc32": "01674b2f"
+    },
+    {
+      "name": "CHDK/FONTS/Times14.rbf",
+      "size": 11092,
+      "crc32": "8b7434ab"
+    },
+    {
+      "name": "CHDK/FONTS/Times14b.rbf",
+      "size": 7508,
+      "crc32": "80c49422"
+    },
+    {
+      "name": "CHDK/FONTS/Times16.rbf",
+      "size": 12436,
+      "crc32": "28b13038"
+    },
+    {
+      "name": "CHDK/FONTS/Times16b.rbf",
+      "size": 12436,
+      "crc32": "455a2b0c"
+    },
+    {
+      "name": "CHDK/FONTS/Times18.rbf",
+      "size": 14452,
+      "crc32": "ae25bd92"
+    },
+    {
+      "name": "CHDK/FONTS/Times18b.rbf",
+      "size": 14452,
+      "crc32": "a7e62249"
+    },
+    {
+      "name": "CHDK/FONTS/Times20.rbf",
+      "size": 15796,
+      "crc32": "8aa12a7f"
+    },
+    {
+      "name": "CHDK/FONTS/Times20b.rbf",
+      "size": 15796,
+      "crc32": "41d98fc2"
+    },
+    {
+      "name": "CHDK/FONTS/TimNR14.rbf",
+      "size": 11092,
+      "crc32": "9824775b"
+    },
+    {
+      "name": "CHDK/FONTS/TimNR14B.rbf",
+      "size": 11092,
+      "crc32": "54b69456"
+    },
+    {
+      "name": "CHDK/FONTS/TimNR14BI.rbf",
+      "size": 11092,
+      "crc32": "280f8c8e"
+    },
+    {
+      "name": "CHDK/FONTS/TimNR16B.rbf",
+      "size": 12436,
+      "crc32": "bf42c8a9"
+    },
+    {
+      "name": "CHDK/FONTS/TimNR16BI.rbf",
+      "size": 12436,
+      "crc32": "2f994fc7"
+    },
+    {
+      "name": "CHDK/FONTS/Verd14.rbf",
+      "size": 11764,
+      "crc32": "cc8dbd65"
+    },
+    {
+      "name": "CHDK/FONTS/Verd14B.rbf",
+      "size": 15572,
+      "crc32": "72bd6ae0"
+    },
+    {
+      "name": "CHDK/FONTS/Verd14BI.rbf",
+      "size": 15572,
+      "crc32": "d07d5fbb"
+    },
+    {
+      "name": "CHDK/FONTS/Verd16.rbf",
+      "size": 13108,
+      "crc32": "e1c60c01"
+    },
+    {
+      "name": "CHDK/FONTS/Verd16B.rbf",
+      "size": 17364,
+      "crc32": "231382fa"
+    },
+    {
+      "name": "CHDK/FONTS/Verd16BI.rbf",
+      "size": 17364,
+      "crc32": "15727069"
+    },
+    {
+      "name": "CHDK/FONTS/Verdana14.rbf",
+      "size": 11764,
+      "crc32": "6f32983c"
+    },
+    {
+      "name": "CHDK/FONTS/Verdana14b.rbf",
+      "size": 15572,
+      "crc32": "2666f556"
+    },
+    {
+      "name": "CHDK/FONTS/Verdana16.rbf",
+      "size": 13108,
+      "crc32": "8c0381f7"
+    },
+    {
+      "name": "CHDK/FONTS/Verdana16b.rbf",
+      "size": 17364,
+      "crc32": "70c7e17d"
+    },
+    {
+      "name": "CHDK/FONTS/Verdana18.rbf",
+      "size": 20052,
+      "crc32": "94c873d5"
+    },
+    {
+      "name": "CHDK/FONTS/Verdana18b.rbf",
+      "size": 20052,
+      "crc32": "192d08ed"
+    },
+    {
+      "name": "CHDK/FONTS/Verdana20.rbf",
+      "size": 21844,
+      "crc32": "682f6392"
+    },
+    {
+      "name": "CHDK/FONTS/Verdana20b.rbf",
+      "size": 27220,
+      "crc32": "89660e3e"
+    },
+    {
+      "name": "CHDK/GAMES/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/GAMES/SOKOBAN.LEV",
+      "size": 12365,
+      "crc32": "9ad3ce1b"
+    },
+    {
+      "name": "CHDK/GRIDS/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/GRIDS/16to9grid.grd",
+      "size": 71,
+      "crc32": "a182cc49"
+    },
+    {
+      "name": "CHDK/GRIDS/3to2grid.grd",
+      "size": 70,
+      "crc32": "c1cedc9c"
+    },
+    {
+      "name": "CHDK/GRIDS/3to8grid.grd",
+      "size": 132,
+      "crc32": "ccab3c07"
+    },
+    {
+      "name": "CHDK/GRIDS/golden1.grd",
+      "size": 70,
+      "crc32": "8aa9ab26"
+    },
+    {
+      "name": "CHDK/GRIDS/golden2.grd",
+      "size": 70,
+      "crc32": "a96e31f7"
+    },
+    {
+      "name": "CHDK/GRIDS/id.grd",
+      "size": 515,
+      "crc32": "843fe4f1"
+    },
+    {
+      "name": "CHDK/GRIDS/readme.txt",
+      "size": 8263,
+      "crc32": "a054e867"
+    },
+    {
+      "name": "CHDK/GRIDS/rulecross.grd",
+      "size": 3620,
+      "crc32": "c582cc60"
+    },
+    {
+      "name": "CHDK/GRIDS/rulers.grd",
+      "size": 2255,
+      "crc32": "657ca8c2"
+    },
+    {
+      "name": "CHDK/GRIDS/sports.grd",
+      "size": 176,
+      "crc32": "3e2058ee"
+    },
+    {
+      "name": "CHDK/GRIDS/stolen.grd",
+      "size": 2352,
+      "crc32": "5634b384"
+    },
+    {
+      "name": "CHDK/GRIDS/third_h.grd",
+      "size": 76,
+      "crc32": "1b6a3655"
+    },
+    {
+      "name": "CHDK/GRIDS/third_v.grd",
+      "size": 74,
+      "crc32": "64321afe"
+    },
+    {
+      "name": "CHDK/HELP/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/HELP/CZECH.hlp",
+      "size": 1017,
+      "crc32": "d82a1c23"
+    },
+    {
+      "name": "CHDK/HELP/ENGLISH.HLP",
+      "size": 855,
+      "crc32": "888f4767"
+    },
+    {
+      "name": "CHDK/HELP/german.HLP",
+      "size": 1055,
+      "crc32": "d4387164"
+    },
+    {
+      "name": "CHDK/HELP/russian.hlp",
+      "size": 1184,
+      "crc32": "5bb75b3f"
+    },
+    {
+      "name": "CHDK/LANG/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/LANG/croatian.lng",
+      "size": 17661,
+      "crc32": "8db74772"
+    },
+    {
+      "name": "CHDK/LANG/czech.lng",
+      "size": 17896,
+      "crc32": "153a936f"
+    },
+    {
+      "name": "CHDK/LANG/dutch.lng",
+      "size": 11448,
+      "crc32": "20c6217e"
+    },
+    {
+      "name": "CHDK/LANG/english.lng",
+      "size": 18127,
+      "crc32": "2bd84438"
+    },
+    {
+      "name": "CHDK/LANG/estonian.lng",
+      "size": 12161,
+      "crc32": "32c1cb5b"
+    },
+    {
+      "name": "CHDK/LANG/finnish.lng",
+      "size": 12260,
+      "crc32": "720bcf85"
+    },
+    {
+      "name": "CHDK/LANG/french.lng",
+      "size": 12261,
+      "crc32": "0fe80e3e"
+    },
+    {
+      "name": "CHDK/LANG/german.lng",
+      "size": 19419,
+      "crc32": "3f6e9f61"
+    },
+    {
+      "name": "CHDK/LANG/greek.lng",
+      "size": 13137,
+      "crc32": "58a7c418"
+    },
+    {
+      "name": "CHDK/LANG/hungarian.lng",
+      "size": 18474,
+      "crc32": "6d8c06ba"
+    },
+    {
+      "name": "CHDK/LANG/indonesian.lng",
+      "size": 17902,
+      "crc32": "a1456585"
+    },
+    {
+      "name": "CHDK/LANG/italian.lng",
+      "size": 19937,
+      "crc32": "3e1b7f6d"
+    },
+    {
+      "name": "CHDK/LANG/polish.lng",
+      "size": 20647,
+      "crc32": "79bba381"
+    },
+    {
+      "name": "CHDK/LANG/portuguese.lng",
+      "size": 12532,
+      "crc32": "a15b156a"
+    },
+    {
+      "name": "CHDK/LANG/romanian.lng",
+      "size": 13199,
+      "crc32": "a5f1417c"
+    },
+    {
+      "name": "CHDK/LANG/russian.lng",
+      "size": 18761,
+      "crc32": "42ac94bb"
+    },
+    {
+      "name": "CHDK/LANG/slovak.lng",
+      "size": 10783,
+      "crc32": "434045db"
+    },
+    {
+      "name": "CHDK/LANG/spanish.lng",
+      "size": 19026,
+      "crc32": "a24b0f68"
+    },
+    {
+      "name": "CHDK/LANG/turkish.lng",
+      "size": 12768,
+      "crc32": "a1aeb075"
+    },
+    {
+      "name": "CHDK/LANG/ukrainian.lng",
+      "size": 11837,
+      "crc32": "1f1ce6ce"
+    },
+    {
+      "name": "CHDK/LUALIB/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/LUALIB/binstr.lua",
+      "size": 1846,
+      "crc32": "fea7ef13"
+    },
+    {
+      "name": "CHDK/LUALIB/capmode.lua",
+      "size": 2517,
+      "crc32": "1c227a1f"
+    },
+    {
+      "name": "CHDK/LUALIB/drawings.lua",
+      "size": 7015,
+      "crc32": "67bbd139"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/cnf_core.lua",
+      "size": 3418,
+      "crc32": "ba76521c"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/cnf_gps.lua",
+      "size": 886,
+      "crc32": "b1d5cb02"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/cnf_osd.lua",
+      "size": 3323,
+      "crc32": "2cbf978a"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/cnf_user.lua",
+      "size": 195,
+      "crc32": "a8214194"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/modelist.lua",
+      "size": 2867,
+      "crc32": "a1eb7284"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset1.lua",
+      "size": 2196,
+      "crc32": "68030a70"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset10.lua",
+      "size": 5136,
+      "crc32": "8579035b"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset11.lua",
+      "size": 5187,
+      "crc32": "be4b3856"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset12.lua",
+      "size": 3029,
+      "crc32": "7ac1c633"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset13.lua",
+      "size": 3677,
+      "crc32": "78307ec0"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset2.lua",
+      "size": 2876,
+      "crc32": "f2b2cd3e"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset3.lua",
+      "size": 1941,
+      "crc32": "a18a60e6"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset4.lua",
+      "size": 4049,
+      "crc32": "f7b68bc0"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset5.lua",
+      "size": 4388,
+      "crc32": "1d3fdc75"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset6.lua",
+      "size": 4390,
+      "crc32": "3d5f1a10"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset7.lua",
+      "size": 4702,
+      "crc32": "ea2dec35"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset8.lua",
+      "size": 5425,
+      "crc32": "3ac8082a"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/propset9.lua",
+      "size": 4734,
+      "crc32": "a95c1bd6"
+    },
+    {
+      "name": "CHDK/LUALIB/GEN/README.TXT",
+      "size": 416,
+      "crc32": "7b6fb36d"
+    },
+    {
+      "name": "CHDK/LUALIB/gpsLib.lua",
+      "size": 4697,
+      "crc32": "29d86cc7"
+    },
+    {
+      "name": "CHDK/LUALIB/hookutil.lua",
+      "size": 2144,
+      "crc32": "fc76befc"
+    },
+    {
+      "name": "CHDK/LUALIB/iniLib.lua",
+      "size": 4284,
+      "crc32": "999d536c"
+    },
+    {
+      "name": "CHDK/LUALIB/propcase.lua",
+      "size": 1118,
+      "crc32": "44f3f4c3"
+    },
+    {
+      "name": "CHDK/LUALIB/rawoplib.lua",
+      "size": 3156,
+      "crc32": "3e717b4b"
+    },
+    {
+      "name": "CHDK/LUALIB/readme.txt",
+      "size": 150,
+      "crc32": "d95ca81d"
+    },
+    {
+      "name": "CHDK/LUALIB/uartr.lua",
+      "size": 1845,
+      "crc32": "81879bd1"
+    },
+    {
+      "name": "CHDK/LUALIB/wrap13.lua",
+      "size": 393,
+      "crc32": "a9188d22"
+    },
+    {
+      "name": "CHDK/MODULES/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/MODULES/4wins.flt",
+      "size": 4860,
+      "crc32": "870b1e81"
+    },
+    {
+      "name": "CHDK/MODULES/benchm.flt",
+      "size": 5284,
+      "crc32": "1a9a227e"
+    },
+    {
+      "name": "CHDK/MODULES/calend.flt",
+      "size": 1964,
+      "crc32": "5c2738b8"
+    },
+    {
+      "name": "CHDK/MODULES/cpuinfo.flt",
+      "size": 3964,
+      "crc32": "766af2a2"
+    },
+    {
+      "name": "CHDK/MODULES/curves.flt",
+      "size": 2896,
+      "crc32": "6863feb3"
+    },
+    {
+      "name": "CHDK/MODULES/edgeovr.flt",
+      "size": 3956,
+      "crc32": "8dabd4be"
+    },
+    {
+      "name": "CHDK/MODULES/exmemins.flt",
+      "size": 2740,
+      "crc32": "0c7615e1"
+    },
+    {
+      "name": "CHDK/MODULES/eyefi.flt",
+      "size": 11548,
+      "crc32": "1ea0d984"
+    },
+    {
+      "name": "CHDK/MODULES/fselect.flt",
+      "size": 9292,
+      "crc32": "5b526cf9"
+    },
+    {
+      "name": "CHDK/MODULES/fshelter.flt",
+      "size": 7824,
+      "crc32": "9c6b65ee"
+    },
+    {
+      "name": "CHDK/MODULES/fwcrc.flt",
+      "size": 1396,
+      "crc32": "d6b42439"
+    },
+    {
+      "name": "CHDK/MODULES/grids.flt",
+      "size": 1416,
+      "crc32": "ffca6ee6"
+    },
+    {
+      "name": "CHDK/MODULES/histo.flt",
+      "size": 3232,
+      "crc32": "4505de77"
+    },
+    {
+      "name": "CHDK/MODULES/lua.flt",
+      "size": 101104,
+      "crc32": "5a63f611"
+    },
+    {
+      "name": "CHDK/MODULES/mastmind.flt",
+      "size": 2476,
+      "crc32": "be36765a"
+    },
+    {
+      "name": "CHDK/MODULES/mdetect.flt",
+      "size": 3312,
+      "crc32": "4219997a"
+    },
+    {
+      "name": "CHDK/MODULES/memview.flt",
+      "size": 1796,
+      "crc32": "f726dbe0"
+    },
+    {
+      "name": "CHDK/MODULES/modinsp.flt",
+      "size": 1508,
+      "crc32": "aa31d7b8"
+    },
+    {
+      "name": "CHDK/MODULES/mpopup.flt",
+      "size": 1116,
+      "crc32": "c2682e4e"
+    },
+    {
+      "name": "CHDK/MODULES/palette.flt",
+      "size": 3452,
+      "crc32": "909a812e"
+    },
+    {
+      "name": "CHDK/MODULES/reversi.flt",
+      "size": 3636,
+      "crc32": "c3ba4901"
+    },
+    {
+      "name": "CHDK/MODULES/shothist.flt",
+      "size": 828,
+      "crc32": "6b24becc"
+    },
+    {
+      "name": "CHDK/MODULES/snake.flt",
+      "size": 7092,
+      "crc32": "cd83ac38"
+    },
+    {
+      "name": "CHDK/MODULES/sokoban.flt",
+      "size": 3956,
+      "crc32": "a65570ae"
+    },
+    {
+      "name": "CHDK/MODULES/sudoku.flt",
+      "size": 7440,
+      "crc32": "14c63993"
+    },
+    {
+      "name": "CHDK/MODULES/tetris.flt",
+      "size": 3944,
+      "crc32": "5057e275"
+    },
+    {
+      "name": "CHDK/MODULES/txtread.flt",
+      "size": 2796,
+      "crc32": "15310396"
+    },
+    {
+      "name": "CHDK/MODULES/ubasic.flt",
+      "size": 20012,
+      "crc32": "7f702045"
+    },
+    {
+      "name": "CHDK/MODULES/useredit.flt",
+      "size": 5452,
+      "crc32": "c1da11e0"
+    },
+    {
+      "name": "CHDK/MODULES/zebra.flt",
+      "size": 3136,
+      "crc32": "be876489"
+    },
+    {
+      "name": "CHDK/MODULES/_dng.flt",
+      "size": 8724,
+      "crc32": "2ee432be"
+    },
+    {
+      "name": "CHDK/MODULES/_hexbox.flt",
+      "size": 1556,
+      "crc32": "10f55f31"
+    },
+    {
+      "name": "CHDK/MODULES/_osd_le.flt",
+      "size": 1852,
+      "crc32": "ade84067"
+    },
+    {
+      "name": "CHDK/MODULES/_rawop.flt",
+      "size": 5112,
+      "crc32": "0ed0c244"
+    },
+    {
+      "name": "CHDK/MODULES/_tbox.flt",
+      "size": 4220,
+      "crc32": "f6acb4a6"
+    },
+    {
+      "name": "CHDK/SCRIPTS/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/SCRIPTS/default.lua",
+      "size": 6673,
+      "crc32": "31f39c2f"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EDITOR/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EDITOR/EDI.lua",
+      "size": 21965,
+      "crc32": "a4aa64dd"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EDITOR/README.TXT",
+      "size": 10169,
+      "crc32": "70431653"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EXAM/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EXAM/countdown.lua",
+      "size": 969,
+      "crc32": "a7d687d4"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EXAM/eggtimer.bas",
+      "size": 2949,
+      "crc32": "489a8014"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EXAM/lotto.lua",
+      "size": 3255,
+      "crc32": "6ad718c8"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EXAM/metronome.lua",
+      "size": 964,
+      "crc32": "af1578e9"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EXAM/remote.bas",
+      "size": 272,
+      "crc32": "3b625d7c"
+    },
+    {
+      "name": "CHDK/SCRIPTS/EXAM/stopwatch.lua",
+      "size": 1210,
+      "crc32": "1773a102"
+    },
+    {
+      "name": "CHDK/SCRIPTS/hdr.bas",
+      "size": 357,
+      "crc32": "75e6a746"
+    },
+    {
+      "name": "CHDK/SCRIPTS/hdr.lua",
+      "size": 414,
+      "crc32": "aabe5e4e"
+    },
+    {
+      "name": "CHDK/SCRIPTS/interval.bas",
+      "size": 181,
+      "crc32": "5c49ec99"
+    },
+    {
+      "name": "CHDK/SCRIPTS/interval.lua",
+      "size": 213,
+      "crc32": "b6462f2a"
+    },
+    {
+      "name": "CHDK/SCRIPTS/motion.bas",
+      "size": 351,
+      "crc32": "48eb57b7"
+    },
+    {
+      "name": "CHDK/SCRIPTS/motion.lua",
+      "size": 1097,
+      "crc32": "6dd77a39"
+    },
+    {
+      "name": "CHDK/SCRIPTS/readme.txt",
+      "size": 1011,
+      "crc32": "a72dd663"
+    },
+    {
+      "name": "CHDK/SCRIPTS/shoot.bas",
+      "size": 295,
+      "crc32": "d74f335b"
+    },
+    {
+      "name": "CHDK/SCRIPTS/shoot.lua",
+      "size": 323,
+      "crc32": "e7150915"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/compat13.lua",
+      "size": 634,
+      "crc32": "e048e5a3"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/drawtest.lua",
+      "size": 3059,
+      "crc32": "cb0ecf7b"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/drtest.lua",
+      "size": 13931,
+      "crc32": "2432b23a"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/filetest.lua",
+      "size": 105,
+      "crc32": "b2458dbd"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/gps_test.lua",
+      "size": 1162,
+      "crc32": "b6bed3dc"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/hooktest.lua",
+      "size": 11147,
+      "crc32": "c1d6253e"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/imath.lua",
+      "size": 5546,
+      "crc32": "1b90736e"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/ini_test.lua",
+      "size": 1798,
+      "crc32": "3a56d8e9"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/isobase.lua",
+      "size": 1033,
+      "crc32": "906bb7cb"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/isoinc.lua",
+      "size": 9918,
+      "crc32": "99385d21"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/isoovr.lua",
+      "size": 3341,
+      "crc32": "a5c35f5d"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/isorm.lua",
+      "size": 2719,
+      "crc32": "06662676"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/llibtst.lua",
+      "size": 12862,
+      "crc32": "7d558045"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/MD_Tune.bas",
+      "size": 2054,
+      "crc32": "22af42d0"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/mftest.lua",
+      "size": 7589,
+      "crc32": "a5bf191f"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/ndtest.lua",
+      "size": 28958,
+      "crc32": "6419242d"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/paramdmp.lua",
+      "size": 1147,
+      "crc32": "2f242cd5"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/parmtest.lua",
+      "size": 485,
+      "crc32": "e1ec9312"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/rawdraw.lua",
+      "size": 3583,
+      "crc32": "4e26316d"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/romlog.lua",
+      "size": 1543,
+      "crc32": "bfc6123f"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/setmode.bas",
+      "size": 963,
+      "crc32": "835f6fb2"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/setmode.lua",
+      "size": 5779,
+      "crc32": "33ca1f04"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/setrec.bas",
+      "size": 338,
+      "crc32": "454a25f0"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/setrec.lua",
+      "size": 321,
+      "crc32": "95c6189a"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/shothist.lua",
+      "size": 556,
+      "crc32": "44e10670"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/tboxtest.lua",
+      "size": 344,
+      "crc32": "b7ba1be6"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/tstcallf.lua",
+      "size": 3610,
+      "crc32": "5a82013d"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/twilight_e.lua",
+      "size": 9474,
+      "crc32": "33ccb8f6"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/uartrtst.lua",
+      "size": 751,
+      "crc32": "398afd3e"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/ubtest.bas",
+      "size": 4240,
+      "crc32": "6c4c8a94"
+    },
+    {
+      "name": "CHDK/SCRIPTS/TEST/vidtest.lua",
+      "size": 4794,
+      "crc32": "a229b09d"
+    },
+    {
+      "name": "CHDK/SYMBOLS/",
+      "size": 0,
+      "crc32": "00000000"
+    },
+    {
+      "name": "CHDK/SYMBOLS/icon_10.rbf",
+      "size": 7060,
+      "crc32": "eb40b64b"
+    },
+    {
+      "name": "CHDK/SYMBOLS/icon_16.rbf",
+      "size": 12436,
+      "crc32": "e3e7b2de"
+    },
+    {
+      "name": "CHDK/syscurves.CVF",
+      "size": 8192,
+      "crc32": "42bedd71"
+    }
+  ]
+}

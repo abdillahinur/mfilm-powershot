@@ -1,0 +1,8 @@
+{
+  "version": "xPack GNU Arm Embedded GCC 10.3.1-2.3",
+  "url": "https://github.com/xpack-dev-tools/arm-none-eabi-gcc-xpack/releases/download/v10.3.1-2.3/xpack-arm-none-eabi-gcc-10.3.1-2.3-darwin-arm64.tar.gz",
+  "sha256": "a207301fb6c136f661a09024eb49424adf74cbc952a4cff150dfc7927206ab1a",
+  "host": "darwin-arm64",
+  "target": "arm-none-eabi",
+  "note": "CHDK r5560 officially checks GCC 4/5; GCC 10 requires documented compatibility flags, no hardware assurance"
+}

@@ -1,0 +1,11 @@
+upstream-mfilm/
+upstream-chdk/
+*.bin
+*.DNG
+*.CRW
+*.CR2
+.DS_Store
+build/
+*.log
+__pycache__/
+.venv/

@@ -1,0 +1,30 @@
+# Living status
+
+Updated 2026-12-09. Objective: full upstream parity; **not achieved**. Hardware validation: **pending and not authorized**.
+
+## Completed evidence
+
+- Locked M-Film v0.2.5 commit/tree and inventoried all 370 tracked files, including binary hashes, code symbols, strings, documentation headings, 68 complete film parameter records, 27 settings, 29 menu items and 29 scenes.
+- Archived release metadata (24 releases, including historical desktop binary releases) and supplied CHDK ZIP metadata/notes; hashed both boot files without changing them.
+- Located canonical CHDK repository and forum provenance. Staged historical r5560 plus the imported 100c source at r6092, explicitly distinct from binary-equivalent source.
+- Built the unmodified complete host simulator, development reference, ARM unaligned-load reference, synthetic CR2 generator and grain test. Compiler produced two upstream float-promotion warnings in graintest.
+- Fetched all 59 external LUT inputs and passed their upstream SHA checks.
+- Added bounded heap accounting, CRC/generation-based two-slot state codec, host filesystem RAW protection and simulator adapters. Integration tests are being built; no unrun test is counted as passed.
+
+## Active work
+
+Run host regression and asset-generation checks; prepare cross-build and exact API compatibility; implement DNG input and roll/capture adapters; measure peak memory; add camera diagnostics. PARITY.md must distinguish reused source from validated behavior.
+
+## Blockers / limitations
+
+- Canonical SVN anonymous access returned 401; mirrored SVN history is available. Supplied 5560 binary/source equivalence is unproven, and multiple forum builds share that number.
+- Upstream CR2 input and lab filename discovery do not accept CHDK DNG yet.
+- Original platform marks one palette stub as guessed, disables firmware CRC, and copies its color matrix from IXUS175. Those limitations require physical evidence, not assumptions.
+- Camera free heap, biggest allocation, display/palette behavior and capture hook timing have not been measured.
+- Magic Lantern resident capture/playback/HUD hooks need CHDK integration beyond a standalone module.
+- Darkrooms is closed source, absent from upstream; PowerShot DNG import is unknown. Binary releases cannot provide its source or prove interoperability.
+- Docker daemon is unavailable. A local, SHA-pinned ARM compiler is available as an independent cross-build route.
+
+## Authorization boundary
+
+No push/publication, firmware flash, raw disk access, SD-card changes, camera commands, or camera scripts have occurred. Original source and boot backups stay unchanged. Continue local implementation and testing across independent milestones.
