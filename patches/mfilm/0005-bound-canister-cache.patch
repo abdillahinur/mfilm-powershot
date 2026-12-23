@@ -1,0 +1,52 @@
+--- a/ml-dev/filmos/fos_shelf.c
++++ b/ml-dev/filmos/fos_shelf.c
+@@ -28,7 +28,7 @@
+ #define CHIPS_Y     406
+ 
+ #define TABS_Y      56
+-#define MAX_CANS    10      /* labels painted at a time: the shelf's middle and a few around */
++#define MAX_CANS    1       /* draw each original label before reusing its cache slot */
+ #define MAX_LIST    96      /* films on a shelf */
+ 
+ /* everything that moves on the shelf is between these rows, except while a shelf is dropping in:
+@@ -168,16 +168,6 @@
+             list[nlist++] = i;
+         }
+     return at;
+-}
+-
+-/* the labels the shelf will show first, painted now rather than mid-glide */
+-static void paint_around(int at)
+-{
+-    for (int d = 0; d <= 3; d++)
+-    {
+-        if (at + d < nlist) ui_can(list[at + d]);
+-        if (d && at - d >= 0) ui_can(list[at - d]);
+-    }
+ }
+ 
+ /* ---------------------------------------------------------------- the stage */
+@@ -327,7 +317,6 @@
+     void *f = fos_port_open(path, 0);
+     has_samples = f != 0;
+     if (f) fos_port_close(f);
+-    paint_around(target);
+     ui_cans_exposures(fos_exposure_choices[exp_sel]);
+     bake();
+ }
+@@ -469,7 +458,6 @@
+             fos_port_present(cv->px, FOS_W, 0, FOS_H);
+             fos_port_palette();
+             pos.x = target; pos.v = 0;
+-            paint_around(target);
+             ui_clobbered = 1;
+             if (sm_next == SM_NEXT_ROLL)
+             {
+@@ -564,7 +552,6 @@
+             pos.x = target; pos.v = 0;
+             drop.x = 1; drop.v = 0;
+             drop_dir = dir;
+-            paint_around(target);
+             bake();
+             ui_clobbered = 1;
+             break;

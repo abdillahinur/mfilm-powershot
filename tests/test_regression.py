@@ -55,7 +55,13 @@ class Regression(unittest.TestCase):
                     d.mkdir()
                 env=dict(self.env,FOS_CARD='build/test/card/')
                 run([SIM/'out/sim',ROOT/'upstream-mfilm'/scene,dirs[0]],env=env)
+                if name == 'shelf':
+                    hardware = json.loads((ROOT/'audit/memory-hardware.json').read_text())
+                    profile = self.tmp/'shelf-limited.json'
+                    env.update(MF_MEMORY_LIMIT=str(hardware['free_heap_bytes']), MF_PROFILE_PATH=str(profile))
                 r=run([ROOT/'build/host/sim',ROOT/'upstream-mfilm'/scene,dirs[1]],env=env)
+                if name == 'shelf':
+                    self.assertEqual(json.loads(profile.read_text())['failures'], 0)
                 self.assertIn('memory:',r.stderr)
                 left={p.name:hashlib.sha256(p.read_bytes()).digest() for p in dirs[0].iterdir()}
                 right={p.name:hashlib.sha256(p.read_bytes()).digest() for p in dirs[1].iterdir()}

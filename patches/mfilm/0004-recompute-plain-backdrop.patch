@@ -1,0 +1,37 @@
+--- a/ml-dev/filmos/fos_ui.c
++++ b/ml-dev/filmos/fos_ui.c
+@@ -149,15 +149,8 @@
+     return LV12(9) + (d2 < 2400 ? (2400 - d2) * LV12(9) / 2400 : 0);
+ }
+ 
+-static uint8_t *buf_plain;          /* the backdrop, worked out once a session */
+-
+ void ui_bg_plain()
+ {
+-    if (buf_plain)
+-    {
+-        memcpy(ui_bg, buf_plain, FOS_W * FOS_H);
+-        return;
+-    }
+     /* the light changes slowly: worked out on an 8 px grid, stepped between */
+     const int mul = fos_ramp_mul[RAMP_GRAY];
+     const int base = fos_ramp_base[RAMP_GRAY], last = fos_ramp_last[RAMP_GRAY];
+@@ -187,9 +180,6 @@
+             }
+         }
+     }
+-    /* keep it for the next page, if there is room */
+-    buf_plain = fos_port_alloc(FOS_W * FOS_H);
+-    if (buf_plain) memcpy(buf_plain, ui_bg, FOS_W * FOS_H);
+ }
+ 
+ /* the battery, ending at rx: its charge as a bar in a little cell, with
+@@ -706,8 +696,6 @@
+ static void ui_free()
+ {
+     ui_cans_free();
+-    fos_port_free(buf_plain);
+-    buf_plain = 0;
+     fos_port_free(buf_cv); fos_port_free(buf_bg); fos_port_free(buf_snap);
+     buf_cv = buf_bg = buf_snap = 0;
+ }

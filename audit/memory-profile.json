@@ -20,13 +20,13 @@
     {
       "name": "ui-shelf",
       "returncode": 0,
-      "host_wall_seconds": 0.0134,
+      "host_wall_seconds": 0.0172,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 1850548,
-        "peak_charged_bytes": 1850764,
+        "peak_payload_bytes": 986260,
+        "peak_charged_bytes": 986332,
         "largest_payload_bytes": 345600,
         "largest_charge_bytes": 345608,
         "largest_requested_payload_bytes": 345600,
@@ -55,11 +55,11 @@
           },
           {
             "name": "ui:initial-screen",
-            "peak_payload": 1850548,
-            "peak_charged": 1850764,
+            "peak_payload": 986260,
+            "peak_charged": 986332,
             "largest_request": 96000,
             "largest_charge": 96008,
-            "allocations": 23,
+            "allocations": 807,
             "failures": 0
           }
         ]
@@ -71,13 +71,13 @@
     {
       "name": "ui-pages",
       "returncode": 0,
-      "host_wall_seconds": 0.0106,
+      "host_wall_seconds": 0.0098,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 1262740,
-        "peak_charged_bytes": 1262812,
+        "peak_payload_bytes": 917140,
+        "peak_charged_bytes": 917204,
         "largest_payload_bytes": 345600,
         "largest_charge_bytes": 345608,
         "largest_requested_payload_bytes": 345600,
@@ -106,17 +106,17 @@
           },
           {
             "name": "ui:initial-screen",
-            "peak_payload": 1262740,
-            "peak_charged": 1262812,
-            "largest_request": 345600,
-            "largest_charge": 345608,
-            "allocations": 3,
+            "peak_payload": 917140,
+            "peak_charged": 917204,
+            "largest_request": 96000,
+            "largest_charge": 96008,
+            "allocations": 2,
             "failures": 0
           },
           {
             "name": "ui:page",
-            "peak_payload": 1262740,
-            "peak_charged": 1262812,
+            "peak_payload": 917140,
+            "peak_charged": 917204,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -131,13 +131,13 @@
     {
       "name": "ui-load",
       "returncode": 0,
-      "host_wall_seconds": 0.0169,
+      "host_wall_seconds": 0.019,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 1715988,
-        "peak_charged_bytes": 1716132,
+        "peak_payload_bytes": 1331860,
+        "peak_charged_bytes": 1331940,
         "largest_payload_bytes": 345600,
         "largest_charge_bytes": 345608,
         "largest_requested_payload_bytes": 345600,
@@ -175,11 +175,11 @@
           },
           {
             "name": "ui:shelf",
-            "peak_payload": 1715988,
-            "peak_charged": 1716132,
+            "peak_payload": 1331860,
+            "peak_charged": 1331940,
             "largest_request": 345600,
             "largest_charge": 345608,
-            "allocations": 12,
+            "allocations": 414,
             "failures": 0
           }
         ]
@@ -191,13 +191,13 @@
     {
       "name": "ui-screen",
       "returncode": 0,
-      "host_wall_seconds": 0.011,
+      "host_wall_seconds": 0.0105,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 1262740,
-        "peak_charged_bytes": 1262812,
+        "peak_payload_bytes": 917140,
+        "peak_charged_bytes": 917204,
         "largest_payload_bytes": 345600,
         "largest_charge_bytes": 345608,
         "largest_requested_payload_bytes": 345600,
@@ -226,17 +226,17 @@
           },
           {
             "name": "ui:initial-screen",
-            "peak_payload": 1262740,
-            "peak_charged": 1262812,
-            "largest_request": 345600,
-            "largest_charge": 345608,
-            "allocations": 3,
+            "peak_payload": 917140,
+            "peak_charged": 917204,
+            "largest_request": 96000,
+            "largest_charge": 96008,
+            "allocations": 2,
             "failures": 0
           },
           {
             "name": "ui:page",
-            "peak_payload": 1262740,
-            "peak_charged": 1262812,
+            "peak_payload": 917140,
+            "peak_charged": 917204,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -251,7 +251,67 @@
     {
       "name": "ui-darkroom",
       "returncode": 0,
-      "host_wall_seconds": 0.0156,
+      "host_wall_seconds": 0.0151,
+      "allocation_profile": {
+        "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
+        "limit_bytes": 0,
+        "block_limit_bytes": 0,
+        "peak_payload_bytes": 932748,
+        "peak_charged_bytes": 932820,
+        "largest_payload_bytes": 345600,
+        "largest_charge_bytes": 345608,
+        "largest_requested_payload_bytes": 345600,
+        "live_payload_bytes": 129908,
+        "live_charged_bytes": 129940,
+        "allocation_header_bytes": 8,
+        "failures": 0,
+        "stages": [
+          {
+            "name": "bootstrap",
+            "peak_payload": 129908,
+            "peak_charged": 129940,
+            "largest_request": 87240,
+            "largest_charge": 87248,
+            "allocations": 4,
+            "failures": 0
+          },
+          {
+            "name": "ui:buffers",
+            "peak_payload": 821108,
+            "peak_charged": 821156,
+            "largest_request": 345600,
+            "largest_charge": 345608,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "ui:initial-screen",
+            "peak_payload": 917140,
+            "peak_charged": 917204,
+            "largest_request": 96000,
+            "largest_charge": 96008,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "ui:dark",
+            "peak_payload": 932748,
+            "peak_charged": 932820,
+            "largest_request": 15608,
+            "largest_charge": 15616,
+            "allocations": 1,
+            "failures": 0
+          }
+        ]
+      },
+      "output_size_requested": null,
+      "heap_limit": null,
+      "completed_without_allocation_denial": true
+    },
+    {
+      "name": "ui-prints",
+      "returncode": 0,
+      "host_wall_seconds": 0.0098,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -286,20 +346,29 @@
           },
           {
             "name": "ui:initial-screen",
-            "peak_payload": 1262740,
-            "peak_charged": 1262812,
-            "largest_request": 345600,
-            "largest_charge": 345608,
-            "allocations": 3,
+            "peak_payload": 836716,
+            "peak_charged": 836772,
+            "largest_request": 15608,
+            "largest_charge": 15616,
+            "allocations": 1,
             "failures": 0
           },
           {
             "name": "ui:dark",
+            "peak_payload": 1182316,
+            "peak_charged": 1182380,
+            "largest_request": 345600,
+            "largest_charge": 345608,
+            "allocations": 1,
+            "failures": 0
+          },
+          {
+            "name": "ui:home",
             "peak_payload": 1278348,
             "peak_charged": 1278428,
-            "largest_request": 15608,
-            "largest_charge": 15616,
-            "allocations": 1,
+            "largest_request": 96000,
+            "largest_charge": 96008,
+            "allocations": 2,
             "failures": 0
           }
         ]
@@ -309,15 +378,15 @@
       "completed_without_allocation_denial": true
     },
     {
-      "name": "ui-prints",
+      "name": "ui-shelf-heap",
       "returncode": 0,
-      "host_wall_seconds": 0.0108,
+      "host_wall_seconds": 0.0167,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
-        "limit_bytes": 0,
+        "limit_bytes": 1087704,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 1623948,
-        "peak_charged_bytes": 1624036,
+        "peak_payload_bytes": 986260,
+        "peak_charged_bytes": 986332,
         "largest_payload_bytes": 345600,
         "largest_charge_bytes": 345608,
         "largest_requested_payload_bytes": 345600,
@@ -346,92 +415,23 @@
           },
           {
             "name": "ui:initial-screen",
-            "peak_payload": 1182316,
-            "peak_charged": 1182380,
-            "largest_request": 345600,
-            "largest_charge": 345608,
-            "allocations": 2,
-            "failures": 0
-          },
-          {
-            "name": "ui:dark",
-            "peak_payload": 1527916,
-            "peak_charged": 1527988,
-            "largest_request": 345600,
-            "largest_charge": 345608,
-            "allocations": 1,
-            "failures": 0
-          },
-          {
-            "name": "ui:home",
-            "peak_payload": 1623948,
-            "peak_charged": 1624036,
+            "peak_payload": 986260,
+            "peak_charged": 986332,
             "largest_request": 96000,
             "largest_charge": 96008,
-            "allocations": 2,
+            "allocations": 807,
             "failures": 0
-          }
-        ]
-      },
-      "output_size_requested": null,
-      "heap_limit": null,
-      "completed_without_allocation_denial": true
-    },
-    {
-      "name": "ui-shelf-heap",
-      "returncode": 0,
-      "host_wall_seconds": 0.0087,
-      "allocation_profile": {
-        "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
-        "limit_bytes": 1087704,
-        "block_limit_bytes": 0,
-        "peak_payload_bytes": 1082324,
-        "peak_charged_bytes": 1082420,
-        "largest_payload_bytes": 345600,
-        "largest_charge_bytes": 345608,
-        "largest_requested_payload_bytes": 345600,
-        "live_payload_bytes": 129908,
-        "live_charged_bytes": 129940,
-        "allocation_header_bytes": 8,
-        "failures": 307,
-        "stages": [
-          {
-            "name": "bootstrap",
-            "peak_payload": 129908,
-            "peak_charged": 129940,
-            "largest_request": 87240,
-            "largest_charge": 87248,
-            "allocations": 4,
-            "failures": 0
-          },
-          {
-            "name": "ui:buffers",
-            "peak_payload": 821108,
-            "peak_charged": 821156,
-            "largest_request": 345600,
-            "largest_charge": 345608,
-            "allocations": 2,
-            "failures": 0
-          },
-          {
-            "name": "ui:initial-screen",
-            "peak_payload": 1082324,
-            "peak_charged": 1082420,
-            "largest_request": 96000,
-            "largest_charge": 96008,
-            "allocations": 312,
-            "failures": 307
           }
         ]
       },
       "output_size_requested": null,
       "heap_limit": "1087704",
-      "completed_without_allocation_denial": false
+      "completed_without_allocation_denial": true
     },
     {
       "name": "develop-0",
       "returncode": 0,
-      "host_wall_seconds": 0.0449,
+      "host_wall_seconds": 0.0426,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -563,7 +563,7 @@
     {
       "name": "develop-1",
       "returncode": 0,
-      "host_wall_seconds": 0.1693,
+      "host_wall_seconds": 0.1707,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -695,7 +695,7 @@
     {
       "name": "develop-2",
       "returncode": 0,
-      "host_wall_seconds": 0.3146,
+      "host_wall_seconds": 0.3147,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -827,7 +827,7 @@
     {
       "name": "develop-heap",
       "returncode": 1,
-      "host_wall_seconds": 0.0034,
+      "host_wall_seconds": 0.0026,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 1087704,

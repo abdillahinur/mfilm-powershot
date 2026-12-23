@@ -58,7 +58,7 @@ def generate():
         for c in profile['cases']:
             p=c['allocation_profile']
             if p:s.append(f"| {c['name']} | {p['peak_charged_bytes']:,} | {p['largest_requested_payload_bytes']:,} | {p['failures']} | {'yes; allocation evidence only' if c.get('completed_without_allocation_denial',False) else 'no'} |")
-        s+=['','The initial implementation **does not fit the confirmed camera heap**. The limited shelf run returned normally after denied allocations; that is not a visual-parity pass. Small development fails at its 4,147,200-byte sums request. Detailed per-stage peaks and allocations are in audit/memory-profile.json. Replacing these working stores is required; lowering output size or deleting effects is not accepted.','']
+        s+=['','The initial implementation **does not fit the confirmed camera heap**. The shelf uses one canister texture and regenerates the plain backdrop. Its limited host replay is compared frame by frame with upstream in tests/test_regression.py. Small development fails at its 4,147,200-byte sums request. Detailed per-stage peaks and allocations are in audit/memory-profile.json. Replacing these working stores is required; lowering output size or deleting effects is not accepted.','']
     (ROOT/'MEMORY.md').write_text('\n'.join(s))
     return result
 

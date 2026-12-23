@@ -47,16 +47,16 @@ Synthetic 5344×3950 12-bit input, source-derived 5184×3888 crop, original film
 
 | Case | Peak charged bytes | Largest requested allocation | Failures | Completed without allocation denial |
 |---|---:|---:|---:|---|
-| ui-shelf | 1,850,764 | 345,600 | 0 | yes; allocation evidence only |
-| ui-pages | 1,262,812 | 345,600 | 0 | yes; allocation evidence only |
-| ui-load | 1,716,132 | 345,600 | 0 | yes; allocation evidence only |
-| ui-screen | 1,262,812 | 345,600 | 0 | yes; allocation evidence only |
-| ui-darkroom | 1,278,428 | 345,600 | 0 | yes; allocation evidence only |
-| ui-prints | 1,624,036 | 345,600 | 0 | yes; allocation evidence only |
-| ui-shelf-heap | 1,082,420 | 345,600 | 307 | no |
+| ui-shelf | 986,332 | 345,600 | 0 | yes; allocation evidence only |
+| ui-pages | 917,204 | 345,600 | 0 | yes; allocation evidence only |
+| ui-load | 1,331,940 | 345,600 | 0 | yes; allocation evidence only |
+| ui-screen | 917,204 | 345,600 | 0 | yes; allocation evidence only |
+| ui-darkroom | 932,820 | 345,600 | 0 | yes; allocation evidence only |
+| ui-prints | 1,278,428 | 345,600 | 0 | yes; allocation evidence only |
+| ui-shelf-heap | 986,332 | 345,600 | 0 | yes; allocation evidence only |
 | develop-0 | 5,588,426 | 4,147,200 | 0 | yes; allocation evidence only |
 | develop-1 | 19,685,938 | 4,147,200 | 0 | yes; allocation evidence only |
 | develop-2 | 36,585,482 | 4,147,200 | 0 | yes; allocation evidence only |
 | develop-heap | 303,190 | 4,147,200 | 1 | no |
 
-The initial implementation **does not fit the confirmed camera heap**. The limited shelf run returned normally after denied allocations; that is not a visual-parity pass. Small development fails at its 4,147,200-byte sums request. Detailed per-stage peaks and allocations are in audit/memory-profile.json. Replacing these working stores is required; lowering output size or deleting effects is not accepted.
+The initial implementation **does not fit the confirmed camera heap**. The shelf uses one canister texture and regenerates the plain backdrop. Its limited host replay is compared frame by frame with upstream in tests/test_regression.py. Small development fails at its 4,147,200-byte sums request. Detailed per-stage peaks and allocations are in audit/memory-profile.json. Replacing these working stores is required; lowering output size or deleting effects is not accepted.
