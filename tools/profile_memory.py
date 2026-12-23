@@ -6,6 +6,8 @@ Creates synthetic local fixtures. Never reads camera media or executes camera co
 import json
 import os
 import subprocess
+import shutil
+import tempfile
 import sys
 import time
 from pathlib import Path
@@ -30,9 +32,10 @@ def main():
         write_dng(path,raw,bits=12,black=127,white=4095,crop=(128,40,5184,3888),
                   matrix=(8275,-2905,-1261,-128,5305,505,52,482,2450),opcode=True)
     cases=[]
-    def case(name,args,extra=None):
-        profile=out/(name+'.json'); local=dict(env,MF_PROFILE_PATH=str(profile),**(extra or {}))
-        started=time.monotonic();r=subprocess.run(list(map(str,args)),cwd=ROOT,env=local,capture_output=True,text=True)
+    def case(name,args,extra=None,cwd=ROOT):
+        profile=out/(name+'.json'); local={**env, 'MF_PROFILE_PATH':str(profile), **(extra or {})}
+        profile.unlink(missing_ok=True)
+        started=time.monotonic();r=subprocess.run(list(map(str,args)),cwd=cwd,env=local,capture_output=True,text=True)
         elapsed=time.monotonic()-started;(out/(name+'.log')).write_text(r.stdout+r.stderr)
         item=dict(name=name,returncode=r.returncode,host_wall_seconds=round(elapsed,4),
                   allocation_profile=json.loads(profile.read_text()) if profile.exists() else None,
@@ -47,6 +50,22 @@ def main():
         case('develop-'+str(size),[ROOT/'build/host/develop','-f','cinestill800t',path,out/f'print{size}.BMP'],
              {'FOS_SIZE':str(size),'FOS_JPEG':str(out/f'print{size}.JPG'),'FOS_ZOOM':str(out/f'print{size}.ZOM'),'FOS_STAMP':'1'})
     case('develop-heap',[ROOT/'build/host/develop',path,out/'limited.BMP'],{'MF_MEMORY_LIMIT':str(hw['free_heap_bytes'])})
+    for suffix, limit in [('unrestricted', '0'), ('heap', str(hw['free_heap_bytes']))]:
+        with tempfile.TemporaryDirectory(dir=out) as temp:
+            card = Path(temp)
+            folder = card/'DCIM/100CANON'
+            folder.mkdir(parents=True)
+            shutil.copyfile(path, folder/'IMG_0001.DNG')
+            (folder/'ROLL_001.TXT').write_text(
+                'roll = 001\nfilm = cinestill800t\nexposures = 12\nloaded = 2026-10-01 09:00:00\n'
+                '1 IMG_0001.DNG 2026-10-01 09:01:00 f/2.8\n')
+            tables = card/'ML/DARKROOM'
+            tables.mkdir(parents=True)
+            shutil.copy(ROOT/'build/assets/tables/LOOK01.LUT', tables)
+            case('populated-darkroom-' + suffix,
+                 [ROOT/'build/host/sim', src/'scenes/darkroom_problems.txt', '-'],
+                 {'FOS_CARD':'./', 'MF_MEMORY_LIMIT':limit}, cwd=card)
+            cases[-1]['developed_print_exists'] = (tables/'R001/F01.BMP').is_file()
     report=dict(scope='Host measurements of original pipeline + DNG ingress; synthetic confirmed-size fixture',
                 source_hardware='HW-USER-001/002/003',free_heap_ceiling=hw['free_heap_bytes'],
                 largest_contiguous_block=None,fixture=dict(width=5344,height=3950,bits=12,originals='synthetic local data'),

@@ -3,6 +3,7 @@ import hashlib
 import json
 import numpy as np
 import unittest
+from pathlib import Path
 from dng_fixture import write_dng
 from test_regression import ROOT,SIM,run
 
@@ -15,16 +16,34 @@ class Memory(unittest.TestCase):
         y,x=np.indices((882,1320));write_dng(cls.raw,(128+(x//2+y//2)%2500).astype(np.uint16))
         cls.env={'FOS_FILMS':str(SIM/'out/FOSFILMS.BIN'),'FOS_LUT_DIR':str(ROOT/'build/assets/tables')}
 
-    def test_confirmed_heap_refuses_full_preview_sums_and_reports_requirement(self):
-        profile=self.tmp/'limited.json';ceiling=json.loads((ROOT/'audit/memory-hardware.json').read_text())['free_heap_bytes']
-        before=hashlib.sha256(self.raw.read_bytes()).digest()
-        r=run([ROOT/'build/host/develop',self.raw,self.tmp/'limited.BMP'],
-              env=dict(self.env,MF_MEMORY_LIMIT=str(ceiling),MF_PROFILE_PATH=str(profile)),ok=False)
-        self.assertNotEqual(r.returncode,0)
-        p=json.loads(profile.read_text());self.assertLessEqual(p['peak_charged_bytes'],ceiling)
-        self.assertEqual(p['largest_requested_payload_bytes'],720*480*3*4)
-        self.assertTrue(any(s['name']=='dev:open' and s['failures'] for s in p['stages']))
-        self.assertEqual(hashlib.sha256(self.raw.read_bytes()).digest(),before)
+    def test_confirmed_heap_preserves_requested_landscape_prints(self):
+        from PIL import Image
+        from tempfile import TemporaryDirectory
+        ceiling = json.loads((ROOT/'audit/memory-hardware.json').read_text())['free_heap_bytes']
+        with TemporaryDirectory(dir=self.tmp) as temp:
+            work = Path(temp)
+            raw = work/'sensor.DNG'
+            x = np.arange(5344, dtype=np.uint16)[None,:]
+            y = np.arange(3950, dtype=np.uint16)[:,None]
+            write_dng(raw, 127 + (x//2 + y//2) % 3500, crop=(128,40,5184,3888))
+            before = hashlib.sha256(raw.read_bytes()).digest()
+            for size, dimensions in enumerate(((720,480), (1728,1296), (2592,1944))):
+                with self.subTest(size=size):
+                    jpeg = work/f'{size}.JPG'
+                    profile = work/f'{size}.json'
+                    zoom = work/f'{size}.ZOM'
+                    run([ROOT/'build/host/develop', '-f', 'cinestill800t', raw, work/f'{size}.BMP'],
+                        env=dict(self.env, MF_MEMORY_LIMIT=str(ceiling), MF_PROFILE_PATH=str(profile),
+                                 FOS_SIZE=str(size), FOS_STAMP='1', FOS_JPEG=str(jpeg), FOS_ZOOM=str(zoom)))
+                    report = json.loads(profile.read_text())
+                    self.assertLessEqual(report['peak_charged_bytes'], ceiling)
+                    self.assertEqual(report['failures'], 0)
+                    with Image.open(jpeg) as image:
+                        self.assertEqual(image.size, dimensions)
+                        image.load()
+                    if size:
+                        self.assertEqual(zoom.read_bytes()[:4], b'FOZ1')
+            self.assertEqual(hashlib.sha256(raw.read_bytes()).digest(), before)
 
     def test_every_small_development_stage_has_a_peak_and_allocation_record(self):
         profile=self.tmp/'unlimited.json'
@@ -35,7 +54,7 @@ class Memory(unittest.TestCase):
             with self.subTest(stage=name):
                 s=byname['dev:'+name];self.assertGreater(s['peak_charged'],0)
                 self.assertGreaterEqual(s['peak_charged'],s['peak_payload']);self.assertEqual(s['failures'],0)
-        self.assertEqual(p['failures'],0);self.assertGreater(p['peak_charged_bytes'],1087704)
+        self.assertEqual(p['failures'],0);self.assertLessEqual(p['peak_charged_bytes'],1087704)
 
 
 if __name__=='__main__':unittest.main()

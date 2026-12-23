@@ -20,7 +20,7 @@
     {
       "name": "ui-shelf",
       "returncode": 0,
-      "host_wall_seconds": 0.0208,
+      "host_wall_seconds": 0.0182,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -71,7 +71,7 @@
     {
       "name": "ui-pages",
       "returncode": 0,
-      "host_wall_seconds": 0.0142,
+      "host_wall_seconds": 0.0136,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -131,7 +131,7 @@
     {
       "name": "ui-load",
       "returncode": 0,
-      "host_wall_seconds": 0.0241,
+      "host_wall_seconds": 0.0227,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -191,7 +191,7 @@
     {
       "name": "ui-screen",
       "returncode": 0,
-      "host_wall_seconds": 0.0149,
+      "host_wall_seconds": 0.0117,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -251,7 +251,7 @@
     {
       "name": "ui-darkroom",
       "returncode": 0,
-      "host_wall_seconds": 0.0196,
+      "host_wall_seconds": 0.0163,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -311,7 +311,7 @@
     {
       "name": "ui-prints",
       "returncode": 0,
-      "host_wall_seconds": 0.0145,
+      "host_wall_seconds": 0.011,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -380,7 +380,7 @@
     {
       "name": "ui-shelf-heap",
       "returncode": 0,
-      "host_wall_seconds": 0.0218,
+      "host_wall_seconds": 0.0178,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 1087704,
@@ -431,16 +431,16 @@
     {
       "name": "develop-0",
       "returncode": 0,
-      "host_wall_seconds": 0.0519,
+      "host_wall_seconds": 0.1684,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 5588266,
-        "peak_charged_bytes": 5588434,
-        "largest_payload_bytes": 4147200,
-        "largest_charge_bytes": 4147208,
-        "largest_requested_payload_bytes": 4147200,
+        "peak_payload_bytes": 841330,
+        "peak_charged_bytes": 841530,
+        "largest_payload_bytes": 345600,
+        "largest_charge_bytes": 345608,
+        "largest_requested_payload_bytes": 345600,
         "live_payload_bytes": 42668,
         "live_charged_bytes": 42692,
         "allocation_header_bytes": 8,
@@ -457,35 +457,35 @@
           },
           {
             "name": "dev:context",
-            "peak_payload": 118156,
-            "peak_charged": 118188,
-            "largest_request": 75488,
-            "largest_charge": 75496,
+            "peak_payload": 119612,
+            "peak_charged": 119644,
+            "largest_request": 76944,
+            "largest_charge": 76952,
             "allocations": 1,
             "failures": 0
           },
           {
             "name": "dev:open",
-            "peak_payload": 4467934,
-            "peak_charged": 4468086,
-            "largest_request": 4147200,
-            "largest_charge": 4147208,
+            "peak_payload": 330830,
+            "peak_charged": 330982,
+            "largest_request": 123686,
+            "largest_charge": 123694,
             "allocations": 15,
             "failures": 0
           },
           {
             "name": "dev:decode",
-            "peak_payload": 5585758,
-            "peak_charged": 5585918,
-            "largest_request": 1036800,
-            "largest_charge": 1036808,
+            "peak_payload": 451790,
+            "peak_charged": 451958,
+            "largest_request": 86400,
+            "largest_charge": 86408,
             "allocations": 2,
             "failures": 0
           },
           {
             "name": "dev:key",
-            "peak_payload": 5585758,
-            "peak_charged": 5585918,
+            "peak_payload": 451790,
+            "peak_charged": 451958,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -493,8 +493,8 @@
           },
           {
             "name": "dev:expose",
-            "peak_payload": 5585758,
-            "peak_charged": 5585918,
+            "peak_payload": 451790,
+            "peak_charged": 451958,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -502,8 +502,8 @@
           },
           {
             "name": "dev:glow",
-            "peak_payload": 5585758,
-            "peak_charged": 5585918,
+            "peak_payload": 451790,
+            "peak_charged": 451958,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -511,17 +511,17 @@
           },
           {
             "name": "dev:finish",
-            "peak_payload": 5588266,
-            "peak_charged": 5588434,
-            "largest_request": 2508,
-            "largest_charge": 2516,
-            "allocations": 1,
+            "peak_payload": 585370,
+            "peak_charged": 585554,
+            "largest_request": 131072,
+            "largest_charge": 131080,
+            "allocations": 2,
             "failures": 0
           },
           {
             "name": "dev:jpeg",
-            "peak_payload": 1365154,
-            "peak_charged": 1365314,
+            "peak_payload": 595858,
+            "peak_charged": 596050,
             "largest_request": 10488,
             "largest_charge": 10496,
             "allocations": 1,
@@ -529,17 +529,17 @@
           },
           {
             "name": "dev:quant",
-            "peak_payload": 1872770,
-            "peak_charged": 1872954,
+            "peak_payload": 841330,
+            "peak_charged": 841530,
             "largest_request": 345600,
             "largest_charge": 345608,
-            "allocations": 4,
+            "allocations": 3,
             "failures": 0
           },
           {
             "name": "dev:dither",
-            "peak_payload": 1872770,
-            "peak_charged": 1872954,
+            "peak_payload": 841330,
+            "peak_charged": 841530,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -547,8 +547,8 @@
           },
           {
             "name": "dev:write",
-            "peak_payload": 1872770,
-            "peak_charged": 1872954,
+            "peak_payload": 841330,
+            "peak_charged": 841530,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -563,16 +563,16 @@
     {
       "name": "develop-1",
       "returncode": 0,
-      "host_wall_seconds": 0.1965,
+      "host_wall_seconds": 0.274,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 5818750,
-        "peak_charged_bytes": 5818934,
-        "largest_payload_bytes": 4147200,
-        "largest_charge_bytes": 4147208,
-        "largest_requested_payload_bytes": 4147200,
+        "peak_payload_bytes": 857005,
+        "peak_charged_bytes": 857213,
+        "largest_payload_bytes": 345600,
+        "largest_charge_bytes": 345608,
+        "largest_requested_payload_bytes": 345600,
         "live_payload_bytes": 42668,
         "live_charged_bytes": 42692,
         "allocation_header_bytes": 8,
@@ -589,35 +589,35 @@
           },
           {
             "name": "dev:context",
-            "peak_payload": 118156,
-            "peak_charged": 118188,
-            "largest_request": 75488,
-            "largest_charge": 75496,
+            "peak_payload": 119612,
+            "peak_charged": 119644,
+            "largest_request": 76944,
+            "largest_charge": 76952,
             "allocations": 1,
             "failures": 0
           },
           {
             "name": "dev:open",
-            "peak_payload": 4693042,
-            "peak_charged": 4693202,
-            "largest_request": 4147200,
-            "largest_charge": 4147208,
+            "peak_payload": 555938,
+            "peak_charged": 556098,
+            "largest_request": 225108,
+            "largest_charge": 225116,
             "allocations": 16,
             "failures": 0
           },
           {
             "name": "dev:decode",
-            "peak_payload": 5816242,
-            "peak_charged": 5816418,
-            "largest_request": 1036800,
-            "largest_charge": 1036808,
+            "peak_payload": 676898,
+            "peak_charged": 677074,
+            "largest_request": 86400,
+            "largest_charge": 86408,
             "allocations": 2,
             "failures": 0
           },
           {
             "name": "dev:key",
-            "peak_payload": 5816242,
-            "peak_charged": 5816418,
+            "peak_payload": 676898,
+            "peak_charged": 677074,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -625,8 +625,8 @@
           },
           {
             "name": "dev:expose",
-            "peak_payload": 5816242,
-            "peak_charged": 5816418,
+            "peak_payload": 676898,
+            "peak_charged": 677074,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -634,8 +634,8 @@
           },
           {
             "name": "dev:glow",
-            "peak_payload": 5816242,
-            "peak_charged": 5816418,
+            "peak_payload": 676898,
+            "peak_charged": 677074,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -643,17 +643,26 @@
           },
           {
             "name": "dev:finish",
-            "peak_payload": 5818750,
-            "peak_charged": 5818934,
-            "largest_request": 2508,
-            "largest_charge": 2516,
-            "allocations": 1,
+            "peak_payload": 810478,
+            "peak_charged": 810670,
+            "largest_request": 131072,
+            "largest_charge": 131080,
+            "allocations": 2,
             "failures": 0
           },
           {
             "name": "dev:quant",
-            "peak_payload": 2189654,
-            "peak_charged": 2189862,
+            "peak_payload": 810478,
+            "peak_charged": 810670,
+            "largest_request": 32768,
+            "largest_charge": 32776,
+            "allocations": 1,
+            "failures": 0
+          },
+          {
+            "name": "dev:big",
+            "peak_payload": 857005,
+            "peak_charged": 857213,
             "largest_request": 345600,
             "largest_charge": 345608,
             "allocations": 4,
@@ -661,26 +670,17 @@
           },
           {
             "name": "dev:dither",
-            "peak_payload": 2189654,
-            "peak_charged": 2189862,
+            "peak_payload": 857005,
+            "peak_charged": 857213,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
             "failures": 0
           },
           {
-            "name": "dev:big",
-            "peak_payload": 2215817,
-            "peak_charged": 2216041,
-            "largest_request": 15675,
-            "largest_charge": 15683,
-            "allocations": 2,
-            "failures": 0
-          },
-          {
             "name": "dev:write",
-            "peak_payload": 1893821,
-            "peak_charged": 1894021,
+            "peak_payload": 857005,
+            "peak_charged": 857213,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -695,16 +695,16 @@
     {
       "name": "develop-2",
       "returncode": 0,
-      "host_wall_seconds": 0.3551,
+      "host_wall_seconds": 0.4252,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 5921998,
-        "peak_charged_bytes": 5922182,
-        "largest_payload_bytes": 4147200,
-        "largest_charge_bytes": 4147208,
-        "largest_requested_payload_bytes": 4147200,
+        "peak_payload_bytes": 913726,
+        "peak_charged_bytes": 913918,
+        "largest_payload_bytes": 345600,
+        "largest_charge_bytes": 345608,
+        "largest_requested_payload_bytes": 345600,
         "live_payload_bytes": 42668,
         "live_charged_bytes": 42692,
         "allocation_header_bytes": 8,
@@ -721,35 +721,35 @@
           },
           {
             "name": "dev:context",
-            "peak_payload": 118156,
-            "peak_charged": 118188,
-            "largest_request": 75488,
-            "largest_charge": 75496,
+            "peak_payload": 119612,
+            "peak_charged": 119644,
+            "largest_request": 76944,
+            "largest_charge": 76952,
             "allocations": 1,
             "failures": 0
           },
           {
             "name": "dev:open",
-            "peak_payload": 4796290,
-            "peak_charged": 4796450,
-            "largest_request": 4147200,
-            "largest_charge": 4147208,
+            "peak_payload": 659186,
+            "peak_charged": 659346,
+            "largest_request": 328356,
+            "largest_charge": 328364,
             "allocations": 16,
             "failures": 0
           },
           {
             "name": "dev:decode",
-            "peak_payload": 5919490,
-            "peak_charged": 5919666,
-            "largest_request": 1036800,
-            "largest_charge": 1036808,
+            "peak_payload": 780146,
+            "peak_charged": 780322,
+            "largest_request": 86400,
+            "largest_charge": 86408,
             "allocations": 2,
             "failures": 0
           },
           {
             "name": "dev:key",
-            "peak_payload": 5919490,
-            "peak_charged": 5919666,
+            "peak_payload": 780146,
+            "peak_charged": 780322,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -757,8 +757,8 @@
           },
           {
             "name": "dev:expose",
-            "peak_payload": 5919490,
-            "peak_charged": 5919666,
+            "peak_payload": 780146,
+            "peak_charged": 780322,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -766,8 +766,8 @@
           },
           {
             "name": "dev:glow",
-            "peak_payload": 5919490,
-            "peak_charged": 5919666,
+            "peak_payload": 780146,
+            "peak_charged": 780322,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -775,17 +775,26 @@
           },
           {
             "name": "dev:finish",
-            "peak_payload": 5921998,
-            "peak_charged": 5922182,
-            "largest_request": 2508,
-            "largest_charge": 2516,
-            "allocations": 1,
+            "peak_payload": 913726,
+            "peak_charged": 913918,
+            "largest_request": 131072,
+            "largest_charge": 131080,
+            "allocations": 2,
             "failures": 0
           },
           {
             "name": "dev:quant",
-            "peak_payload": 2292902,
-            "peak_charged": 2293110,
+            "peak_payload": 913726,
+            "peak_charged": 913918,
+            "largest_request": 32768,
+            "largest_charge": 32776,
+            "allocations": 1,
+            "failures": 0
+          },
+          {
+            "name": "dev:big",
+            "peak_payload": 881458,
+            "peak_charged": 881666,
             "largest_request": 345600,
             "largest_charge": 345608,
             "allocations": 4,
@@ -793,26 +802,17 @@
           },
           {
             "name": "dev:dither",
-            "peak_payload": 2292902,
-            "peak_charged": 2293110,
+            "peak_payload": 881458,
+            "peak_charged": 881666,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
             "failures": 0
           },
           {
-            "name": "dev:big",
-            "peak_payload": 2343518,
-            "peak_charged": 2343742,
-            "largest_request": 40128,
-            "largest_charge": 40136,
-            "allocations": 2,
-            "failures": 0
-          },
-          {
             "name": "dev:write",
-            "peak_payload": 1918274,
-            "peak_charged": 1918474,
+            "peak_payload": 881458,
+            "peak_charged": 881666,
             "largest_request": 0,
             "largest_charge": 0,
             "allocations": 0,
@@ -826,21 +826,21 @@
     },
     {
       "name": "develop-heap",
-      "returncode": 1,
-      "host_wall_seconds": 0.0029,
+      "returncode": 0,
+      "host_wall_seconds": 0.1313,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 1087704,
         "block_limit_bytes": 0,
-        "peak_payload_bytes": 303070,
-        "peak_charged_bytes": 303198,
-        "largest_payload_bytes": 123686,
-        "largest_charge_bytes": 123694,
-        "largest_requested_payload_bytes": 4147200,
+        "peak_payload_bytes": 838822,
+        "peak_charged_bytes": 839014,
+        "largest_payload_bytes": 345600,
+        "largest_charge_bytes": 345608,
+        "largest_requested_payload_bytes": 345600,
         "live_payload_bytes": 42668,
         "live_charged_bytes": 42692,
         "allocation_header_bytes": 8,
-        "failures": 1,
+        "failures": 0,
         "stages": [
           {
             "name": "bootstrap",
@@ -853,27 +853,356 @@
           },
           {
             "name": "dev:context",
-            "peak_payload": 118156,
-            "peak_charged": 118188,
-            "largest_request": 75488,
-            "largest_charge": 75496,
+            "peak_payload": 119612,
+            "peak_charged": 119644,
+            "largest_request": 76944,
+            "largest_charge": 76952,
             "allocations": 1,
             "failures": 0
           },
           {
             "name": "dev:open",
-            "peak_payload": 303070,
-            "peak_charged": 303198,
-            "largest_request": 4147200,
-            "largest_charge": 4147208,
-            "allocations": 12,
+            "peak_payload": 330830,
+            "peak_charged": 330982,
+            "largest_request": 123686,
+            "largest_charge": 123694,
+            "allocations": 15,
+            "failures": 0
+          },
+          {
+            "name": "dev:decode",
+            "peak_payload": 451790,
+            "peak_charged": 451958,
+            "largest_request": 86400,
+            "largest_charge": 86408,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "dev:key",
+            "peak_payload": 451790,
+            "peak_charged": 451958,
+            "largest_request": 0,
+            "largest_charge": 0,
+            "allocations": 0,
+            "failures": 0
+          },
+          {
+            "name": "dev:expose",
+            "peak_payload": 451790,
+            "peak_charged": 451958,
+            "largest_request": 0,
+            "largest_charge": 0,
+            "allocations": 0,
+            "failures": 0
+          },
+          {
+            "name": "dev:glow",
+            "peak_payload": 451790,
+            "peak_charged": 451958,
+            "largest_request": 0,
+            "largest_charge": 0,
+            "allocations": 0,
+            "failures": 0
+          },
+          {
+            "name": "dev:finish",
+            "peak_payload": 582862,
+            "peak_charged": 583038,
+            "largest_request": 131072,
+            "largest_charge": 131080,
+            "allocations": 1,
+            "failures": 0
+          },
+          {
+            "name": "dev:quant",
+            "peak_payload": 838822,
+            "peak_charged": 839014,
+            "largest_request": 345600,
+            "largest_charge": 345608,
+            "allocations": 3,
+            "failures": 0
+          },
+          {
+            "name": "dev:dither",
+            "peak_payload": 838822,
+            "peak_charged": 839014,
+            "largest_request": 0,
+            "largest_charge": 0,
+            "allocations": 0,
+            "failures": 0
+          },
+          {
+            "name": "dev:write",
+            "peak_payload": 838822,
+            "peak_charged": 839014,
+            "largest_request": 0,
+            "largest_charge": 0,
+            "allocations": 0,
+            "failures": 0
+          }
+        ]
+      },
+      "output_size_requested": null,
+      "heap_limit": "1087704",
+      "completed_without_allocation_denial": true
+    },
+    {
+      "name": "populated-darkroom-unrestricted",
+      "returncode": 0,
+      "host_wall_seconds": 0.2431,
+      "allocation_profile": {
+        "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
+        "limit_bytes": 0,
+        "block_limit_bytes": 0,
+        "peak_payload_bytes": 4195310,
+        "peak_charged_bytes": 4195582,
+        "largest_payload_bytes": 1056784,
+        "largest_charge_bytes": 1056792,
+        "largest_requested_payload_bytes": 1056784,
+        "live_payload_bytes": 129908,
+        "live_charged_bytes": 129940,
+        "allocation_header_bytes": 8,
+        "failures": 0,
+        "stages": [
+          {
+            "name": "bootstrap",
+            "peak_payload": 129908,
+            "peak_charged": 129940,
+            "largest_request": 87240,
+            "largest_charge": 87248,
+            "allocations": 4,
+            "failures": 0
+          },
+          {
+            "name": "ui:buffers",
+            "peak_payload": 821108,
+            "peak_charged": 821156,
+            "largest_request": 345600,
+            "largest_charge": 345608,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "ui:initial-screen",
+            "peak_payload": 853101,
+            "peak_charged": 853165,
+            "largest_request": 16385,
+            "largest_charge": 16393,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "ui:develop",
+            "peak_payload": 994283,
+            "peak_charged": 994371,
+            "largest_request": 69984,
+            "largest_charge": 69992,
+            "allocations": 6,
+            "failures": 0
+          },
+          {
+            "name": "dev:context",
+            "peak_payload": 1148826,
+            "peak_charged": 1148922,
+            "largest_request": 76944,
+            "largest_charge": 76952,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "dev:open",
+            "peak_payload": 1461466,
+            "peak_charged": 1461682,
+            "largest_request": 225108,
+            "largest_charge": 225116,
+            "allocations": 16,
+            "failures": 0
+          },
+          {
+            "name": "dev:decode",
+            "peak_payload": 1582426,
+            "peak_charged": 1582658,
+            "largest_request": 86400,
+            "largest_charge": 86408,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "dev:key",
+            "peak_payload": 1582426,
+            "peak_charged": 1582658,
+            "largest_request": 0,
+            "largest_charge": 0,
+            "allocations": 0,
+            "failures": 0
+          },
+          {
+            "name": "dev:expose",
+            "peak_payload": 1582426,
+            "peak_charged": 1582658,
+            "largest_request": 0,
+            "largest_charge": 0,
+            "allocations": 0,
+            "failures": 0
+          },
+          {
+            "name": "dev:glow",
+            "peak_payload": 1582426,
+            "peak_charged": 1582658,
+            "largest_request": 0,
+            "largest_charge": 0,
+            "allocations": 0,
+            "failures": 0
+          },
+          {
+            "name": "dev:finish",
+            "peak_payload": 3818858,
+            "peak_charged": 3819114,
+            "largest_request": 1056784,
+            "largest_charge": 1056792,
+            "allocations": 3,
+            "failures": 0
+          },
+          {
+            "name": "dev:quant",
+            "peak_payload": 3818858,
+            "peak_charged": 3819114,
+            "largest_request": 32768,
+            "largest_charge": 32776,
+            "allocations": 1,
+            "failures": 0
+          },
+          {
+            "name": "dev:big",
+            "peak_payload": 3849710,
+            "peak_charged": 3849974,
+            "largest_request": 1056784,
+            "largest_charge": 1056792,
+            "allocations": 5,
+            "failures": 0
+          },
+          {
+            "name": "dev:dither",
+            "peak_payload": 3849710,
+            "peak_charged": 3849974,
+            "largest_request": 1056784,
+            "largest_charge": 1056792,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "dev:write",
+            "peak_payload": 4195310,
+            "peak_charged": 4195582,
+            "largest_request": 345600,
+            "largest_charge": 345608,
+            "allocations": 1,
+            "failures": 0
+          },
+          {
+            "name": "dev:contact-sheet",
+            "peak_payload": 2572658,
+            "peak_charged": 2572786,
+            "largest_request": 1036800,
+            "largest_charge": 1036808,
+            "allocations": 6,
+            "failures": 0
+          }
+        ]
+      },
+      "output_size_requested": null,
+      "heap_limit": "0",
+      "completed_without_allocation_denial": true,
+      "developed_print_exists": true
+    },
+    {
+      "name": "populated-darkroom-heap",
+      "returncode": 0,
+      "host_wall_seconds": 0.0107,
+      "allocation_profile": {
+        "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
+        "limit_bytes": 1087704,
+        "block_limit_bytes": 0,
+        "peak_payload_bytes": 1053940,
+        "peak_charged_bytes": 1054036,
+        "largest_payload_bytes": 345600,
+        "largest_charge_bytes": 345608,
+        "largest_requested_payload_bytes": 1036800,
+        "live_payload_bytes": 129908,
+        "live_charged_bytes": 129940,
+        "allocation_header_bytes": 8,
+        "failures": 2,
+        "stages": [
+          {
+            "name": "bootstrap",
+            "peak_payload": 129908,
+            "peak_charged": 129940,
+            "largest_request": 87240,
+            "largest_charge": 87248,
+            "allocations": 4,
+            "failures": 0
+          },
+          {
+            "name": "ui:buffers",
+            "peak_payload": 821108,
+            "peak_charged": 821156,
+            "largest_request": 345600,
+            "largest_charge": 345608,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "ui:initial-screen",
+            "peak_payload": 853101,
+            "peak_charged": 853165,
+            "largest_request": 16385,
+            "largest_charge": 16393,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "ui:develop",
+            "peak_payload": 994283,
+            "peak_charged": 994371,
+            "largest_request": 69984,
+            "largest_charge": 69992,
+            "allocations": 6,
+            "failures": 0
+          },
+          {
+            "name": "dev:context",
+            "peak_payload": 1025140,
+            "peak_charged": 1025228,
+            "largest_request": 76944,
+            "largest_charge": 76952,
+            "allocations": 2,
+            "failures": 0
+          },
+          {
+            "name": "dev:open",
+            "peak_payload": 1025140,
+            "peak_charged": 1025228,
+            "largest_request": 123686,
+            "largest_charge": 123694,
+            "allocations": 0,
+            "failures": 1
+          },
+          {
+            "name": "dev:contact-sheet",
+            "peak_payload": 1053940,
+            "peak_charged": 1054036,
+            "largest_request": 1036800,
+            "largest_charge": 1036808,
+            "allocations": 1,
             "failures": 1
           }
         ]
       },
       "output_size_requested": null,
       "heap_limit": "1087704",
-      "completed_without_allocation_denial": false
+      "completed_without_allocation_denial": false,
+      "developed_print_exists": false
     }
   ]
 }

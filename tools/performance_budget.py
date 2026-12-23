@@ -58,7 +58,7 @@ def generate():
         for c in profile['cases']:
             p=c['allocation_profile']
             if p:s.append(f"| {c['name']} | {p['peak_charged_bytes']:,} | {p['largest_requested_payload_bytes']:,} | {p['failures']} | {'yes; allocation evidence only' if c.get('completed_without_allocation_denial',False) else 'no'} |")
-        s+=['','The initial implementation **does not fit the confirmed camera heap**. The shelf uses one canister texture and regenerates the plain backdrop. Its limited host replay is compared frame by frame with upstream in tests/test_regression.py. Small development fails at its 4,147,200-byte sums request. Detailed per-stage peaks and allocations are in audit/memory-profile.json. Replacing these working stores is required; lowering output size or deleting effects is not accepted.','']
+        s+=['','The standalone landscape DNG developer passes the measured ceiling for S/M/L. The populated darkroom exceeds it. Its unrestricted run produces a print; its limited run fails during development and contact-sheet allocation. These runs exclude module and firmware overhead. See audit/memory-profile.json for per-stage measurements.','']
     (ROOT/'MEMORY.md').write_text('\n'.join(s))
     return result
 

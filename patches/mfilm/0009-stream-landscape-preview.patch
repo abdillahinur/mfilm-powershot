@@ -1,0 +1,473 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -366,6 +366,9 @@
+     int dng_input;
+     struct mf_dng dng;
+ #endif
++    int thumb_acc[FOS_THUMB_W * 3];
++    int stream_preview, cached_row;
++    long cached_samples;
+     int reread_big; /* landscape DNG: derive each large-print row from the original strip */
+     /* the raw */
+     int raw_w, raw_h, orient;
+@@ -982,9 +985,14 @@
+         d->seg_piece[clen] = n;
+     }
+ 
+-    d->sums = fos_port_alloc(FOS_PRINT_W * FOS_PRINT_H * 3 * 4);
+-    if (!d->sums) return fail_mem(d, FOS_PRINT_W * FOS_PRINT_H * 3 * 4);
+-    memset(d->sums, 0, FOS_PRINT_W * FOS_PRINT_H * 3 * 4);
++#ifdef MF_DNG
++    d->stream_preview = d->dng_input && !portrait;
++#endif
++    d->cached_row = -1;
++    int sum_bytes = FOS_PRINT_W * 3 * 4 * (d->stream_preview ? 1 : FOS_PRINT_H);
++    d->sums = fos_port_alloc(sum_bytes);
++    if (!d->sums) return fail_mem(d, sum_bytes);
++    memset(d->sums, 0, sum_bytes);
+     /* the top half of the raw range in WBINS bins (8 raw values each at 14
+      * bits); without the memory for it the frame clips at WHITE_LEVEL */
+     int histbits = d->bits;
+@@ -994,6 +1002,7 @@
+     d->wbase = 1 << (histbits - 1);
+     d->wshift = histbits > 11 ? histbits - 11 : 0;
+     d->whist = fos_port_alloc(3 * WBINS * 4);
++    if (d->stream_preview && !d->whist) return fail_mem(d, 3 * WBINS * 4);
+     if (d->whist) memset(d->whist, 0, 3 * WBINS * 4);
+     /* the bigger print, the size asked for or the next one down that the
+      * camera has the memory for; none of them, and the screen's print alone */
+@@ -1595,19 +1604,22 @@
+                 if ((sy & 15) < 2 && d->whist)
+                     white_row(at + pa, at + pb, d->whist + WBINS * (((sy ^ rphase) & 1) + (pa & 1)),
+                               d->whist + WBINS * (((sy ^ rphase) & 1) + (~pa & 1)), d->wbase, d->wshift);
+-                uint32_t *row = sums + ro + ((sy ^ rphase) & 1);
+-                /* the segments it touches, and those it has whole (a row
+-                 * of the picture is in two of Canon's slices) */
+-                int k0 = seg_of[pa], k1 = seg_of[pb - 1] + 1;
+-                int w0 = seg_x0[k0] < pa ? k0 + 1 : k0, w1 = seg_x0[k1] > pb ? k1 - 1 : k1;
+-                if (!desc || ((uintptr_t) at & 3) || w0 >= w1)
+-                    sum_samples(at, at + pa, at + pb, seg_x0 + k0 + 1, seg_off + k0, row);
+-                else
++                if (!d->stream_preview)
+                 {
+-                    if (w0 > k0) sum_samples(at, at + pa, at + seg_x0[w0], seg_x0 + k0 + 1, seg_off + k0, row);
+-                    const int i0 = d->seg_piece[w0];
+-                    sum_row(at + seg_x0[w0], desc + i0, d->seg_piece[w1] - i0, d->desc_off + i0, row);
+-                    if (w1 < k1) sum_samples(at, at + seg_x0[w1], at + pb, seg_x0 + w1 + 1, seg_off + w1, row);
++                    uint32_t *row = sums + ro + ((sy ^ rphase) & 1);
++                    /* the segments it touches, and those it has whole (a row
++                     * of the picture is in two of Canon's slices) */
++                    int k0 = seg_of[pa], k1 = seg_of[pb - 1] + 1;
++                    int w0 = seg_x0[k0] < pa ? k0 + 1 : k0, w1 = seg_x0[k1] > pb ? k1 - 1 : k1;
++                    if (!desc || ((uintptr_t) at & 3) || w0 >= w1)
++                        sum_samples(at, at + pa, at + pb, seg_x0 + k0 + 1, seg_off + k0, row);
++                    else
++                    {
++                        if (w0 > k0) sum_samples(at, at + pa, at + seg_x0[w0], seg_x0 + k0 + 1, seg_off + k0, row);
++                        const int i0 = d->seg_piece[w0];
++                        sum_row(at + seg_x0[w0], desc + i0, d->seg_piece[w1] - i0, d->desc_off + i0, row);
++                        if (w1 < k1) sum_samples(at, at + seg_x0[w1], at + pb, seg_x0 + w1 + 1, seg_off + w1, row);
++                    }
+                 }
+             }
+         }
+@@ -1665,6 +1677,54 @@
+     }
+ }
+ 
++/* Reconstruct one landscape preview row using the same column map as
++ * scatter. During latent-image display only samples already decoded count. */
++static const uint32_t *preview_sums(const struct fos_dev *state, int y)
++{
++    if (!state->stream_preview) return state->sums + 3 * FOS_PRINT_W * y;
++#ifdef MF_DNG
++    /* Logical read of an image row updates its read-through cache. */
++    struct fos_dev *d = (struct fos_dev *)state;
++    if (d->err) return 0;
++    if (d->cached_row == y && d->cached_samples == d->done) return d->sums;
++    memset(d->sums, 0, 3 * FOS_PRINT_W * sizeof(*d->sums));
++    int row = d->orient == 3 ? d->oh - 1 - y : y;
++    int first = d->crop_t + (row * d->crop_h + d->oh - 1) / d->oh;
++    int end = d->crop_t + ((row + 1) * d->crop_h + d->oh - 1) / d->oh;
++    for (int sy = first; sy < end; sy++)
++    {
++        for (int x = 0; x < d->raw_w;)
++        {
++            unsigned index = (unsigned)sy * d->raw_w + x;
++            if (index >= (unsigned)d->done) break;
++            int n = d->raw_w - x;
++            if (n > UNPACK) n = UNPACK;
++            if ((unsigned)n > (unsigned)d->done - index) n = (int)((unsigned)d->done - index);
++            int bytes = n * d->bits / 8;
++            if (!read_at(d, d->dng.offset + index * d->bits / 8, d->buf, bytes) ||
++                !mf_dng_unpack(&d->dng, d->buf, bytes, d->samples, n)) goto read_error;
++            for (int i = 0; i < n; i++)
++            {
++                int col = x + i;
++                if (col < d->crop_l || col >= d->crop_l + d->crop_w) continue;
++                uint16_t v = d->samples[i];
++                if (!v && d->dng.fix_zero &&
++                    !mf_dng_fix_zero(&d->dng, dng_read, d, index + i, &v)) goto read_error;
++                int channel = ((sy ^ d->rphase) & 1) + (col & 1);
++                d->sums[d->seg_off[d->seg_of[col]] + channel] += v;
++            }
++            x += n;
++        }
++    }
++    d->cached_row = y;
++    d->cached_samples = d->done;
++    return d->sums;
++read_error:
++    fail(d, "cannot reread preview DNG row");
++#endif
++    return 0;
++}
++
+ /* ---- finishing */
+ 
+ /* 65536 / n for the samples a print pixel's channel got. A portrait print
+@@ -1680,7 +1740,8 @@
+  * d->mul; 0 where the picture isn't */
+ FOS_INLINE void pixel_linear(const struct fos_dev *d, int x, int y, int lin[3])
+ {
+-    int i = y * FOS_PRINT_W + x;
++    const uint32_t *row = preview_sums(d, y);
++    if (!row) { lin[0] = lin[1] = lin[2] = 0; return; }
+     int xr, xc;                         /* print line fed by raw rows / columns */
+     if (d->rows_axis_x) { xr = x - d->ox0; xc = y; if (xr < 0 || xr >= d->ow) { lin[0] = lin[1] = lin[2] = 0; return; } }
+     else { xr = y; xc = x; }
+@@ -1690,7 +1751,7 @@
+     for (int c = 0; c < 3; c++)
+     {
+         /* the mean (sums <= 65535 n, so this fits), less black, balanced */
+-        int m = n[c] < NMAX ? (int) (d->sums[3 * i + c] * recip[n[c]] >> 12) - d->black16 : 0;
++        int m = n[c] < NMAX ? (int) (row[3 * x + c] * recip[n[c]] >> 12) - d->black16 : 0;
+         int v = m > 0 ? (int) (((int64_t) m * d->pre[c]) >> 14) : 0;
+         cam[c] = v < 0 ? 0 : v > d->clip ? d->clip : v;
+     }
+@@ -1708,7 +1769,8 @@
+  * pixel_linear, reached the clip (FOS_DUMP_CUT) */
+ static int pixel_cut(const struct fos_dev *d, int x, int y)
+ {
+-    int i = y * FOS_PRINT_W + x;
++    const uint32_t *row = preview_sums(d, y);
++    if (!row) return 0;
+     int xr, xc;
+     if (d->rows_axis_x) { xr = x - d->ox0; xc = y; if (xr < 0 || xr >= d->ow) return 0; }
+     else { xr = y; xc = x; }
+@@ -1716,7 +1778,7 @@
+     int n[3] = { er * ec, er * oc + or_ * ec, or_ * oc };
+     for (int c = 0; c < 3; c++)
+     {
+-        int m = n[c] < NMAX ? (int) (d->sums[3 * i + c] * recip[n[c]] >> 12) - d->black16 : 0;
++        int m = n[c] < NMAX ? (int) (row[3 * x + c] * recip[n[c]] >> 12) - d->black16 : 0;
+         if (m > 0 && (int) (((int64_t) m * d->pre[c]) >> 14) >= d->clip) return 1;
+     }
+     return 0;
+@@ -1998,25 +2060,40 @@
+ 
+ /* histogram, palette, error diffusion: rows y0..y1-1 of the dithering per
+  * call (the histogram and palette when y0 == 0) */
++static int preview_dither_alloc(struct fos_dev *d)
++{
++    int error_bytes = (FOS_PRINT_W + 2) * 3 * 2 * 2;
++    d->err_rows = fos_port_alloc(error_bytes);
++    if (!d->idx) d->idx = fos_port_alloc(FOS_PRINT_W * FOS_PRINT_H);
++    if (!d->err_rows || !d->idx) return 0;
++    memset(d->err_rows, 0, error_bytes);
++    return 1;
++}
++
+ static int quant_alloc(struct fos_dev *d)
+ {
+-    d->hist = fos_port_alloc(32768 * 4);
+-    d->inv = fos_port_alloc(32768);
+-    d->err_rows = fos_port_alloc((FOS_PRINT_W + 2) * 3 * 2 * 2);
+-    if (!d->idx) d->idx = fos_port_alloc(FOS_PRINT_W * FOS_PRINT_H);
+-    if (!d->hist || !d->inv || !d->err_rows || !d->idx) return 0;
+-    memset(d->hist, 0, 32768 * 4);
+-    memset(d->inv, 0, 32768);
+-    memset(d->err_rows, 0, (FOS_PRINT_W + 2) * 3 * 2 * 2);
+-    for (int i = 0; i < FOS_PRINT_W * FOS_PRINT_H; i++)
+-    {
+-        const uint8_t *p = d->rgb + 3 * i;
+-        d->hist[(p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3]++;
++    if (!d->stream_preview)
++    {
++        d->hist = fos_port_alloc(32768 * 4);
++        if (!d->hist) return 0;
++        memset(d->hist, 0, 32768 * 4);
++        for (int i = 0; i < FOS_PRINT_W * FOS_PRINT_H; i++)
++        {
++            const uint8_t *p = d->rgb + 3 * i;
++            d->hist[(p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3]++;
++        }
+     }
+     median_cut(d);
+     sort_palette(d);
++    fos_port_free(d->hist); d->hist = 0;
++    d->inv = fos_port_alloc(32768);
++    if (!d->inv) return 0;
++    memset(d->inv, 0, 32768);
++    if (!(d->stream_preview && d->big) && !preview_dither_alloc(d)) return 0;
+     return 1;
+ }
++
++static uint8_t *render_preview_row(struct fos_dev *d, int y);
+ 
+ static __attribute__((noinline)) void dither_rows(struct fos_dev *d, int y0, int y1)
+ {
+@@ -2031,7 +2108,9 @@
+         int16_t *nxt = d->err_rows + ((y & 1) ? 0 : (W + 2) * 3);
+         memset(nxt, 0, (W + 2) * 3 * 2);
+         const int x = dir > 0 ? 0 : W - 1;
+-        const uint8_t *p = d->rgb + 3 * (y * W + x);
++        const uint8_t *row = d->stream_preview ? render_preview_row(d, y) : d->rgb + 3 * y * W;
++        if (!row) return;
++        const uint8_t *p = row + 3 * x;
+         uint8_t *o = d->idx + y * W + x;
+         int16_t *c = cur + (x + 1) * 3, *n = nxt + (x + 1) * 3;
+         for (int k = 0; k < W; k++, p += st, o += dir, c += st, n += st)
+@@ -2156,6 +2235,9 @@
+ {
+     /* with a bigger print to make, that is about a third of the work */
+     if (!d->big) return progress_small(d);
++    if (d->stream_preview && d->stage == ST_BIG)
++        return 625 + (int)((int64_t)(d->row < 0 ? 0 : d->row) * 325 / d->bh);
++    if (d->stream_preview && d->stage == ST_DITHER) return progress_small(d);
+     if (d->stage == ST_BIG) return 660 + (int) ((int64_t) d->row * 335 / d->bh);
+     if (d->stage == ST_WRITE || d->stage == ST_DONE || d->stage == ST_FAIL) return progress_small(d);
+     return progress_small(d) * 660 / 1000;
+@@ -2346,6 +2428,15 @@
+     }
+ }
+ 
++static int stream_linear_row(struct fos_dev *d, int y, int32_t *glow)
++{
++    const uint32_t *sums = preview_sums(d, y);
++    if (!sums) return 0;
++    expose_cam(d, sums, d->pos, FOS_PRINT_W, d->ne_r[y], d->no_r[y], d->ne_c, d->no_c);
++    expose_lin(d, d->pos, d->pos, FOS_PRINT_W, glow, 0);
++    return 1;
++}
++
+ /* rows y0..y1-1 to linear sRGB, in place over the sums (a row's sums are
+  * read before it is written, and its values only ever overwrite sums
+  * already read); the highlights go into the halation grid on the way. The
+@@ -2357,6 +2448,11 @@
+     for (int y = y0; y < y1; y++)
+     {
+         int32_t *g = d->glow ? d->glow + (y >> 2) * GW : 0;
++        if (d->stream_preview)
++        {
++            if (g && !stream_linear_row(d, y, g)) return;
++            continue;
++        }
+         int xa = 0, xb = W;
+         /* the counts of the samples summed: rows fixed and columns along the
+          * row (landscape), or the other way round (portrait) */
+@@ -2985,10 +3081,17 @@
+         const int32_t *g0 = d->glow + gy * GW, *g1 = g0 + GW;
+         for (int j = 0; j < GW; j++) grow[j] = g0[j] * (8 - fy) + g1[j] * fy;
+     }
+-    uint8_t *o = d->rgb + 3 * y * W;
++    uint8_t *o = d->rgb + 3 * (d->stream_preview ? y % 16 : y) * W;
+     memset(o, 0, 3 * px0);
+     memset(o + 3 * (px0 + pw), 0, 3 * (W - px0 - pw));
+-    finish_pos(d->lin + 3 * (y * W + px0), d->pos, pw, 4096 - d->vig_y[y], d->vig_x,
++    const uint16_t *linear;
++    if (d->stream_preview)
++    {
++        if (!stream_linear_row(d, y, 0)) return;
++        linear = d->pos;
++    }
++    else linear = d->lin + 3 * (y * W + px0);
++    finish_pos(linear, d->pos, pw, 4096 - d->vig_y[y], d->vig_x,
+                d->glow ? grow : 0, d->gx + px0, d->fx + px0, hal, (int) (L->hal_thr * 4096));
+     finish_lut(d->pos, o + 3 * px0, pw);
+     int c = grain_clump(L, pw, grain_ref(d)), q3, q2, q1, q0;
+@@ -3083,6 +3186,45 @@
+     int s = ((pw < ph ? pw : ph) + 120) / 240;
+     return s < 1 ? 1 : s;
+ }
++
++/* Render the same RGB row again for JPEG and dithering. A JPEG MCU band
++ * requires sixteen rows. The thumbnail and palette need only one pass. */
++static uint8_t *render_preview_row(struct fos_dev *d, int y)
++{
++    stage_finish(d, y);
++    if (d->err) return 0;
++    uint8_t *row = d->rgb + 3 * FOS_PRINT_W * (y % 16);
++    stamp_row(d->smask[0], d->sm_w[0], d->sm_h[0], row, FOS_PRINT_W, FOS_PRINT_H, y);
++    return row;
++}
++
++static int preview_statistics(struct fos_dev *d, int y)
++{
++    if (!y)
++    {
++        d->hist = fos_port_alloc(32768 * 4);
++        if (!d->hist) return fail_mem(d, 32768 * 4);
++        memset(d->hist, 0, 32768 * 4);
++        if (d->stamp)
++        {
++            d->smask[0] = stamp_mask(d->when, stamp_scale(FOS_PRINT_W, FOS_PRINT_H), &d->sm_w[0], &d->sm_h[0]);
++            if (!d->smask[0] && strlen(d->when) >= 10) return fail(d, "cannot allocate date stamp");
++        }
++    }
++    const uint8_t *p = render_preview_row(d, y);
++    if (!p) return -1;
++    if (!(y % 6)) memset(d->thumb_acc, 0, sizeof(d->thumb_acc));
++    for (int x = 0; x < FOS_PRINT_W; x++, p += 3)
++    {
++        d->hist[(p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3]++;
++        for (int c = 0; c < 3; c++) d->thumb_acc[3 * (x / 6) + c] += p[c];
++    }
++    if (y % 6 == 5)
++        for (int i = 0; i < 3 * FOS_THUMB_W; i++)
++            d->thumb[(y / 6) * 3 * FOS_THUMB_W + i] = (uint8_t)((d->thumb_acc[i] * 455 + 8192) >> 14);
++    return 1;
++}
++
+ 
+ /* ---- the bigger print */
+ 
+@@ -3290,7 +3432,7 @@
+     d->bjpeg = 0;
+     if (d->bzoom) fos_port_close(d->bzoom);
+     d->bzoom = 0;
+-    fos_port_free(d->glow); d->glow = 0;
++    if (!d->stream_preview) { fos_port_free(d->glow); d->glow = 0; }
+     int f = d->big, size = d->bsize;
+     big_free(d);
+     d->big = f; d->bsize = size;        /* what was made (fos_dev_made) */
+@@ -3385,13 +3527,14 @@
+ #endif
+                 if (d->done >= d->total)
+                 {
+-                    if (!d->reread_big)
++                    if (!d->stream_preview && !d->reread_big)
+                     {
+                         fos_port_close(d->f); d->f = 0;
+                         fos_port_free(d->buf); d->buf = 0;
+                     }
+-                    d->rgb = fos_port_alloc(N * 3);
+-                    if (!d->rgb) return fail_mem(d, N * 3);
++                    int rgb_bytes = d->stream_preview ? W * 16 * 3 : N * 3;
++                    d->rgb = fos_port_alloc(rgb_bytes);
++                    if (!d->rgb) return fail_mem(d, rgb_bytes);
+ #ifdef FOS_DEV_TEST
+                     /* FOS_BARE: the film stock's table and nothing else of its
+                      * look: no glow round the highlights and no grain. For the
+@@ -3411,6 +3554,7 @@
+                     if (d->look->halation > 0)
+                     {
+                         d->glow = fos_port_alloc(GW * GH * 4);
++                        if (d->stream_preview && !d->glow) return fail_mem(d, GW * GH * 4);
+                         if (d->glow) memset(d->glow, 0, GW * GH * 4);
+                     }
+                     setup_colour(d);
+@@ -3420,11 +3564,13 @@
+                 break;
+             case ST_KEY:
+                 stage_key(d);
++                if (d->err) return -1;
+                 d->stage = ST_EXPOSE;
+                 d->row = 0;
+                 break;
+             case ST_EXPOSE:
+                 stage_expose(d, d->row, d->row + 8);
++                if (d->err) return -1;
+                 d->row += 8;
+                 if (d->row >= H) d->stage = d->glow ? ST_GLOW : ST_FINISH, d->row = 0;
+                 break;
+@@ -3434,7 +3580,18 @@
+                 d->row = 0;
+                 break;
+             case ST_FINISH:
++                if (d->stream_preview)
++                {
++                    if (preview_statistics(d, d->row) < 0) return -1;
++                    if (++d->row == H)
++                    {
++                        d->row = 0;
++                        d->stage = !d->big && d->jpeg[0] ? ST_JPEG : ST_QUANT;
++                    }
++                    break;
++                }
+                 stage_finish(d, d->row);
++                if (d->err) return -1;
+                 if (++d->row == H)
+                 {
+                     if (d->stamp)
+@@ -3459,6 +3616,24 @@
+                 char desc[48];
+                 snprintf(desc, sizeof(desc), "%s %s", fos_films[d->film].brand, fos_films[d->film].name);
+                 struct fos_jpeg_meta m = { d->when, desc, d->fstop };
++                if (d->stream_preview)
++                {
++                    if (!d->row)
++                    {
++                        d->bjpeg = fos_jpeg_begin(d->jpeg, w, H, 92, &m);
++                        if (!d->bjpeg) return fail(d, "cannot open preview JPEG");
++                    }
++                    for (int i = 0; i < 16; i++)
++                        if (!render_preview_row(d, d->row + i)) return -1;
++                    fos_jpeg_rows(d->bjpeg, d->rgb, 3 * W, 16);
++                    d->row += 16;
++                    if (d->row < H) break;
++                    int ok = fos_jpeg_end(d->bjpeg);
++                    d->bjpeg = 0;
++                    if (!ok) return fail(d, "cannot finish preview JPEG");
++                    d->stage = ST_QUANT;
++                    break;
++                }
+                 if (!fos_jpeg_write(d->jpeg, d->rgb + 3 * x0, 3 * W, w, H, 92, &m))
+                 {
+                     char msg[200];
+@@ -3470,13 +3645,16 @@
+             }
+             case ST_QUANT:
+                 if (!quant_alloc(d)) return fail_mem(d, 32768 * 5 + FOS_PRINT_W * FOS_PRINT_H);
+-                d->stage = ST_DITHER;
+-                d->row = 0;
++                /* The zoom and print use the same palette. Finish the zoom
++                 * before allocating a full indexed preview. */
++                if (d->stream_preview && d->big) { d->stage = ST_BIG; d->row = -1; }
++                else { d->stage = ST_DITHER; d->row = 0; }
+                 break;
+             case ST_DITHER:
+                 dither_rows(d, d->row, d->row + 8);
++                if (d->err) return -1;
+                 d->row += 8;
+-                if (d->row >= H) d->stage = d->big ? ST_BIG : ST_WRITE, d->row = -1;
++                if (d->row >= H) d->stage = d->big && !d->stream_preview ? ST_BIG : ST_WRITE, d->row = -1;
+                 break;
+             case ST_BIG:
+                 if (d->row < 0) { big_begin(d); d->row = 0; break; }
+@@ -3485,7 +3663,13 @@
+                 if (d->row >= d->bh)
+                 {
+                     big_end(d);
+-                    d->stage = ST_WRITE;
++                    if (d->stream_preview)
++                    {
++                        if (!preview_dither_alloc(d)) return fail_mem(d, W * H);
++                        d->stage = ST_DITHER;
++                        d->row = 0;
++                    }
++                    else d->stage = ST_WRITE;
+                 }
+                 break;
+             case ST_WRITE:
+@@ -3578,7 +3762,9 @@
+             int xr = d->rows_axis_x ? px - d->ox0 : py, xc = d->rows_axis_x ? py : px;
+             int n = d->ne_r[xr] * d->no_c[xc] + d->no_r[xr] * d->ne_c[xc];
+             if (!n) continue;
+-            int g = (int) (d->sums[3 * (py * W + px) + 1] / n) - 2048;
++            const uint32_t *sums = preview_sums(d, py);
++            if (!sums) return 0;
++            int g = (int) (sums[3 * px + 1] / n) - 2048;
+             int v = g <= 0 ? 0 : g >= 2900 ? 4096 : g * 4096 / 2900;
+             *o = (uint8_t) (fos_isqrt((unsigned) v * 16) * 255 / 256);
+         }

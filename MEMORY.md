@@ -54,9 +54,11 @@ Synthetic 5344×3950 12-bit input, source-derived 5184×3888 crop, original film
 | ui-darkroom | 932,820 | 345,600 | 0 | yes; allocation evidence only |
 | ui-prints | 932,820 | 345,600 | 0 | yes; allocation evidence only |
 | ui-shelf-heap | 986,332 | 345,600 | 0 | yes; allocation evidence only |
-| develop-0 | 5,588,434 | 4,147,200 | 0 | yes; allocation evidence only |
-| develop-1 | 5,818,934 | 4,147,200 | 0 | yes; allocation evidence only |
-| develop-2 | 5,922,182 | 4,147,200 | 0 | yes; allocation evidence only |
-| develop-heap | 303,198 | 4,147,200 | 1 | no |
+| develop-0 | 841,530 | 345,600 | 0 | yes; allocation evidence only |
+| develop-1 | 857,213 | 345,600 | 0 | yes; allocation evidence only |
+| develop-2 | 913,918 | 345,600 | 0 | yes; allocation evidence only |
+| develop-heap | 839,014 | 345,600 | 0 | yes; allocation evidence only |
+| populated-darkroom-unrestricted | 4,195,582 | 1,056,784 | 0 | yes; allocation evidence only |
+| populated-darkroom-heap | 1,054,036 | 1,036,800 | 2 | no |
 
-The initial implementation **does not fit the confirmed camera heap**. The shelf uses one canister texture and regenerates the plain backdrop. Its limited host replay is compared frame by frame with upstream in tests/test_regression.py. Small development fails at its 4,147,200-byte sums request. Detailed per-stage peaks and allocations are in audit/memory-profile.json. Replacing these working stores is required; lowering output size or deleting effects is not accepted.
+The standalone landscape DNG developer passes the measured ceiling for S/M/L. The populated darkroom exceeds it. Its unrestricted run produces a print; its limited run fails during development and contact-sheet allocation. These runs exclude module and firmware overhead. See audit/memory-profile.json for per-stage measurements.

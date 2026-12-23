@@ -6,7 +6,7 @@ Updated 2026-12-23. Experimental FLT conversion and export resolution passed loc
 
 - **HW-USER-001:** the user physically verified CHDK 1.5.0-5560/100c autoboot, splash, ALT/menu navigation, RAW/DNG configuration, capture and simultaneous JPEG+DNG. DNG 1.3 metadata/packed-data decoding passed: 5344×3950, 12-bit, 21,108,800 samples, 31,663,200 RAW payload bytes. See audit/hardware.json. These results cover the existing experimental CHDK build.
 - **HW-USER-002/003:** hard initial free heap **1,087,704 bytes**, CHDK size 132,440 bytes, load address 0x2F6598. Largest contiguous allocation remains unknown. Physical CPU/screen/memory/text/SD benchmark rates are recorded unchanged in audit/benchmark-hardware.json; they are not M-Film FPS/development estimates.
-- Added bounded per-stage allocation telemetry, including port allocation-header charges, denied allocations and independent contiguous-block limits. Synthetic confirmed-size host profiles show S/M/L peaks of roughly **5.59 / 5.82 / 5.92 MB** and shelf peak **986,332 bytes**. Small development fails at a **4,147,200-byte sums allocation** under the camera ceiling. The initial implementation does not fit; lower output resolution or omitted effects are not accepted workarounds. See MEMORY.md and audit/memory-profile.json.
+- Standalone host developer peaks are **841,530 / 857,213 / 913,918 bytes** for S/M/L on the confirmed-size landscape DNG fixture. The capped regression verifies JPEG dimensions and source preservation. The populated darkroom reaches **4,195,582 bytes** unrestricted and fails to produce a print under the confirmed ceiling (audit/memory-profile.json).
 
 - Locked M-Film v0.2.5 commit/tree and inventoried all 370 tracked files, including binary hashes, code symbols, strings, documentation headings, 68 complete film parameter records, 27 settings, 29 menu items and 29 scenes.
 - Archived release metadata (24 releases, including historical desktop binary releases) and supplied CHDK ZIP metadata/notes; hashed both boot files without changing them.
@@ -32,7 +32,7 @@ A small unchanged MIT printf implementation at mpaland/printf commit `2b2507fbff
 
 The current host suite passes **17 tests**. It includes same-byte stamped S prints and JPEGs for all 68 film stocks on a synthetic CR2, the original 29 scene comparisons, DNG tests, state/torn-write checks, confirmed-heap refusal and per-stage telemetry, display mapping and fresh-clone pin preservation. The parity generator now checks its JSON/Markdown output for staleness.
 
-Next resume: first replace the large preview sums, linear/RGB stores, large-print bands and UI caches with bounded exact stores while preserving all output sizes/effects; measure each replacement against the unrestricted reference. The shelf now recomputes the original backdrop and paints one original canister texture at a time. The ceiling-limited host shelf replay matches upstream with zero denied allocations. Fade snapshots store lossless literals and four-row backreferences. Load peaks at 999,434 bytes and prints at 932,820 bytes before target overhead. Capture/roll integration remains open.
+Next resume: reduce the combined live UI/developer working set in the populated darkroom. At the ceiling its 123,686-byte open-stage allocation is refused, followed by a failed 1,036,800-byte contact-sheet request. The test fixture and both runs are in tools/profile_memory.py. Portrait development, integrated grain memory, capture/roll hooks and physical validation remain open.
 
 On the next requested resume: establish CI results; update parity rows with the existing test evidence; implement and test CHDK module/HAL compatibility; implement capture/roll persistence/log integration; add host demonstration and remaining regression suites; measure memory and prepare diagnostics. Keep physical tests pending until authorized.
 
@@ -53,9 +53,8 @@ The user subsequently authorized ongoing pushes as their GitHub account and sele
 
 ## Current checkpoint validation
 
-- `make check`: pinned-tree inventory and 645-row parity output are current.
-- `make test PYTHON=build/venv/bin/python`: 15 tests pass; UI frame/palette equality remains unchanged after profiling hooks.
-- `tools/profile_memory.py`: confirmed-size synthetic S/M/L and representative UI allocation profiles recorded; neither shelf nor development fits the initial heap. Contact-sheet/populated-gallery memory and isolated target LUT/grain timing still need measurement.
-- The pinned ARM toolchain and elf2flt produced a 233,280-byte module. fltdump read the revision-10 header and platform 12989. See audit/module-build.json.
+- `make check` passes the pinned inventory and generated parity matrix.
+- `make test PYTHON=build/venv/bin/python` passes 17 tests, including original/adapter comparisons for every film and all 29 scenes, six ceiling-limited UI replays and all three requested landscape JPEG dimensions.
+- `tools/profile_memory.py` records the successful standalone landscape profiles, the unrestricted populated darkroom print and its failure under the ceiling. S/M/L BMP/JPEG and M/L zoom files matched the prior unrestricted adapter byte for byte on the same synthetic DNG.
+- The pinned ARM toolchain and elf2flt produced a 235,904-byte module. fltdump read the revision-10 header and platform 12989. See audit/module-build.json.
 - Hardware/README/architecture/parity/memory records reflect HW-USER-001/002/003. No extra pool or native RAW workspace is assumed.
-- All further implementation is paused until the user asks to continue.

@@ -199,7 +199,7 @@ def generate():
         for name,p in stages.items():
             add('memory',f"{name}: host peak {p['peak']:,} charged bytes; largest request {p['request']:,} bytes",
                 [source('fos_dev.c' if name.startswith('dev:') else 'fos_ui.c','dev_step' if name.startswith('dev:') else 'ui_alloc'),'evidence/audit/memory-profile.json:1'],
-                host='measured stage telemetry; allocation counters retained',target='memory fit pending bounded-store implementation',
+                host='measured stage telemetry; allocation counters retained',target='integrated memory fit pending',
                 tests='tools/profile_memory.py; tests/test_memory.py',limit='Host payload + port headers; excludes target code/stack/file buffers/allocator overhead')
     # Coverage of every tracked artifact, including tooling, docs and media, is explicit.
     for f in A['files']:
@@ -226,7 +226,7 @@ def main():
           '',f"Derived inventory: {len(A['profiles'])} profiles, {len(A['settings'])} settings, {len(A['menus'])} menu rows, {len(A['scenes'])} replay scenes, {len(A['files'])} tracked artifacts. [Machine-readable requirements](audit/parity.json) include every row and its sources, implementation, test status and limitation.",
           '', '“Reused” describes source reuse, not a passing test. “Pending” is not an omission or acceptance waiver. Physical-only absences require an explicit equivalent or recorded limitation. Closed-source Darkrooms features remain external requirements.',
           '', 'The artifact annex covers the entire tracked tree and hashes every binary. [The full audit](audit/upstream.json) additionally indexes source strings, functions, documentation headings and all film parameters. Automated indexing cannot certify that every semantic edge case has been manually reviewed; that review remains open.',
-          '', 'Hardware, memory and benchmark updates: HW-USER-001/002/003. The hard initial total free heap is 1,087,704 bytes; maximum contiguous allocation remains unknown. See HARDWARE.md and MEMORY.md. Current host profiles exceed this ceiling; memory fit is not accepted.',
+          '', 'Hardware, memory and benchmark updates: HW-USER-001/002/003. The hard initial total free heap is 1,087,704 bytes; maximum contiguous allocation remains unknown. See HARDWARE.md and MEMORY.md. The standalone landscape developer fits this ceiling on the host. The populated darkroom still exceeds it.',
           '', '## Behavior, film, settings, menus, scenes and platform constraints','', '| ID | Requirement | Source / evidence | Host implementation | Target | Tests | Remaining limit |', '|---|---|---|---|---|---|---|']
     for r in rows:
         if r['category']=='artifact': continue

@@ -3161,7 +3161,7 @@
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
@@ -3174,7 +3174,7 @@
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
@@ -3187,7 +3187,7 @@
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
@@ -3200,7 +3200,7 @@
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
@@ -3213,7 +3213,7 @@
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
@@ -3226,7 +3226,7 @@
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
@@ -3239,163 +3239,189 @@
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-011",
     "category": "memory",
-    "requirement": "dev:context: host peak 118,188 charged bytes; largest request 75,488 bytes",
+    "requirement": "dev:context: host peak 1,148,922 charged bytes; largest request 76,944 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-012",
     "category": "memory",
-    "requirement": "dev:open: host peak 4,796,450 charged bytes; largest request 4,147,200 bytes",
+    "requirement": "dev:open: host peak 1,461,682 charged bytes; largest request 328,356 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-013",
     "category": "memory",
-    "requirement": "dev:decode: host peak 5,919,666 charged bytes; largest request 1,036,800 bytes",
+    "requirement": "dev:decode: host peak 1,582,658 charged bytes; largest request 86,400 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-014",
     "category": "memory",
-    "requirement": "dev:key: host peak 5,919,666 charged bytes; largest request 0 bytes",
+    "requirement": "dev:key: host peak 1,582,658 charged bytes; largest request 0 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-015",
     "category": "memory",
-    "requirement": "dev:expose: host peak 5,919,666 charged bytes; largest request 0 bytes",
+    "requirement": "dev:expose: host peak 1,582,658 charged bytes; largest request 0 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-016",
     "category": "memory",
-    "requirement": "dev:glow: host peak 5,919,666 charged bytes; largest request 0 bytes",
+    "requirement": "dev:glow: host peak 1,582,658 charged bytes; largest request 0 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-017",
     "category": "memory",
-    "requirement": "dev:finish: host peak 5,922,182 charged bytes; largest request 2,508 bytes",
+    "requirement": "dev:finish: host peak 3,819,114 charged bytes; largest request 1,056,784 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-018",
     "category": "memory",
-    "requirement": "dev:jpeg: host peak 1,365,314 charged bytes; largest request 10,488 bytes",
+    "requirement": "dev:jpeg: host peak 596,050 charged bytes; largest request 10,488 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-019",
     "category": "memory",
-    "requirement": "dev:quant: host peak 2,293,110 charged bytes; largest request 345,600 bytes",
+    "requirement": "dev:quant: host peak 3,819,114 charged bytes; largest request 345,600 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-020",
     "category": "memory",
-    "requirement": "dev:dither: host peak 2,293,110 charged bytes; largest request 0 bytes",
+    "requirement": "dev:dither: host peak 3,849,974 charged bytes; largest request 1,056,784 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-021",
     "category": "memory",
-    "requirement": "dev:write: host peak 1,918,474 charged bytes; largest request 0 bytes",
+    "requirement": "dev:write: host peak 4,195,582 charged bytes; largest request 345,600 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
   {
     "id": "MEMORY-022",
     "category": "memory",
-    "requirement": "dev:big: host peak 2,343,742 charged bytes; largest request 40,128 bytes",
+    "requirement": "dev:big: host peak 3,849,974 charged bytes; largest request 1,056,784 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
     ],
     "implementation": "measured stage telemetry; allocation counters retained",
-    "target": "memory fit pending bounded-store implementation",
+    "target": "integrated memory fit pending",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-023",
+    "category": "memory",
+    "requirement": "ui:develop: host peak 994,371 charged bytes; largest request 69,984 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_ui.c:679",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "integrated memory fit pending",
+    "tests": "tools/profile_memory.py; tests/test_memory.py",
+    "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
+  },
+  {
+    "id": "MEMORY-024",
+    "category": "memory",
+    "requirement": "dev:contact-sheet: host peak 2,572,786 charged bytes; largest request 1,036,800 bytes",
+    "sources": [
+      "ml-dev/filmos/fos_dev.c:3184",
+      "evidence/audit/memory-profile.json:1"
+    ],
+    "implementation": "measured stage telemetry; allocation counters retained",
+    "target": "integrated memory fit pending",
     "tests": "tools/profile_memory.py; tests/test_memory.py",
     "limitations": "Host payload + port headers; excludes target code/stack/file buffers/allocator overhead"
   },
