@@ -4,12 +4,12 @@
   "hardware": "pending; never loaded",
   "artifacts": {
     "mfilm.elf": {
-      "bytes": 1145476,
-      "sha256": "2fc64e412e0474b193c8d49ae4d0302a3ddce02745e48e3661b555bcad9ee2cc"
+      "bytes": 1148764,
+      "sha256": "8a3bfbc9f1ef3171ad5dec65b7a66d465dd7e49d6cc26e6bb3ea12d1bda888fc"
     },
     "mfilm.flt": {
-      "bytes": 231120,
-      "sha256": "e46b7ed54a6343ffae1a458d4845d288c9344c772936eaed56cca3dbd36de152"
+      "bytes": 231632,
+      "sha256": "a359d72a491673a2b804c42105f2817e1eb1ddc5faf32c38dcc67491dd547461"
     }
   },
   "source_files": [
@@ -39,7 +39,7 @@
   "source_hashes": {
     "build/mfilm/ml-dev/filmos/fos_gfx.c": "b5e33d71fd8741f3ca30e782fb74c70f1ab81a8d6706f96f15bda0528cf0b2e2",
     "build/mfilm/ml-dev/filmos/fos_film.c": "c4384b41df0adbb975a167287fdabdd4eb2bbb46f522ac7ce1ec858f6e065b8f",
-    "build/mfilm/ml-dev/filmos/fos_ui.c": "8ba9c65d148c41bbf7da765404a0417d0ac665a624136b625330c8a4bbe16832",
+    "build/mfilm/ml-dev/filmos/fos_ui.c": "461f0fca473eb44c9d7f5f1050811af48972724ed7ccdc77cddb522fee4d9da3",
     "build/mfilm/ml-dev/filmos/fos_shelf.c": "53ff04ea8cf3dd6c0b3dfbfd3f5d675fbe1c2ddc8926e61435878ed0bb83a41f",
     "build/mfilm/ml-dev/filmos/fos_pages.c": "02eb4d40dd3b16f52c97e3165ba0da3a5080f84ba4a60f88799e6b65f6aaf2af",
     "build/mfilm/ml-dev/filmos/fos_hud.c": "33430be6737f8b17a5c64ff2a43f67a844c292f7395f40c36b299ea6bc9097d6",

@@ -1,0 +1,113 @@
+--- a/ml-dev/filmos/fos_ui.c
++++ b/ml-dev/filmos/fos_ui.c
+@@ -543,22 +543,60 @@
+ 
+ /* ---------------------------------------------------------------- navigation */
+ 
++/* Bayer shading repeats every four rows. Each packet either copies up to
++ * 128 pixels from four rows earlier or stores that many literals. */
++static int pack_snapshot(const uint8_t *pixels, uint8_t *out)
++{
++    int size = 0;
++    for (int y = 0; y < FOS_H; y++)
++    {
++        const uint8_t *row = pixels + y * FOS_W;
++        const uint8_t *prev = y >= 4 ? row - 4 * FOS_W : 0;
++        for (int x = 0; x < FOS_W;)
++        {
++            int start = x++;
++            int copy = prev && prev[start] == row[start];
++            while (x < FOS_W && x - start < 128 &&
++                   (prev && prev[x] == row[x]) == copy) x++;
++            int count = x - start;
++            if (out) out[size] = (copy ? 128 : 0) + count - 1;
++            size++;
++            if (!copy)
++            {
++                if (out) memcpy(out + size, row + start, count);
++                size += count;
++            }
++        }
++    }
++    return size;
++}
++
++static int packed_snap;
++static void take_snapshot(void)
++{
++    int size = pack_snapshot(cv->px, 0);
++    packed_snap = size < FOS_W * FOS_H;
++    buf_snap = fos_port_alloc(packed_snap ? size : FOS_W * FOS_H);
++    if (!buf_snap) return;
++    if (packed_snap) pack_snapshot(cv->px, buf_snap);
++    else memcpy(buf_snap, cv->px, FOS_W * FOS_H);
++}
++
+ void ui_go(int to, int arg, int how)
+ {
+     /* a screen changes at once (GO_PUSH, GO_POP: deeper into the menus and
+      * back), or through a short dip to black (GO_FADE) where the setting
+      * has it. The fade keeps what is on screen now; that buffer is only
+-     * taken the first time one is wanted, and given back once the setting
+-     * is off */
++     * retained while the outgoing screen is visible. */
+ #ifdef MF_PROFILE
+     static const char *const names[] = { "ui:none", "ui:boot", "ui:shelf", "ui:home", "ui:page", "ui:roll", "ui:dark", "ui:develop", "ui:prints" };
+     if (to >= SCR_NONE && to <= SCR_PRINTS) mf_memory_stage(names[to]);
+ #endif
+     int fades = fos_port_get(FS_FADE), fade = how == GO_FADE && fades;
+-    if (!fades && buf_snap) { fos_port_free(buf_snap); buf_snap = 0; }
+-    if (fade && !buf_snap) buf_snap = fos_port_alloc(FOS_W * FOS_H);
+-    if (fade && buf_snap) memcpy(buf_snap, cv->px, FOS_W * FOS_H);
+-    else fade = 0;
++    fos_port_free(buf_snap);
++    buf_snap = 0;
++    if (fade) take_snapshot();
++    fade = fade && buf_snap;
+     screen_from = screen;
+     if (screen == SCR_SHELF) shelf_leave();
+     if (screen == SCR_DEVELOP) develop_leave();
+@@ -665,10 +703,29 @@
+         fcol c = fos_colour_of(i);
+         dim_lut[i] = fos_ix(FC(FC_RAMP(c), FC_LEVEL(c) * k / 256));
+     }
++    static uint8_t history[4][FOS_W];
++    const uint8_t *packet = src;
+     for (int y = 0; y < FOS_H; y++)
+     {
+-        for (int x = 0; x < FOS_W; x++)
+-            row_buf[x] = dim_lut[src[y * FOS_W + x]];
++        const uint8_t *row;
++        if (t < 0.45f && packed_snap)
++        {
++            uint8_t *decoded = history[y & 3];
++            for (int x = 0; x < FOS_W;)
++            {
++                unsigned tag = *packet++;
++                int count = (tag & 127) + 1;
++                if (tag < 128)
++                {
++                    memcpy(decoded + x, packet, count);
++                    packet += count;
++                }
++                x += count;
++            }
++            row = decoded;
++        }
++        else row = src + y * FOS_W;
++        for (int x = 0; x < FOS_W; x++) row_buf[x] = dim_lut[row[x]];
+         fos_port_present(row_buf, FOS_W, y, y + 1);
+     }
+ }
+@@ -845,6 +902,11 @@
+             if (tr_len && tr_t < tr_len) { tr_t += dt; moving = 1; }
+         }
+ 
++        if (buf_snap && tr_t * 100 >= tr_len * 45)
++        {
++            fos_port_free(buf_snap);
++            buf_snap = 0;
++        }
+         int in_tr = tr_len && tr_t < tr_len;
+         int t_draw = fos_port_ms();
+         if (enter_t < ENTER_LEN || leaving)

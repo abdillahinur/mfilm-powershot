@@ -49,10 +49,10 @@ Synthetic 5344×3950 12-bit input, source-derived 5184×3888 crop, original film
 |---|---:|---:|---:|---|
 | ui-shelf | 986,332 | 345,600 | 0 | yes; allocation evidence only |
 | ui-pages | 917,204 | 345,600 | 0 | yes; allocation evidence only |
-| ui-load | 1,331,940 | 345,600 | 0 | yes; allocation evidence only |
+| ui-load | 999,434 | 345,600 | 0 | yes; allocation evidence only |
 | ui-screen | 917,204 | 345,600 | 0 | yes; allocation evidence only |
 | ui-darkroom | 932,820 | 345,600 | 0 | yes; allocation evidence only |
-| ui-prints | 1,278,428 | 345,600 | 0 | yes; allocation evidence only |
+| ui-prints | 932,820 | 345,600 | 0 | yes; allocation evidence only |
 | ui-shelf-heap | 986,332 | 345,600 | 0 | yes; allocation evidence only |
 | develop-0 | 5,588,426 | 4,147,200 | 0 | yes; allocation evidence only |
 | develop-1 | 19,685,938 | 4,147,200 | 0 | yes; allocation evidence only |

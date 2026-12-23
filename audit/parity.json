@@ -3181,7 +3181,7 @@
   {
     "id": "MEMORY-008",
     "category": "memory",
-    "requirement": "ui:shelf: host peak 1,331,940 charged bytes; largest request 345,600 bytes",
+    "requirement": "ui:shelf: host peak 999,434 charged bytes; largest request 96,000 bytes",
     "sources": [
       "ml-dev/filmos/fos_ui.c:679",
       "evidence/audit/memory-profile.json:1"
@@ -3194,7 +3194,7 @@
   {
     "id": "MEMORY-009",
     "category": "memory",
-    "requirement": "ui:dark: host peak 1,182,380 charged bytes; largest request 345,600 bytes",
+    "requirement": "ui:dark: host peak 932,820 charged bytes; largest request 39,812 bytes",
     "sources": [
       "ml-dev/filmos/fos_ui.c:679",
       "evidence/audit/memory-profile.json:1"
@@ -3207,7 +3207,7 @@
   {
     "id": "MEMORY-010",
     "category": "memory",
-    "requirement": "ui:home: host peak 1,278,428 charged bytes; largest request 96,000 bytes",
+    "requirement": "ui:home: host peak 932,820 charged bytes; largest request 96,000 bytes",
     "sources": [
       "ml-dev/filmos/fos_ui.c:679",
       "evidence/audit/memory-profile.json:1"

@@ -30,7 +30,7 @@ A small unchanged MIT printf implementation at mpaland/printf commit `2b2507fbff
 
 The current host suite passes **15 tests**. It includes the original 29 scene comparisons, DNG tests, state/torn-write checks, confirmed-heap refusal and per-stage telemetry, display mapping and fresh-clone pin preservation. The parity generator now checks its JSON/Markdown output for staleness.
 
-Next resume: first replace the large preview sums, linear/RGB stores, large-print bands and UI caches with bounded exact stores while preserving all output sizes/effects; measure each replacement against the unrestricted reference. The shelf now recomputes the original backdrop and paints one original canister texture at a time. The ceiling-limited host shelf replay matches upstream with zero denied allocations. Load and prints still exceed the ceiling before target overhead. DNG bad-pixel/discovery handling and capture/roll integration remain open.
+Next resume: first replace the large preview sums, linear/RGB stores, large-print bands and UI caches with bounded exact stores while preserving all output sizes/effects; measure each replacement against the unrestricted reference. The shelf now recomputes the original backdrop and paints one original canister texture at a time. The ceiling-limited host shelf replay matches upstream with zero denied allocations. Fade snapshots store lossless literals and four-row backreferences. Load peaks at 999,434 bytes and prints at 932,820 bytes before target overhead. DNG bad-pixel/discovery handling and capture/roll integration remain open.
 
 On the next requested resume: establish CI results; update parity rows with the existing test evidence; implement and test CHDK module/HAL compatibility; finish DNG discovery and bad-pixel correction; implement capture/roll persistence/log integration; add host demonstration and remaining regression suites; measure memory and prepare diagnostics. Keep physical tests pending until authorized.
 
@@ -54,6 +54,6 @@ The user subsequently authorized ongoing pushes as their GitHub account and sele
 - `make check`: pinned-tree inventory and 645-row parity output are current.
 - `make test PYTHON=build/venv/bin/python`: 15 tests pass; UI frame/palette equality remains unchanged after profiling hooks.
 - `tools/profile_memory.py`: confirmed-size synthetic S/M/L and representative UI allocation profiles recorded; neither shelf nor development fits the initial heap. Contact-sheet/populated-gallery memory and isolated target LUT/grain timing still need measurement.
-- The pinned ARM toolchain and elf2flt produced a 231,120-byte module. fltdump read the revision-10 header and platform 12989. See audit/module-build.json.
+- The pinned ARM toolchain and elf2flt produced a 231,632-byte module. fltdump read the revision-10 header and platform 12989. See audit/module-build.json.
 - Hardware/README/architecture/parity/memory records reflect HW-USER-001/002/003. No extra pool or native RAW workspace is assumed.
 - All further implementation is paused until the user asks to continue.
