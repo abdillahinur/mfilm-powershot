@@ -4,9 +4,11 @@ all: host
 stage:
 	$(PYTHON) tools/stage.py
 	$(PYTHON) tools/stage.py --reference
+# The About page renders __DATE__. Use the pinned M-Film commit time for both sims.
+host: export SOURCE_DATE_EPOCH = 1796833315
 host: stage
-	$(MAKE) -C build/mfilm/ml-dev/filmos/sim out/sim out/devtest out/devtest-arm out/mkcr2 out/graintest
-	$(MAKE) -C build/reference/ml-dev/filmos/sim out/sim out/devtest out/devtest-arm out/mkcr2 out/graintest
+	$(MAKE) -C build/mfilm/ml-dev/filmos/sim -W ../fos_pages.c out/sim out/devtest out/devtest-arm out/mkcr2 out/graintest
+	$(MAKE) -C build/reference/ml-dev/filmos/sim -W ../fos_pages.c out/sim out/devtest out/devtest-arm out/mkcr2 out/graintest
 	$(PYTHON) tools/build_host.py
 fetch-assets: stage
 	$(PYTHON) build/mfilm/ml-dev/films/getluts.py

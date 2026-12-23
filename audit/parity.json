@@ -2794,6 +2794,19 @@
     "limitations": "Script replay does not verify capture, populated-card workflows or physical rendering"
   },
   {
+    "id": "MODULE-001",
+    "category": "module",
+    "requirement": "Cross-build the film OS and CHDK HAL as a platform module",
+    "sources": [
+      "evidence/tools/build_module.py:1",
+      "evidence/audit/module-build.json:1"
+    ],
+    "implementation": "ARM ELF converted to CFLA revision 10",
+    "target": "physical load pending",
+    "tests": "pinned elf2flt and fltdump",
+    "limitations": "Runtime ABI, heap fit and rendering unverified"
+  },
+  {
     "id": "HARDWARE-001",
     "category": "hardware",
     "requirement": "CHDK autoboot",

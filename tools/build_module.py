@@ -17,7 +17,7 @@ def build(fetch=False,build_baseline=True):
     env=env or dict(os.environ,PATH=str(bins)+os.pathsep+os.environ['PATH'],SOURCE_DATE_EPOCH='1598889600')
     up=stage_mfilm(fetch)/'ml-dev/filmos'; out=ROOT/'build/module';out.mkdir(parents=True,exist_ok=True)
     cc=str(bins/'arm-none-eabi-gcc')
-    flags=['-std=gnu99','-Os','-g','-mthumb','-mlong-calls','-march=armv5te','-mtune=arm946e-s',
+    flags=['-std=gnu99','-Os','-g','-marm','-mlong-calls','-march=armv5te','-mtune=arm946e-s',
            '-fcommon','-fno-builtin','-fno-strict-aliasing','-fno-reorder-functions','-fno-schedule-insns2',
            '-fno-unwind-tables','-fno-asynchronous-unwind-tables','-fno-tree-loop-distribute-patterns',
            '-Wall','-Wextra','-Wno-unused-parameter','-Wno-builtin-declaration-mismatch',
@@ -27,6 +27,17 @@ def build(fetch=False,build_baseline=True):
         flags+=['-I'+str(p)]
     sources=[up/n for n in CORE]+[ROOT/p for p in ['src/common/memory.c','src/common/state.c','src/common/dng.c',
               'src/common/display.c','src/chdk/port.c','src/chdk/module.c','src/chdk/compat.c','third_party/printf/printf.c']]
+    # The C-only module discards EH tables. Remove their references before
+    # archive selection so the linker does not pull in a runtime unwinder.
+    libraries = []
+    for name in ('libm.a', 'libgcc.a'):
+        source = subprocess.check_output(
+            [cc, '-marm', '-march=armv5te', '-print-file-name=' + name], text=True
+        ).strip()
+        library = out / name
+        subprocess.run([bins / 'arm-none-eabi-objcopy', '-R', '.ARM.exidx*',
+                        '-R', '.ARM.extab*', source, library], check=True)
+        libraries.append(str(library))
     objects=[]; log=out/'build.log'; result=0
     with log.open('w') as f:
         for n,p in enumerate(sources):
@@ -37,7 +48,7 @@ def build(fetch=False,build_baseline=True):
         if not result:
             elf=out/'mfilm.elf'
             r=subprocess.run([cc,*flags,'-nostdlib','-o',str(elf),'-Wl,--start-group',*map(str,objects),
-                              '-lm','-lgcc','-Wl,--end-group','-Wl,--allow-shlib-undefined',
+                              *libraries,'-Wl,--end-group','-Wl,--allow-shlib-undefined',
                               '-Wl,-T,'+str(ROOT/'src/chdk/module.ld'),'-Wl,-N,-Ttext,0x24','-r','-Wl,-d',
                               '-Wl,--gc-sections,-u,_module_info,-u,_librun'],
                              stdout=f,stderr=subprocess.STDOUT,env=env)

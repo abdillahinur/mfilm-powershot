@@ -16,7 +16,7 @@ The main blocker is memory: the camera has **1,087,704 bytes of initial free hea
 | Physical benchmarks | CPU, screen, memory, text and SD results recorded in [HARDWARE.md](HARDWARE.md); they are not application FPS or development-time predictions |
 | Host | Original simulator/developer reused; strict DNG ingress, bounded allocation accounting, stage telemetry, protected RAW filesystem and persistent state codec implemented; 15 tests pass |
 | Target baseline | Historical CHDK source plus traced 100c port cross-builds successfully; supplied binary/source equivalence remains unproven |
-| M-Film target module | Complete engine + initial HAL compile to ARM objects/ELF; loadable FLT conversion is blocked by compiler-helper ARM/Thumb interworking |
+| M-Film target module | Complete engine + initial HAL cross-build to an experimental FLT. Camera loading remains unverified |
 | In-camera M-Film | Rendering, module lifecycle, actual development, capture/roll integration and memory fit remain pending |
 | CI | Latest observed runs were cancelled; no remote passing CI result is claimed |
 
@@ -47,7 +47,7 @@ python3 tools/performance_budget.py
 python3 tools/build_target.py --fetch
 ```
 
-The experimental `make module` target currently records the FLT interworking failure. It must not be treated as an installable M-Film build. Build binaries, downloaded toolchains, camera images and boot backups are excluded from Git.
+The experimental `make module` target produces a local FLT and export-resolution report. Camera validation is pending. Build binaries, downloaded toolchains, camera images and boot backups are excluded from Git.
 
 ## Engineering records
 

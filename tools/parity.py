@@ -129,6 +129,10 @@ def generate():
     for s in A['scenes']:
         add('scene',Path(s).stem,[s+':1'],host='PASS: frame/palette sequences match independent original on empty mock card',
             tests='tests/test_regression.py: test_all_ui_scenes_match_original',limit='Script replay does not verify capture, populated-card workflows or physical rendering')
+    add('module', 'Cross-build the film OS and CHDK HAL as a platform module',
+        ['evidence/tools/build_module.py:1', 'evidence/audit/module-build.json:1'],
+        host='ARM ELF converted to CFLA revision 10', target='physical load pending',
+        tests='pinned elf2flt and fltdump', limit='Runtime ABI, heap fit and rendering unverified')
     hardware=json.loads((ROOT/'audit/hardware.json').read_text())
     source_files={
         'CHDK autoboot':'chdk-base/loader/ixus285_elph360hs/main.c:1',

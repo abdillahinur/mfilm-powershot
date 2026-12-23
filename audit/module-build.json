@@ -1,8 +1,17 @@
 {
   "scope": "Complete original film OS + experimental CHDK HAL; resident capture/HUD hooks pending",
-  "returncode": 9,
+  "returncode": 0,
   "hardware": "pending; never loaded",
-  "artifacts": {},
+  "artifacts": {
+    "mfilm.elf": {
+      "bytes": 1147104,
+      "sha256": "776ae5ccd8fdb826580590c06fd4f4c87a22f212033eb6c14790f8f0ce730954"
+    },
+    "mfilm.flt": {
+      "bytes": 231552,
+      "sha256": "1ce40a84932887d71800aff1a6007b2bbc7ee11609e94ce4e73bce48605e4498"
+    }
+  },
   "source_files": [
     "build/mfilm/ml-dev/filmos/fos_gfx.c",
     "build/mfilm/ml-dev/filmos/fos_film.c",
@@ -25,10 +34,7 @@
     "src/chdk/compat.c",
     "third_party/printf/printf.c"
   ],
-  "observed_blocker": [
-    "section 1 reloc 2805 sym '__aeabi_fsub': relocation 10 out of range (0x1e194 -> 0x21094)"
-  ],
-  "validation": "Compilation/ELF linking only; FLT conversion failed. No module load, rendering, or development executed on camera.",
+  "validation": "Pinned elf2flt resolved imports; pinned fltdump parsed CFLA revision 10 and platform 12989. Physical loading and rendering pending.",
   "heap_constraint": "HW-USER-002/003: initial total-free ceiling 1087704 bytes; contiguous block unknown",
   "source_hashes": {
     "build/mfilm/ml-dev/filmos/fos_gfx.c": "b5e33d71fd8741f3ca30e782fb74c70f1ab81a8d6706f96f15bda0528cf0b2e2",
