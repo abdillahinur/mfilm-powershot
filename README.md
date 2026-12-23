@@ -14,7 +14,7 @@ The main blocker is memory: the camera has **1,087,704 bytes of initial free hea
 | Capture files | Simultaneous JPEG + DNG confirmed; DNG 1.3, 5344 × 3950, 12-bit, 21,108,800 samples, 31,663,200-byte RAW payload; metadata/packed decode passed |
 | Physical memory | Free heap 1,087,704 bytes; CHDK 132,440 bytes at 0x2F6598; largest contiguous block unknown |
 | Physical benchmarks | CPU, screen, memory, text and SD results recorded in [HARDWARE.md](HARDWARE.md); they are not application FPS or development-time predictions |
-| Host | Original simulator/developer reused; strict DNG ingress, bounded allocation accounting, stage telemetry, protected RAW filesystem and persistent state codec implemented; 16 tests pass |
+| Host | Original simulator/developer reused; strict DNG ingress, bounded allocation accounting, stage telemetry, protected RAW filesystem and persistent state codec implemented; 17 tests pass |
 | Target baseline | Historical CHDK source plus traced 100c port cross-builds successfully; supplied binary/source equivalence remains unproven |
 | M-Film target module | Complete engine + initial HAL cross-build to an experimental FLT. Camera loading remains unverified |
 | In-camera M-Film | Rendering, module lifecycle, actual development, capture/roll integration and memory fit remain pending |

@@ -69,6 +69,27 @@ class Regression(unittest.TestCase):
                 self.assertTrue(left); self.assertEqual(left,right)
                 shutil.rmtree(dirs[0]); shutil.rmtree(dirs[1])
 
+    def test_all_film_prints_and_jpegs_match_original(self):
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=self.tmp) as temp:
+            work = Path(temp)
+            run([SIM/'out/mkcr2', 'chart.CR2', '--small'], cwd=work)
+            env = dict(self.env, FOS_LUT_DIR=str(ROOT/'build/assets/tables'),
+                       FOS_JPEG='frame.JPG', FOS_STAMP='1', FOS_SIZE='0')
+            for film in AUDIT['profiles']:
+                with self.subTest(film=film['key']):
+                    outputs = []
+                    for binary in (SIM/'out/devtest', ROOT/'build/host/develop'):
+                        run([binary, '-f', film['key'], 'chart.CR2', 'frame.BMP'], cwd=work, env=env)
+                        hashes = []
+                        for name in ('frame.BMP', 'frame.JPG'):
+                            path = work/name
+                            self.assertGreater(path.stat().st_size, 0)
+                            hashes.append(hashlib.sha256(path.read_bytes()).digest())
+                            path.unlink()
+                        outputs.append(hashes)
+                    self.assertEqual(outputs[0], outputs[1])
+
     def test_deterministic_grain(self):
         r=run([SIM/'out/graintest'],cwd=SIM)
         self.assertNotIn('FAIL',r.stdout+r.stderr)

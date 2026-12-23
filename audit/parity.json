@@ -957,7 +957,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -970,7 +970,7 @@
     ],
     "implementation": "original parameters, canister and look table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -983,7 +983,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -996,7 +996,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1009,7 +1009,7 @@
     ],
     "implementation": "original parameters, canister and look table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1022,7 +1022,7 @@
     ],
     "implementation": "original parameters, canister and look table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1035,7 +1035,7 @@
     ],
     "implementation": "original parameters, canister and look table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1048,7 +1048,7 @@
     ],
     "implementation": "original parameters, canister and look table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1060,7 +1060,7 @@
     ],
     "implementation": "original parameters, canister and look table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1072,7 +1072,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1084,7 +1084,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1096,7 +1096,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1108,7 +1108,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1120,7 +1120,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1132,7 +1132,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1144,7 +1144,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1156,7 +1156,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1168,7 +1168,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1180,7 +1180,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1192,7 +1192,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1204,7 +1204,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1216,7 +1216,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1228,7 +1228,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1240,7 +1240,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1252,7 +1252,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1264,7 +1264,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1276,7 +1276,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1288,7 +1288,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1300,7 +1300,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1312,7 +1312,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1324,7 +1324,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1336,7 +1336,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1348,7 +1348,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1360,7 +1360,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1372,7 +1372,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1384,7 +1384,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1396,7 +1396,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1408,7 +1408,7 @@
     ],
     "implementation": "original parameters, canister and spektrafilm table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1420,7 +1420,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1432,7 +1432,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1444,7 +1444,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1456,7 +1456,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1468,7 +1468,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1480,7 +1480,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1492,7 +1492,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1504,7 +1504,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1516,7 +1516,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1528,7 +1528,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1540,7 +1540,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1552,7 +1552,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1564,7 +1564,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1576,7 +1576,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1589,7 +1589,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1601,7 +1601,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1613,7 +1613,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1625,7 +1625,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1637,7 +1637,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1649,7 +1649,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1661,7 +1661,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1673,7 +1673,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1685,7 +1685,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1697,7 +1697,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1709,7 +1709,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1721,7 +1721,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1733,7 +1733,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1745,7 +1745,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1757,7 +1757,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {
@@ -1770,7 +1770,7 @@
     ],
     "implementation": "original parameters, canister and lut table",
     "target": "pending",
-    "tests": "planned: all-film table/development regression",
+    "tests": "tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2",
     "limitations": "No stock is measured against physical film upstream; target calibration pending"
   },
   {

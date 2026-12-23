@@ -120,7 +120,7 @@ def generate():
         add(kind,name,[source(path,token)],target=target,limit=limit)
     for p in A['profiles']:
         add('film',f"{p['index']:02} {p['parameters']['name']} ({p['key']})",p['sources'],
-            'original parameters, canister and '+p['table_source']+' table',tests='planned: all-film table/development regression',
+            'original parameters, canister and '+p['table_source']+' table',tests='tests/test_regression.py: original and adapter stamped S BMP/JPEG bytes match on synthetic CR2',
             limit='No stock is measured against physical film upstream; target calibration pending')
     for s in A['settings']:
         add('setting',s,[source('fos.h',s)],tests='planned: serialization/menu/control tests',limit='Physical applicability, CHDK capability and setting effect need verification')
