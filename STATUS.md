@@ -6,7 +6,7 @@ Updated 2026-12-23. Experimental FLT conversion and export resolution passed loc
 
 - **HW-USER-001:** the user physically verified CHDK 1.5.0-5560/100c autoboot, splash, ALT/menu navigation, RAW/DNG configuration, capture and simultaneous JPEG+DNG. DNG 1.3 metadata/packed-data decoding passed: 5344×3950, 12-bit, 21,108,800 samples, 31,663,200 RAW payload bytes. See audit/hardware.json. These results cover the existing experimental CHDK build.
 - **HW-USER-002/003:** hard initial free heap **1,087,704 bytes**, CHDK size 132,440 bytes, load address 0x2F6598. Largest contiguous allocation remains unknown. Physical CPU/screen/memory/text/SD benchmark rates are recorded unchanged in audit/benchmark-hardware.json; they are not M-Film FPS/development estimates.
-- Added bounded per-stage allocation telemetry, including port allocation-header charges, denied allocations and independent contiguous-block limits. Synthetic confirmed-size host profiles show S/M/L peaks of roughly **5.59 / 19.69 / 36.59 MB** and shelf peak **986,332 bytes**. Small development fails at a **4,147,200-byte sums allocation** under the camera ceiling. The initial implementation does not fit; lower output resolution or omitted effects are not accepted workarounds. See MEMORY.md and audit/memory-profile.json.
+- Added bounded per-stage allocation telemetry, including port allocation-header charges, denied allocations and independent contiguous-block limits. Synthetic confirmed-size host profiles show S/M/L peaks of roughly **5.59 / 5.82 / 5.92 MB** and shelf peak **986,332 bytes**. Small development fails at a **4,147,200-byte sums allocation** under the camera ceiling. The initial implementation does not fit; lower output resolution or omitted effects are not accepted workarounds. See MEMORY.md and audit/memory-profile.json.
 
 - Locked M-Film v0.2.5 commit/tree and inventoried all 370 tracked files, including binary hashes, code symbols, strings, documentation headings, 68 complete film parameter records, 27 settings, 29 menu items and 29 scenes.
 - Archived release metadata (24 releases, including historical desktop binary releases) and supplied CHDK ZIP metadata/notes; hashed both boot files without changing them.
@@ -19,6 +19,8 @@ Updated 2026-12-23. Experimental FLT conversion and export resolution passed loc
 - Added strict 12/16-bit, little/big-endian, single-strip DNG ingress into the original development pipeline. Five DNG tests pass, including exact packed-sample recovery, malformed metadata rejection, identical 12/16-bit development and a CR2/DNG bridge within 4/4096 in linear light. These are synthetic tests, not camera calibration evidence.
 - Cross-built CHDK r5560 + r6092 100c source with the SHA-pinned GCC 10 toolchain. `fir` completed and generated local DISKBOOT.BIN; this is not an M-Film-integrated or hardware-validated firmware. Tracked compatibility patches select ARMv5TE/common symbols and remove an obsolete loader linker flag.
 - Root `.git` is read-only under workspace policy. Milestone commits use `build/history.git` with this directory as work tree; original Git metadata stays unchanged.
+
+- Landscape DNG enlargements reread source rows and retain one row of integer sums. All eight S/M/L BMP, JPEG and zoom files on the confirmed-size synthetic fixture matched the previous resident adapter byte for byte. This comparison measures the memory change; CR2 and portrait DNG retain the original band store.
 
 ## Resume point
 
@@ -54,6 +56,6 @@ The user subsequently authorized ongoing pushes as their GitHub account and sele
 - `make check`: pinned-tree inventory and 645-row parity output are current.
 - `make test PYTHON=build/venv/bin/python`: 15 tests pass; UI frame/palette equality remains unchanged after profiling hooks.
 - `tools/profile_memory.py`: confirmed-size synthetic S/M/L and representative UI allocation profiles recorded; neither shelf nor development fits the initial heap. Contact-sheet/populated-gallery memory and isolated target LUT/grain timing still need measurement.
-- The pinned ARM toolchain and elf2flt produced a 232,356-byte module. fltdump read the revision-10 header and platform 12989. See audit/module-build.json.
+- The pinned ARM toolchain and elf2flt produced a 233,280-byte module. fltdump read the revision-10 header and platform 12989. See audit/module-build.json.
 - Hardware/README/architecture/parity/memory records reflect HW-USER-001/002/003. No extra pool or native RAW workspace is assumed.
 - All further implementation is paused until the user asks to continue.

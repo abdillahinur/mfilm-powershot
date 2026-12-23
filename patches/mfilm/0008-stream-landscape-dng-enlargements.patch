@@ -1,0 +1,165 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -366,6 +366,7 @@
+     int dng_input;
+     struct mf_dng dng;
+ #endif
++    int reread_big; /* landscape DNG: derive each large-print row from the original strip */
+     /* the raw */
+     int raw_w, raw_h, orient;
+     int rphase;                         /* 1: the mosaic's red rows are the odd ones, see row_phase() */
+@@ -1071,7 +1072,10 @@
+         d->bidx = a; a += n_idx;
+         d->bgx = a;
+     }
+-    for (int i = 0; ok && i < nb; i++)
++#ifdef MF_DNG
++    d->reread_big = d->dng_input && !portrait;
++#endif
++    for (int i = 0; ok && !d->reread_big && i < nb; i++)
+     {
+         int rows = i == nb - 1 ? bh - i * per : per;
+         d->bband[i] = fos_port_alloc(rows * bw * 6);
+@@ -1082,7 +1086,7 @@
+     /* and room left for what the screen's print still has to take once the
+      * RAW is read (its RGB, the palette's tables): a megabyte and a half,
+      * tried now, so the frame doesn't fail later for the sake of its size */
+-    if (ok)
++    if (ok && !d->reread_big)
+     {
+         void *spare = fos_port_alloc(FOS_PRINT_W * FOS_PRINT_H * 3 + (512 << 10));
+         ok = spare != 0;
+@@ -1127,7 +1131,9 @@
+     d->big = f; d->bshift = sh; d->bsize = size;
+     d->bw = bw; d->bh = bh;
+     d->bstraight = !portrait && !cflip;
+-    snprintf(msg, sizeof(msg), "dev: a %d x %d print too (the sensor %d x %d to a pixel, %d KB in %d pieces)", bw, bh, f, f,
++    if (d->reread_big)
++        snprintf(msg, sizeof(msg), "dev: a %d x %d print from a second DNG pass", bw, bh);
++    else snprintf(msg, sizeof(msg), "dev: a %d x %d print too (the sensor %d x %d to a pixel, %d KB in %d pieces)", bw, bh, f, f,
+              bw * bh * 6 / 1024, nb);
+     fos_port_log(msg);
+     return 1;
+@@ -1584,7 +1590,7 @@
+                 /* sample of raw column x at at[x]; RG rows then GB rows
+                  * (row_phase), the even columns' colour then the odd ones' */
+                 const uint16_t *at = src - x0;
+-                if (d->big) big_row(d, at, pa, pb, sy);
++                if (d->big && !d->reread_big) big_row(d, at, pa, pb, sy);
+                 /* two rows in sixteen, one of each kind: enough to find where the frame clips */
+                 if ((sy & 15) < 2 && d->whist)
+                     white_row(at + pa, at + pb, d->whist + WBINS * (((sy ^ rphase) & 1) + (pa & 1)),
+@@ -3166,6 +3172,43 @@
+     }
+ }
+ 
++#ifdef MF_DNG
++/* Use the original colour map, per-sample shift and integer accumulation.
++ * A DNG strip has independently addressable rows, including on a reversed
++ * landscape frame. The input stays open read-only until development ends. */
++static int big_dng_sums(struct fos_dev *d, int y)
++{
++    int first = d->crop_t + (d->orient == 3 ? d->bh - 1 - y : y) * d->big;
++    memset(d->b32, 0, d->bw * 3 * sizeof(*d->b32));
++    for (int sy = first; sy < first + d->big; sy++)
++    {
++        for (int x = 0; x < d->raw_w;)
++        {
++            int n = d->raw_w - x;
++            if (n > UNPACK) n = UNPACK;
++            unsigned index = (unsigned)sy * d->raw_w + x;
++            int bytes = n * d->bits / 8;
++            if (!read_at(d, d->dng.offset + index * d->bits / 8, d->buf, bytes) ||
++                !mf_dng_unpack(&d->dng, d->buf, bytes, d->samples, n)) return 0;
++            for (int i = 0; i < n; i++)
++            {
++                unsigned col = d->bcmap[x + i];
++                if (col == 0xffff) continue;
++                uint16_t v = d->samples[i];
++                if (!v && d->dng.fix_zero &&
++                    !mf_dng_fix_zero(&d->dng, dng_read, d, index + i, &v)) return 0;
++                int channel = ((sy ^ d->rphase) & 1) + ((x + i) & 1);
++                d->b32[3 * col + channel] += v >> d->bshift;
++            }
++            x += n;
++        }
++    }
++    for (int i = 0; i < d->bw * 3; i++)
++        d->b32[i] = (uint32_t)(uint16_t)d->b32[i] << d->bshift;
++    return 1;
++}
++#endif
++
+ /* row y of the big print into rgb: as stage_expose and stage_finish do a
+  * row of the screen's, from its own sums, with the exposure and the glow
+  * the screen's print found */
+@@ -3173,9 +3216,18 @@
+ {
+     const int bw = d->bw, sh = d->bshift;
+     const struct fos_look *L = d->look;
+-    const uint16_t *s = d->brow[y];
+     uint32_t *t32 = d->b32;
+-    for (int i = 0; i < 3 * bw; i++) t32[i] = (uint32_t) s[i] << sh;
++#ifdef MF_DNG
++    if (d->reread_big)
++    {
++        if (!big_dng_sums(d, y)) { fail(d, "cannot reread large-print DNG row"); return; }
++    }
++    else
++#endif
++    {
++        const uint16_t *s = d->brow[y];
++        for (int i = 0; i < 3 * bw; i++) t32[i] = (uint32_t)s[i] << sh;
++    }
+     int a, b;
+     const uint16_t *ra, *rb;
+     if (d->rows_axis_x) { a = d->bne_c[y]; b = d->bno_c[y]; ra = d->bne_r; rb = d->bno_r; }
+@@ -3207,7 +3259,10 @@
+ {
+     const int bw = d->bw, y0 = d->row, n = d->bh - y0 < BIG_ROWS ? d->bh - y0 : BIG_ROWS;
+     for (int i = 0; i < n; i++)
++    {
+         big_finish(d, y0 + i, d->brgb + i * bw * 3);
++        if (d->err) return;
++    }
+     if (d->bjpeg) fos_jpeg_rows(d->bjpeg, d->brgb, bw * 3, n);
+     if (d->bzoom)
+     {
+@@ -3302,8 +3357,12 @@
+                              d->ob_l, d->ob_r, d->orient);
+                     fos_port_log(msg);
+                 }
+-                d->buf = fos_port_alloc(CHUNK + 16);
+-                if (!d->buf) return fail_mem(d, CHUNK + 16);
++                int buffer_size = CHUNK + 16;
++#ifdef MF_DNG
++                if (d->dng_input) buffer_size = UNPACK * 2;
++#endif
++                d->buf = fos_port_alloc(buffer_size);
++                if (!d->buf) return fail_mem(d, buffer_size);
+                 d->bp = d->be = d->buf;
+                 d->safe = d->buf;               /* the first read fills it */
+                 d->ff = 0;
+@@ -3326,9 +3385,11 @@
+ #endif
+                 if (d->done >= d->total)
+                 {
+-                    fos_port_close(d->f);
+-                    d->f = 0;
+-                    fos_port_free(d->buf); d->buf = 0;
++                    if (!d->reread_big)
++                    {
++                        fos_port_close(d->f); d->f = 0;
++                        fos_port_free(d->buf); d->buf = 0;
++                    }
+                     d->rgb = fos_port_alloc(N * 3);
+                     if (!d->rgb) return fail_mem(d, N * 3);
+ #ifdef FOS_DEV_TEST
+@@ -3420,6 +3481,7 @@
+             case ST_BIG:
+                 if (d->row < 0) { big_begin(d); d->row = 0; break; }
+                 big_rows(d);
++                if (d->err) return -1;
+                 if (d->row >= d->bh)
+                 {
+                     big_end(d);

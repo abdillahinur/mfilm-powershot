@@ -54,9 +54,9 @@ Synthetic 5344×3950 12-bit input, source-derived 5184×3888 crop, original film
 | ui-darkroom | 932,820 | 345,600 | 0 | yes; allocation evidence only |
 | ui-prints | 932,820 | 345,600 | 0 | yes; allocation evidence only |
 | ui-shelf-heap | 986,332 | 345,600 | 0 | yes; allocation evidence only |
-| develop-0 | 5,588,426 | 4,147,200 | 0 | yes; allocation evidence only |
-| develop-1 | 19,685,938 | 4,147,200 | 0 | yes; allocation evidence only |
-| develop-2 | 36,585,482 | 4,147,200 | 0 | yes; allocation evidence only |
-| develop-heap | 303,190 | 4,147,200 | 1 | no |
+| develop-0 | 5,588,434 | 4,147,200 | 0 | yes; allocation evidence only |
+| develop-1 | 5,818,934 | 4,147,200 | 0 | yes; allocation evidence only |
+| develop-2 | 5,922,182 | 4,147,200 | 0 | yes; allocation evidence only |
+| develop-heap | 303,198 | 4,147,200 | 1 | no |
 
 The initial implementation **does not fit the confirmed camera heap**. The shelf uses one canister texture and regenerates the plain backdrop. Its limited host replay is compared frame by frame with upstream in tests/test_regression.py. Small development fails at its 4,147,200-byte sums request. Detailed per-stage peaks and allocations are in audit/memory-profile.json. Replacing these working stores is required; lowering output size or deleting effects is not accepted.

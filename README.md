@@ -4,7 +4,7 @@ An experimental port of [HNGSeries M-Film](https://github.com/HNGSeries/mfilm-ca
 
 **CHDK boot, controls and capture are physically confirmed by the user. M-Film is not yet ready to run on the camera.** The complete original film OS and image pipeline work on the host, including all 68 film definitions/tables, original fonts/artwork/animations, darkroom code and JPEG encoder. Fifteen host tests pass, including byte-for-byte comparisons of all 29 scripted UI scenes against an independently built upstream reference.
 
-The main blocker is memory: the camera has **1,087,704 bytes of initial free heap**, with maximum contiguous allocation still unknown. Current host probes peak at **1.85 MB for the shelf** and **5.59 / 19.69 / 36.59 MB for Small / Medium / Large development**. The current implementation does not fit. Work is focused on bounded/tiled working stores and streaming while preserving final resolution, algorithms and effects.
+The main blocker is memory: the camera has **1,087,704 bytes of initial free heap**, with maximum contiguous allocation still unknown. Current host probes peak at **0.99 MB for the shelf** and **5.59 / 5.82 / 5.92 MB for Small / Medium / Large development**. The current implementation does not fit. Work is focused on bounded/tiled working stores and streaming while preserving final resolution, algorithms and effects.
 
 ## Current evidence
 
