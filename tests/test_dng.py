@@ -57,10 +57,24 @@ class DNG(unittest.TestCase):
 
     def test_chdk_opcode_never_silently_ignored(self):
         raw=np.full((882,1320),512,np.uint16); path=self.tmp/'opcode.DNG'
-        write_dng(path,raw,opcode=True);run([self.probe,path])
-        raw[100,100]=0;write_dng(path,raw,opcode=True)
+        raw[98,99], raw[98,103] = 317, 2125
+        raw[102,99], raw[102,103] = 1004, 1900
+        expected = raw.copy()
+        expected[100,101] = (317 + 2125 + 1004 + 1900) // 4
+        raw[100,101] = raw[0,0] = 0
+        reference = self.tmp/'corrected.u16'
+        expected.tofile(reference)
+        for bits, big in ((12,False),(16,True)):
+            write_dng(path,raw,opcode=True,bits=bits,big=big)
+            original = path.read_bytes()
+            r=run([ROOT/'build/host/develop','-r',reference,path,self.tmp/'fixed.BMP'],env=self.env)
+            self.assertIn('0 wrong',r.stdout)
+            self.assertEqual(original,path.read_bytes())
+        raw[2,2] = 0
+        write_dng(path,raw,opcode=True)
         r=run([ROOT/'build/host/develop',path,self.tmp/'bad.BMP'],env=self.env,ok=False)
-        self.assertNotEqual(r.returncode,0);self.assertIn('bad-pixel correction required',r.stderr)
+        self.assertNotEqual(r.returncode,0)
+        self.assertIn('no readable nonzero neighbours',r.stderr)
 
     def test_original_cr2_same_pipeline_and_accurate_dng_bridge(self):
         cr2=self.tmp/'chart.CR2'; rawpath=self.tmp/'chart.u16'

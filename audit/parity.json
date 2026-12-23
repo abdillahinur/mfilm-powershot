@@ -2807,6 +2807,32 @@
     "limitations": "Runtime ABI, heap fit and rendering unverified"
   },
   {
+    "id": "INGRESS-001",
+    "category": "ingress",
+    "requirement": "Apply the CHDK DNG constant-zero bad-pixel opcode",
+    "sources": [
+      "chdk-base/core/raw.c:367",
+      "evidence/src/common/dng.c:1"
+    ],
+    "implementation": "synthetic corrected samples match the reference mosaic",
+    "target": "pending",
+    "tests": "tests/test_dng.py",
+    "limitations": "All-zero neighbourhoods fail. Camera image quality unverified."
+  },
+  {
+    "id": "INGRESS-002",
+    "category": "ingress",
+    "requirement": "Discover DNG frames from roll logs",
+    "sources": [
+      "ml-dev/filmos/fos_lab.c:577",
+      "evidence/patches/mfilm/0007-find-logged-dng.patch:1"
+    ],
+    "implementation": "host DCIM lookup and JPEG fallback verified",
+    "target": "pending",
+    "tests": "tests/test_lab.py",
+    "limitations": "Capture logging and non-DCIM RAW locations pending"
+  },
+  {
     "id": "HARDWARE-001",
     "category": "hardware",
     "requirement": "CHDK autoboot",

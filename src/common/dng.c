@@ -172,8 +172,6 @@ int mf_dng_parse(struct mf_dng *d,mf_dng_read_at read,void *ctx)
         float v=neutral[1]/neutral[i]; if(v<0.125f||v>8.0f) return bad(&p,"DNG white balance out of range");
         d->wb[i]=(int)(v*1024+0.5f);
     }
-    /* Never silently ignore corrections. CHDK's DNG 1.3 opcode is harmless
-       only when no zero-valued bad pixel is present; such a pixel fails at ingress. */
     const int op_tags[]={0xc740,0xc741,0xc742};
     for(int i=0;i<3;i++) {
         r=inherited(&p,raw,root,op_tags[i],&t); if(r<0) return 0;
@@ -184,7 +182,7 @@ int mf_dng_parse(struct mf_dng *d,mf_dng_read_at read,void *ctx)
             if(i!=0||t.count!=28||u32(op,1)!=1||u32(op+4,1)!=4||u32(op+8,1)!=0x01030000||
                u32(op+16,1)!=8||u32(op+20,1)!=0||u32(op+24,1)!=(d->rphase?2u:0u))
                 return bad(&p,"unsupported DNG correction opcode");
-            d->reject_zero=1;
+            d->fix_zero=1;
         }
     }
     const int transform_tags[]={0xc618,0xc61b,0xc61c};
@@ -202,5 +200,37 @@ int mf_dng_unpack(const struct mf_dng *d,const uint8_t *p,int size,uint16_t *out
     if(d->bits==16) { for(int i=0;i<n;i++) out[i]=(uint16_t)u16(p+2*i,d->big_endian); return 1; }
     if(d->bits!=12 || (n&1)) return 0;
     for(int i=0;i<n;i+=2,p+=3) { out[i]=(uint16_t)((unsigned)p[0]<<4|p[1]>>4); out[i+1]=(uint16_t)((unsigned)(p[1]&15)<<8|p[2]); }
+    return 1;
+}
+
+/* Pinned CHDK core/raw.c patch_bad_pixel averages the nonzero diagonal
+ * neighbours two CFA sites away. Read the original strip for each tap so
+ * correction is independent of chunk boundaries and traversal order. */
+int mf_dng_fix_zero(const struct mf_dng *d, mf_dng_read_at read, void *ctx,
+                    unsigned index, uint16_t *sample)
+{
+    int x = index % d->width, y = index / d->width;
+    unsigned sum = 0, count = 0;
+    for (int dy = -2; dy <= 2; dy += 4) {
+        int ny = y + dy;
+        if (ny < 0 || ny >= d->height) continue;
+        for (int dx = -2; dx <= 2; dx += 4) {
+            int nx = x + dx;
+            if (nx < 0 || nx >= d->width) continue;
+            uint32_t at = d->offset + (unsigned)ny * d->row_bytes
+                        + (unsigned)(nx & ~1) * d->bits / 8;
+            uint8_t packed[4];
+            uint16_t pair[2];
+            int size = d->bits / 4;
+            if (!read(ctx, at, packed, size) ||
+                !mf_dng_unpack(d, packed, size, pair, 2)) return 0;
+            if (pair[nx & 1]) {
+                sum += pair[nx & 1];
+                count++;
+            }
+        }
+    }
+    if (!count) return 0;
+    *sample = (uint16_t)(sum / count);
     return 1;
 }

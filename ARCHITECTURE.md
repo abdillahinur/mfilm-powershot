@@ -34,4 +34,4 @@ Use sequential SD blocks, cache-friendly integer passes, bounded row/tile window
 
 ## Desktop interoperability boundary
 
-Keep `ML/DATA`, `ML/DARKROOM`, `DCIM/.../ROLL_nnn.TXT`, film keys, `FOL1` tables, indexed BMPs, `FOZ1` zoom data and JPEGs compatible. CHDK normally uses `A/` rather than ML's `A:/`; this is a HAL path concern. The upstream lab searches CR2/JPEG filenames; DNG discovery needs explicit changes. Closed-source Darkrooms input support cannot be implemented or confirmed from this checkout.
+Keep `ML/DATA`, `ML/DARKROOM`, `DCIM/.../ROLL_nnn.TXT`, film keys, `FOL1` tables, indexed BMPs, `FOZ1` zoom data and JPEGs compatible. CHDK normally uses `A/` rather than ML's `A:/`; this is a HAL path concern. The lab adapter checks for logged DNGs and resolves CR2 log entries to a matching DNG before the JPEG fallback. Closed-source Darkrooms input support cannot be implemented or confirmed from this checkout.

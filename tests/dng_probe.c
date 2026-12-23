@@ -12,7 +12,7 @@ int main(int argc,char **argv)
     FILE *f=fopen(argv[1],"rb"); if(!f) return 2;
     struct mf_dng d;
     if(!mf_dng_parse(&d,read_at,f)) { fprintf(stderr,"%s\n",d.error); fclose(f); return 1; }
-    printf("%d %d %d %d %d %d %d %d %d %d %d\n",d.width,d.height,d.bits,d.orientation,d.crop_l,d.crop_t,d.crop_w,d.crop_h,d.black16,d.white,d.reject_zero);
+    printf("%d %d %d %d %d %d %d %d %d %d %d\n",d.width,d.height,d.bits,d.orientation,d.crop_l,d.crop_t,d.crop_w,d.crop_h,d.black16,d.white,d.fix_zero);
     if(argc>2) {
         FILE *out=fopen(argv[2],"wb"); if(!out) return 2;
         uint8_t *b=malloc(d.row_bytes); uint16_t *s=malloc((size_t)d.width*2);

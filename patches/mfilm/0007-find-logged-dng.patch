@@ -1,0 +1,49 @@
+--- a/ml-dev/filmos/fos_lab.c
++++ b/ml-dev/filmos/fos_lab.c
+@@ -518,8 +518,9 @@
+     if (strlen(base) != 12 || base[8] != '.') return 0;    /* PPPPnnnn.CR2 */
+     char was[4];
+     memcpy(was, base, 4);
+-    const char *try[3] = { was, "IMG_", "_MG_" };
+-    for (int k = 0; k < 3 && !f; k++)
++    const char *try[] = { was, "IMG_", "_MG_", "CRW_", "SND_" };
++    int prefix_count = !strcmp(base + 8, ".DNG") ? 5 : 3;
++    for (int k = 0; k < prefix_count && !f; k++)
+     {
+         memcpy(base, try[k], 4);
+         if (!k) base[0] = '_';
+@@ -621,6 +622,13 @@
+     {
+         if (!frames[i].cr2[0]) { frames[i].missing = 1; continue; }
+         void *f = open_frame_file(frames[i].cr2);
++        char *ext = strrchr(frames[i].cr2, '.');
++        if (!f && ext && !strcmp(ext, ".CR2"))
++        {
++            memcpy(ext, ".DNG", 4);
++            f = open_frame_file(frames[i].cr2);
++            if (!f) memcpy(ext, ".CR2", 4);
++        }
+         if (f)
+         {
+             fos_port_close(f);
+@@ -632,8 +640,9 @@
+         frames[i].missing = 1;
+         /* shot with Image quality set to a JPEG one: Canon's .JPG of the
+          * same name is there instead, and the darkroom can say so */
+-        char *ext = strrchr(frames[i].cr2, '.');
+-        if (!ext || strcmp(ext, ".CR2")) continue;
++        if (!ext || (strcmp(ext, ".CR2") && strcmp(ext, ".DNG"))) continue;
++        char original_ext[4];
++        memcpy(original_ext, ext, sizeof(original_ext));
+         memcpy(ext, ".JPG", 4);
+         f = open_frame_file(frames[i].cr2);
+         if (f)
+@@ -641,7 +650,7 @@
+             fos_port_close(f);
+             frames[i].jpeg = 1;         /* cr2 names the JPEG now */
+         }
+-        else memcpy(ext, ".CR2", 4);
++        else memcpy(ext, original_ext, sizeof(original_ext));
+     }
+     /* a file that isn't there by any name is called by the roll's other
+      * names, as the camera would have named it: _MG_0012.CR2 in Adobe RGB,

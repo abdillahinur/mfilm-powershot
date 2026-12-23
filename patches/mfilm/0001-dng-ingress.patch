@@ -114,9 +114,9 @@
 +            uint32_t at = d->dng.offset + (uint32_t)d->done * (unsigned)d->bits / 8;
 +            if (!read_at(d, at, d->buf, bytes) || !mf_dng_unpack(&d->dng, d->buf, bytes, s, k))
 +            { fail(d, "truncated/invalid DNG samples"); return; }
-+            if (d->dng.reject_zero)
-+                for (int i = 0; i < k; i++) if (!s[i])
-+                { fail(d, "DNG bad-pixel correction required but not implemented"); return; }
++            if (d->dng.fix_zero)
++                for (int i = 0; i < k; i++) if (!s[i] && !mf_dng_fix_zero(&d->dng, dng_read, d, (unsigned)d->done + i, &s[i]))
++                { fail(d, "DNG bad pixel has no readable nonzero neighbours"); return; }
 +        }
 +        else
 +#endif

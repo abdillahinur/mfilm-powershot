@@ -133,6 +133,14 @@ def generate():
         ['evidence/tools/build_module.py:1', 'evidence/audit/module-build.json:1'],
         host='ARM ELF converted to CFLA revision 10', target='physical load pending',
         tests='pinned elf2flt and fltdump', limit='Runtime ABI, heap fit and rendering unverified')
+    add('ingress', 'Apply the CHDK DNG constant-zero bad-pixel opcode',
+        ['chdk-base/core/raw.c:367', 'evidence/src/common/dng.c:1'],
+        host='synthetic corrected samples match the reference mosaic',
+        tests='tests/test_dng.py', limit='All-zero neighbourhoods fail. Camera image quality unverified.')
+    add('ingress', 'Discover DNG frames from roll logs',
+        [source('fos_lab.c','open_frame_file'), 'evidence/patches/mfilm/0007-find-logged-dng.patch:1'],
+        host='host DCIM lookup and JPEG fallback verified', tests='tests/test_lab.py',
+        limit='Capture logging and non-DCIM RAW locations pending')
     hardware=json.loads((ROOT/'audit/hardware.json').read_text())
     source_files={
         'CHDK autoboot':'chdk-base/loader/ixus285_elph360hs/main.c:1',
