@@ -7,8 +7,9 @@ permissions:
 jobs:
   host:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14]
+        os: [ubuntu-24.04, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +20,8 @@ jobs:
       - run: python tools/stage.py --fetch
       - run: make fetch-assets assets
       - run: make check test
+      - if: runner.os == 'macOS'
+        run: python tools/build_host.py --interactive
   chdk-baseline:
     runs-on: ubuntu-24.04
     steps:
@@ -30,6 +33,7 @@ jobs:
       - run: python tools/build_target.py --fetch
       - run: python tools/stage.py --fetch
       - run: python tools/build_module.py --skip-baseline
+      - run: python tools/build_module.py --skip-baseline --diagnostic
       - uses: actions/upload-artifact@v4
         if: always()
         with:

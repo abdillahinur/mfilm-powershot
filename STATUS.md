@@ -75,3 +75,5 @@ Open engineering work includes integrated portrait admission, resident capture a
 Remote CI at b578777 was cancelled (run 51427328826). The workflow now includes the application module cross-build after the pinned baseline. A passing new remote run is outstanding.
 
 The two-frame CR2 production darkroom test compares all seven output files with the unmodified upstream simulator. The DNG lookup test also covers CHDK's RAW/100CANON directory when the logged DCIM name has a different prefix. This verifies discovery of an existing negative; capture-time event delivery is still pending.
+
+GitHub accepted checkpoint 6698e43. Its CHDK cross-build passed. The macOS host job was cancelled before runner assignment. Actions reported the macos-14-arm64-us-default configuration as unsupported. CI now requests macos-latest, runs the two host jobs independently, compiles the Cocoa simulator on macOS and export-checks the diagnostic FLT on Linux.
