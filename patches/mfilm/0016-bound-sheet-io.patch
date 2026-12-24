@@ -1,0 +1,97 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -371,7 +371,8 @@
+     struct mf_dng dng;
+ #endif
+     const char *sheet_frames[FOS_MAX_FRAMES];
+-    int sheet_count;
++    int sheet_count, sheet_group;
++    void **sheet_files; /* six handles, owned by synchronous sheet construction */
+     int thumb_acc[FOS_THUMB_W * 3];
+     int stream_preview, cached_row;
+     long cached_samples;
+@@ -2150,14 +2151,24 @@
+     int group = (y - top) / FOS_THUMB_H;
+     int dy = (y - top) % FOS_THUMB_H - FOS_SHEET_FY;
+     if (dy < 0 || dy >= FOS_SHEET_FH) return 1;
++    if (group != d->sheet_group) {
++        for (int col = 0; col < 6; col++) {
++            int i = group * 6 + col;
++            if (d->sheet_files[col]) fos_port_close(d->sheet_files[col]);
++            d->sheet_files[col] = 0;
++            if (i < d->sheet_count && d->sheet_frames[i]) {
++                d->sheet_files[col] = fos_port_open(d->sheet_frames[i], 0);
++                if (!d->sheet_files[col]) return 0;
++            }
++        }
++        d->sheet_group = group;
++    }
+     int offset = FOS_BMP_THUMB + (dy * FOS_THUMB_H / FOS_SHEET_FH) * sizeof(src);
+     for (int col = 0; col < 6; col++) {
+         int i = group * 6 + col;
+         if (i >= d->sheet_count || !d->sheet_frames[i]) continue;
+-        void *f = fos_port_open(d->sheet_frames[i], 0);
+-        if (!f) return 0;
+-        int ok = fos_port_seek(f, offset) >= 0 && fos_port_read(f, src, sizeof(src)) == sizeof(src);
+-        fos_port_close(f);
++        void *f = d->sheet_files[col];
++        int ok = fos_port_seek(f, offset) == 0 && fos_port_read(f, src, sizeof(src)) == sizeof(src);
+         if (!ok) return 0;
+         uint8_t *dst = d->rgb + 3 * (col * FOS_THUMB_W + FOS_SHEET_FX);
+         for (int x = 0; x < FOS_SHEET_FW; x++)
+@@ -3844,6 +3855,9 @@
+     const int W = FOS_PRINT_W, H = FOS_PRINT_H;
+     if (frames < 0 || frames > FOS_MAX_FRAMES) { fos_dev_free(d); return 0; }
+     /* A zero-frame sheet is still a single black sheet row source. */
++    void *files[6] = {0};
++    d->sheet_files = files;
++    d->sheet_group = -1;
+     d->sheet_count = frames ? frames : 1;
+     d->rgb = fos_port_alloc(W * 3);
+     uint8_t *thumb = fos_port_alloc(FOS_THUMB_SIZE);
+@@ -3861,6 +3875,8 @@
+         dither_rows(d, 0, H);
+         ok = !d->err && write_print(sheet, film, 0, "", "", d->pal, d->npal, d->idx, d->thumb, 0, W);
+     }
++    for (int col = 0; col < 6; col++)
++        if (files[col]) fos_port_close(files[col]);
+     fos_dev_free(d);
+     return ok;
+ }
+--- a/ml-dev/filmos/fos_dark.c
++++ b/ml-dev/filmos/fos_dark.c
+@@ -774,9 +774,15 @@
+ /* the battery in the room's own light: the cell, and the percentage where
+  * the camera knows it. A roll takes a good while to develop: looked at
+  * again every half minute. */
++static int battery_valid, battery_exact, battery_pct;
+ static void room_battery()
+ {
+-    int exact = 0, pct = fos_port_battery(&exact);
++    if (cv->cy0 >= 32 || cv->cy1 <= 8) return;
++    if (!battery_valid) {
++        battery_pct = fos_port_battery(&battery_exact);
++        battery_valid = 1;
++    }
++    int exact = battery_exact, pct = battery_pct;
+     ui_bg_restore(FOS_W - 120, 8, 120, 24);
+     ui_damage(8, 32);
+     if (pct < 0) return;
+@@ -839,7 +845,7 @@
+     dv_dirty = ~0;
+     bar_drawn = -1;
+     last_doing = -1;
+-    panel_t = batt_t = 0;
++    panel_t = batt_t = battery_valid = 0;
+     eta_drawn[0] = 0;
+     char dir[64];
+     fos_lab_cache_dir(dir, sizeof(dir));
+@@ -919,7 +925,7 @@
+     ghost_t += dt;
+     panel_t += dt;
+     batt_t += dt;
+-    if (batt_t > 30000) { batt_t = 0; dv_dirty |= DV_BATT; }
++    if (batt_t > 30000) { batt_t = battery_valid = 0; dv_dirty |= DV_BATT; }
+     /* the work: only once the screen has settled, and not while asking */
+     if (!finished && !asking_stop && ui_settled() && stop_sheet.x < 0.002f)
+     {

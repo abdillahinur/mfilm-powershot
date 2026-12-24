@@ -25,3 +25,11 @@ module:
 	$(PYTHON) tools/build_module.py
 clean:
 	rm -rf build/mfilm build/assets build/test build/prototype
+
+.PHONY: simulator
+simulator: host
+	$(PYTHON) tools/build_host.py --interactive
+
+.PHONY: run-simulator
+run-simulator: simulator
+	$(PYTHON) simulator/macos/launch.py

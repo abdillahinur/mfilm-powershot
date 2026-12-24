@@ -22,7 +22,7 @@ The original engine already uses integer pixel arithmetic, Cineon lookup coordin
 
 Landscape DNG preview and enlargement reread rows of the original uncompressed strip. The preview retains one row of sums and a sixteen-row JPEG band. Palette construction precedes indexed output allocation. Large JPEG and zoom output finish before the preview allocates its index buffer. Portrait DNG and CR2 retain the resident path.
 
-Measured standalone host peaks for S/M/L are 841,530 / 857,213 / 913,918 bytes on the confirmed-size landscape fixture. The unrestricted populated darkroom peaks at 4,195,582 bytes with the UI active. Its heap-limited replay fails in development and contact-sheet generation. Physical storage latency and target allocator overhead still require measurement.
+Measured standalone host peaks for S/M/L are 841,866 / 857,549 / 914,254 bytes on the confirmed-size landscape fixture. The populated host darkroom releases its two full canvases during processing. It peaks at 1,065,254 bytes and restores the UI after the medium print. Physical storage latency and target allocator overhead still require measurement.
 
 Native RAW buffer addresses and alternate buffers exist in the platform API, but ownership and lifetime remain unverified. They may be read only during an established hook lifetime and may be owned by Canon/JPEG tasks. The source identifies ARAM and EXMEM candidates; none is enabled, allocated or assumed safe. See MEMORY.md for source references and tests needed.
 

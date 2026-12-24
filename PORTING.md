@@ -43,3 +43,7 @@ The user authorized pushes to their public `abdillahinur/mfilm-powershot` reposi
 ## Physical validation
 
 Read HARDWARE.md and TESTING.md. Diagnostics are prepared locally; installation or execution requires explicit user authorization. Nothing in a build command writes a card, opens a disk device, flashes firmware, or connects to a camera.
+
+## Recovering checkpoint history
+
+The root Git directory was initialized with an unborn main and an empty index. The seven milestones ending at b578777 are linear ancestors of main in build/history.git. When using this workspace layout, run `git --git-dir=build/history.git --work-tree=. status` and specify those two options for commits. The Makefile clean target excludes this history, but deleting the whole build directory would remove it. Preserve a verified bundle outside build. In a new empty directory, `git clone /absolute/path/to/main.bundle restored` recovers the committed tree without altering the original working directory. Local build products, private fixtures and uncommitted changes are outside the bundle.

@@ -1,0 +1,194 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -321,6 +321,10 @@
+ #define FAST_BITS   9
+ #define DIFF_BITS   11
+ #define UNPACK      2688                /* samples decoded at a time: an EOS M slice's row */
++/* A portrait output band corresponds to a narrow strip of sensor columns.
++ * Gather several rows per seek while keeping workspace independent of height. */
++#define PORTRAIT_PREVIEW_ROWS 8
++#define PORTRAIT_BIG_ROWS 4
+ #define RAW_MAX     16384               /* the widest and tallest RAW frame taken (setup_maps) */
+ #define RAW_AREA    (64 << 20)          /* and the most samples, 67 million (the 5DS's are 53) */
+ 
+@@ -369,7 +373,7 @@
+     int thumb_acc[FOS_THUMB_W * 3];
+     int stream_preview, cached_row;
+     long cached_samples;
+-    int reread_big; /* landscape DNG: derive each large-print row from the original strip */
++    int reread_big; /* reconstruct enlargements from the DNG strip */
+     /* the raw */
+     int raw_w, raw_h, orient;
+     int rphase;                         /* 1: the mosaic's red rows are the odd ones, see row_phase() */
+@@ -589,6 +593,9 @@
+     if (!mf_dng_parse(&d->dng, dng_read, d)) return fail(d, d->dng.error);
+     if ((long)d->dng.crop_w * FOS_PRINT_H > (long)d->dng.crop_h * FOS_PRINT_W)
+         return fail(d, "DNG wider than 3:2 needs vertical letterbox support");
++    if ((d->dng.orientation == 6 || d->dng.orientation == 8) &&
++        d->dng.crop_h * FOS_PRINT_H > d->dng.crop_w * FOS_PRINT_W)
++        return fail(d, "rotated DNG wider than preview");
+     d->dng_input = 1;
+     d->wide = d->dng.width; d->high = d->dng.height; d->clrs = 1; d->bits = d->dng.bits;
+     d->orient = d->dng.orientation;
+@@ -986,10 +993,11 @@
+     }
+ 
+ #ifdef MF_DNG
+-    d->stream_preview = d->dng_input && !portrait;
++    d->stream_preview = d->dng_input;
+ #endif
+     d->cached_row = -1;
+-    int sum_bytes = FOS_PRINT_W * 3 * 4 * (d->stream_preview ? 1 : FOS_PRINT_H);
++    int sum_rows = d->stream_preview ? (portrait ? PORTRAIT_PREVIEW_ROWS : 1) : FOS_PRINT_H;
++    int sum_bytes = FOS_PRINT_W * 3 * 4 * sum_rows;
+     d->sums = fos_port_alloc(sum_bytes);
+     if (!d->sums) return fail_mem(d, sum_bytes);
+     memset(d->sums, 0, sum_bytes);
+@@ -1060,7 +1068,7 @@
+     int line = bw > bh ? bw : bh;
+     /* everything else it needs in one block (word-sized things first), so
+      * the camera's small heaps, which Canon lives on too, aren't asked */
+-    const int n_row = bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4, n_err = (bw + 2) * 3 * 2 * 2;
++    const int n_row = bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4 * (portrait && d->stream_preview ? PORTRAIT_BIG_ROWS : 1), n_err = (bw + 2) * 3 * 2 * 2;
+     const int n_cmap = (d->raw_w * 2 + 3) & ~3, n_rmap = (d->raw_h * 2 + 3) & ~3, n_cnt = line * 2 * 4;
+     const int n_cam = bw * 3 * 2 * 2, n_vig = ((bw + bh) * 2 + 3) & ~3;
+     const int n_rgb = (BIG_ROWS * bw * 3 + 3) & ~3, n_idx = (BIG_ROWS * bw + 3) & ~3, n_g = bw * 2;
+@@ -1082,7 +1090,7 @@
+         d->bgx = a;
+     }
+ #ifdef MF_DNG
+-    d->reread_big = d->dng_input && !portrait;
++    d->reread_big = d->dng_input;
+ #endif
+     for (int i = 0; ok && !d->reread_big && i < nb; i++)
+     {
+@@ -1677,6 +1685,54 @@
+     }
+ }
+ 
++#ifdef MF_DNG
++/* For orientations 6/8 sensor rows feed output columns. Read only the
++ * packed pairs overlapping the requested output rows. Use the original
++ * maps and count only decoded samples during latent-image display. */
++static int portrait_sums(struct fos_dev *d, int y, int big, uint32_t *sums)
++{
++    int height = big ? d->bh : d->oh;
++    int width = big ? d->bw : FOS_PRINT_W;
++    int rows = big ? PORTRAIT_BIG_ROWS : PORTRAIT_PREVIEW_ROWS;
++    if (rows > height - y) rows = height - y;
++    int start = d->orient == 8 ? height - y - rows : y;
++    int left = d->crop_l + (big ? start * d->big : (start * d->crop_w + height - 1) / height);
++    int end = start + rows;
++    int right = d->crop_l + (big ? end * d->big : (end * d->crop_w + height - 1) / height);
++    memset(sums, 0, rows * width * 3 * sizeof(*sums));
++    for (int sy = d->crop_t; sy < d->crop_t + d->crop_h; sy++)
++    {
++        int col = big ? d->brmap[sy] : d->rowoff[sy] / 3;
++        if (big && col == 0xffff) continue;
++        int phase = (sy ^ d->rphase) & 1;
++        for (int x = left & ~1; x < right;)
++        {
++            unsigned index = (unsigned)sy * d->raw_w + x;
++            if (index >= (unsigned)d->done) return 1;
++            int n = ((right + 1) & ~1) - x;
++            if (n > UNPACK) n = UNPACK;
++            if ((unsigned)n > (unsigned)d->done - index) n = (int)((unsigned)d->done - index);
++            int bytes = n * d->bits / 8;
++            if (!read_at(d, d->dng.offset + index * d->bits / 8, d->buf, bytes) ||
++                !mf_dng_unpack(&d->dng, d->buf, bytes, d->samples, n)) return 0;
++            for (int i = 0; i < n; i++)
++            {
++                int sx = x + i;
++                if (sx < left || sx >= right) continue;
++                uint16_t v = d->samples[i];
++                if (!v && d->dng.fix_zero &&
++                    !mf_dng_fix_zero(&d->dng, dng_read, d, index + i, &v)) return 0;
++                int row = big ? d->bcmap[sx] : d->seg_off[d->seg_of[sx]] / (3 * FOS_PRINT_W);
++                if (row < y || row >= y + rows || col < 0 || col >= width) return 0;
++                sums[3 * ((row - y) * width + col) + phase + (sx & 1)] += big ? v >> d->bshift : v;
++            }
++            x += n;
++        }
++    }
++    return 1;
++}
++#endif
++
+ /* Reconstruct one landscape preview row using the same column map as
+  * scatter. During latent-image display only samples already decoded count. */
+ static const uint32_t *preview_sums(const struct fos_dev *state, int y)
+@@ -1686,6 +1742,17 @@
+     /* Logical read of an image row updates its read-through cache. */
+     struct fos_dev *d = (struct fos_dev *)state;
+     if (d->err) return 0;
++    if (d->rows_axis_x)
++    {
++        int first = y - y % PORTRAIT_PREVIEW_ROWS;
++        if (d->cached_row != first || d->cached_samples != d->done)
++        {
++            if (!portrait_sums(d, first, 0, d->sums)) goto read_error;
++            d->cached_row = first;
++            d->cached_samples = d->done;
++        }
++        return d->sums + 3 * FOS_PRINT_W * (y - first);
++    }
+     if (d->cached_row == y && d->cached_samples == d->done) return d->sums;
+     memset(d->sums, 0, 3 * FOS_PRINT_W * sizeof(*d->sums));
+     int row = d->orient == 3 ? d->oh - 1 - y : y;
+@@ -2432,6 +2499,12 @@
+ {
+     const uint32_t *sums = preview_sums(d, y);
+     if (!sums) return 0;
++    if (d->rows_axis_x)
++    {
++        expose_cam(d, sums + 3 * d->ox0, d->pos, d->ow, d->ne_c[y], d->no_c[y], d->ne_r, d->no_r);
++        expose_lin(d, d->pos, d->pos, d->ow, glow, d->ox0);
++        return 1;
++    }
+     expose_cam(d, sums, d->pos, FOS_PRINT_W, d->ne_r[y], d->no_r[y], d->ne_c, d->no_c);
+     expose_lin(d, d->pos, d->pos, FOS_PRINT_W, glow, 0);
+     return 1;
+@@ -3194,7 +3267,8 @@
+     stage_finish(d, y);
+     if (d->err) return 0;
+     uint8_t *row = d->rgb + 3 * FOS_PRINT_W * (y % 16);
+-    stamp_row(d->smask[0], d->sm_w[0], d->sm_h[0], row, FOS_PRINT_W, FOS_PRINT_H, y);
++    stamp_row(d->smask[0], d->sm_w[0], d->sm_h[0], row + (d->rows_axis_x ? 3 * d->ox0 : 0),
++              d->rows_axis_x ? d->ow : FOS_PRINT_W, FOS_PRINT_H, y);
+     return row;
+ }
+ 
+@@ -3207,7 +3281,7 @@
+         memset(d->hist, 0, 32768 * 4);
+         if (d->stamp)
+         {
+-            d->smask[0] = stamp_mask(d->when, stamp_scale(FOS_PRINT_W, FOS_PRINT_H), &d->sm_w[0], &d->sm_h[0]);
++            d->smask[0] = stamp_mask(d->when, stamp_scale(d->rows_axis_x ? d->ow : FOS_PRINT_W, FOS_PRINT_H), &d->sm_w[0], &d->sm_h[0]);
+             if (!d->smask[0] && strlen(d->when) >= 10) return fail(d, "cannot allocate date stamp");
+         }
+     }
+@@ -3362,7 +3436,14 @@
+ #ifdef MF_DNG
+     if (d->reread_big)
+     {
+-        if (!big_dng_sums(d, y)) { fail(d, "cannot reread large-print DNG row"); return; }
++        if (d->rows_axis_x)
++        {
++            int offset = y % PORTRAIT_BIG_ROWS;
++            if (!offset && !portrait_sums(d, y, 1, t32)) { fail(d, "cannot reread portrait enlargement"); return; }
++            t32 += offset * bw * 3;
++            for (int i = 0; i < 3 * bw; i++) t32[i] = (uint32_t)(uint16_t)t32[i] << sh;
++        }
++        else if (!big_dng_sums(d, y)) { fail(d, "cannot reread large-print DNG row"); return; }
+     }
+     else
+ #endif
+@@ -3625,7 +3706,7 @@
+                     }
+                     for (int i = 0; i < 16; i++)
+                         if (!render_preview_row(d, d->row + i)) return -1;
+-                    fos_jpeg_rows(d->bjpeg, d->rgb, 3 * W, 16);
++                    fos_jpeg_rows(d->bjpeg, d->rgb + 3 * x0, 3 * W, 16);
+                     d->row += 16;
+                     if (d->row < H) break;
+                     int ok = fos_jpeg_end(d->bjpeg);

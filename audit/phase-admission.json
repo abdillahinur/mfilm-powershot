@@ -1,0 +1,132 @@
+[
+  {
+    "workload": "ui-shelf",
+    "boundary_checks": [
+      {
+        "bytes": 986331,
+        "passed": false
+      },
+      {
+        "bytes": 986332,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "ui-pages",
+    "boundary_checks": [
+      {
+        "bytes": 917203,
+        "passed": false
+      },
+      {
+        "bytes": 917204,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "ui-load",
+    "boundary_checks": [
+      {
+        "bytes": 999433,
+        "passed": false
+      },
+      {
+        "bytes": 999434,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "ui-screen",
+    "boundary_checks": [
+      {
+        "bytes": 917203,
+        "passed": false
+      },
+      {
+        "bytes": 917204,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "ui-darkroom",
+    "boundary_checks": [
+      {
+        "bytes": 932819,
+        "passed": false
+      },
+      {
+        "bytes": 932820,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "ui-prints",
+    "boundary_checks": [
+      {
+        "bytes": 932819,
+        "passed": false
+      },
+      {
+        "bytes": 932820,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "develop-0",
+    "boundary_checks": [
+      {
+        "bytes": 841865,
+        "passed": false
+      },
+      {
+        "bytes": 841866,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "develop-1",
+    "boundary_checks": [
+      {
+        "bytes": 857548,
+        "passed": false
+      },
+      {
+        "bytes": 857549,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "develop-2",
+    "boundary_checks": [
+      {
+        "bytes": 914253,
+        "passed": false
+      },
+      {
+        "bytes": 914254,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "workload": "populated-darkroom-unrestricted",
+    "boundary_checks": [
+      {
+        "bytes": 1065253,
+        "passed": false
+      },
+      {
+        "bytes": 1065254,
+        "passed": true
+      }
+    ]
+  }
+]

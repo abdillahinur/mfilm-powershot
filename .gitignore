@@ -9,3 +9,5 @@ build/
 *.log
 __pycache__/
 .venv/
+
+.history-backup/

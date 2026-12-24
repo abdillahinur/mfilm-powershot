@@ -1,0 +1,112 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -366,6 +366,8 @@
+     int dng_input;
+     struct mf_dng dng;
+ #endif
++    const char *sheet_frames[FOS_MAX_FRAMES];
++    int sheet_count;
+     int thumb_acc[FOS_THUMB_W * 3];
+     int stream_preview, cached_row;
+     long cached_samples;
+@@ -2070,6 +2072,33 @@
+     return 1;
+ }
+ 
++/* Only the requested thumbnail scanline is needed to lay out a sheet row.
++ * Validate each thumbnail once up front; missing frames remain black. */
++static int sheet_row(struct fos_dev *d, int y)
++{
++    uint8_t src[FOS_THUMB_W * 3];
++    memset(d->rgb, 0, FOS_PRINT_W * 3);
++    int top = (FOS_PRINT_H - ((d->sheet_count + 5) / 6) * FOS_THUMB_H) / 2;
++    if (y < top) return 1;
++    int group = (y - top) / FOS_THUMB_H;
++    int dy = (y - top) % FOS_THUMB_H - FOS_SHEET_FY;
++    if (dy < 0 || dy >= FOS_SHEET_FH) return 1;
++    int offset = FOS_BMP_THUMB + (dy * FOS_THUMB_H / FOS_SHEET_FH) * sizeof(src);
++    for (int col = 0; col < 6; col++) {
++        int i = group * 6 + col;
++        if (i >= d->sheet_count || !d->sheet_frames[i]) continue;
++        void *f = fos_port_open(d->sheet_frames[i], 0);
++        if (!f) return 0;
++        int ok = fos_port_seek(f, offset) >= 0 && fos_port_read(f, src, sizeof(src)) == sizeof(src);
++        fos_port_close(f);
++        if (!ok) return 0;
++        uint8_t *dst = d->rgb + 3 * (col * FOS_THUMB_W + FOS_SHEET_FX);
++        for (int x = 0; x < FOS_SHEET_FW; x++)
++            memcpy(dst + 3*x, src + 3*(x*FOS_THUMB_W/FOS_SHEET_FW), 3);
++    }
++    return 1;
++}
++
+ static int quant_alloc(struct fos_dev *d)
+ {
+     if (!d->stream_preview)
+@@ -2077,10 +2106,11 @@
+         d->hist = fos_port_alloc(32768 * 4);
+         if (!d->hist) return 0;
+         memset(d->hist, 0, 32768 * 4);
+-        for (int i = 0; i < FOS_PRINT_W * FOS_PRINT_H; i++)
+-        {
+-            const uint8_t *p = d->rgb + 3 * i;
+-            d->hist[(p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3]++;
++        for (int y = 0; y < FOS_PRINT_H; y++) {
++            if (d->sheet_count && !sheet_row(d, y)) return 0;
++            const uint8_t *p = d->rgb + (d->sheet_count ? 0 : 3 * y * FOS_PRINT_W);
++            for (int x = 0; x < FOS_PRINT_W; x++, p += 3)
++                d->hist[(p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3]++;
+         }
+     }
+     median_cut(d);
+@@ -2108,7 +2138,9 @@
+         int16_t *nxt = d->err_rows + ((y & 1) ? 0 : (W + 2) * 3);
+         memset(nxt, 0, (W + 2) * 3 * 2);
+         const int x = dir > 0 ? 0 : W - 1;
+-        const uint8_t *row = d->stream_preview ? render_preview_row(d, y) : d->rgb + 3 * y * W;
++        if (d->sheet_count && !sheet_row(d, y)) { fail(d, "cannot read sheet row"); return; }
++        const uint8_t *row = d->stream_preview ? render_preview_row(d, y)
++            : d->rgb + (d->sheet_count ? 0 : 3 * y * W);
+         if (!row) return;
+         const uint8_t *p = row + 3 * x;
+         uint8_t *o = d->idx + y * W + x;
+@@ -3729,31 +3761,24 @@
+     mf_memory_stage("dev:contact-sheet");
+ #endif
+     const int W = FOS_PRINT_W, H = FOS_PRINT_H;
+-    d->rgb = fos_port_alloc(W * H * 3);
+-    uint8_t *thumb = fos_port_alloc(FOS_THUMB_W * FOS_THUMB_H * 3);
++    if (frames < 0 || frames > FOS_MAX_FRAMES) { fos_dev_free(d); return 0; }
++    /* A zero-frame sheet is still a single black sheet row source. */
++    d->sheet_count = frames ? frames : 1;
++    d->rgb = fos_port_alloc(W * 3);
++    uint8_t *thumb = fos_port_alloc(FOS_THUMB_SIZE);
+     if (!d->rgb || !thumb) { fos_port_free(thumb); fos_dev_free(d); return 0; }
+-    /* strips of six frames on black, each frame inset by its rebate */
+-    memset(d->rgb, 0, W * H * 3);
+-    int rows = (frames + 5) / 6;
+-    int y0 = (H - rows * FOS_THUMB_H) / 2;
+     for (int i = 0; i < frames; i++)
+     {
+         if (!prints[i] || !fos_print_thumb(prints[i], thumb)) continue;
+-        int cx = (i % 6) * FOS_THUMB_W + FOS_SHEET_FX, cy = y0 + (i / 6) * FOS_THUMB_H + FOS_SHEET_FY;
+-        for (int y = 0; y < FOS_SHEET_FH; y++)
+-            for (int x = 0; x < FOS_SHEET_FW; x++)
+-            {
+-                int sx = x * FOS_THUMB_W / FOS_SHEET_FW, sy = y * FOS_THUMB_H / FOS_SHEET_FH;
+-                memcpy(d->rgb + 3 * ((cy + y) * W + cx + x), thumb + 3 * (sy * FOS_THUMB_W + sx), 3);
+-            }
+-        if (i == 0) memcpy(d->thumb, thumb, sizeof(d->thumb));      /* the roll's own thumbnail */
++        d->sheet_frames[i] = prints[i];
++        if (!i) memcpy(d->thumb, thumb, sizeof(d->thumb));
+     }
+     fos_port_free(thumb);
+     int ok = quant_alloc(d);
+     if (ok)
+     {
+         dither_rows(d, 0, H);
+-        ok = write_print(sheet, film, 0, "", "", d->pal, d->npal, d->idx, d->thumb, 0, W);
++        ok = !d->err && write_print(sheet, film, 0, "", "", d->pal, d->npal, d->idx, d->thumb, 0, W);
+     }
+     fos_dev_free(d);
+     return ok;

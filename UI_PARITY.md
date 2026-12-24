@@ -1,0 +1,5 @@
+# PowerShot host simulator
+
+On macOS, run `make run-simulator PYTHON=build/venv/bin/python` from the checkout. The Cocoa window displays the original 720×480 indexed film OS through its active palette. The launch script uses a persistent project-local mock card in `build/simulator/card`. It opens the home screen. Keyboard arrows map to the four dial presses, Return or Space to SET, M or Escape to MENU, I to INFO, P to playback and H to home. Brackets step the wheel and comma/period step the dial. Close the window or press Command-Q to exit.
+
+`build/venv/bin/python tools/visual_evidence.py` generates paired screenshots from the independently built unmodified upstream and the portable adapter. Filenames end in `-reference.png` or `-port.png`. The manifest in `build/visuals/comparison.json` records matching complete frame/palette sequences for all 29 scripted scenes. The local shelf and loading GIFs use the original scene timing. The darkroom_problems GIF from this tool shows the empty mock card. Host capture simulation, populated visual parity through processing and supervised physical display validation remain separate acceptance items.

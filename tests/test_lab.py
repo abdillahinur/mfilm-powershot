@@ -21,14 +21,15 @@ class Lab(unittest.TestCase):
             folder = card/'DCIM/100CANON'
             other = card/'DCIM/100MEDIA'
             wrong = card/'DCIM/101CANON'
-            for directory in (folder, other, wrong):
+            for directory in (folder, other, wrong, card/'RAW/100CANON'):
                 directory.mkdir(parents=True)
             (folder/'ROLL_001.TXT').write_text(
-                '1 IMG_0001.CR2\n2 IMG_0002.DNG\n3 IMG_0003.DNG\n4 IMG_0004.CR2\n')
+                '1 IMG_0001.CR2\n2 IMG_0002.DNG\n3 IMG_0003.DNG\n4 IMG_0004.CR2\n5 IMG_0005.CR2\n')
             for file in (folder/'IMG_0001.JPG', other/'CRW_0001.DNG', folder/'IMG_0002.JPG',
-                         wrong/'IMG_0003.DNG', folder/'IMG_0004.CR2', folder/'IMG_0004.DNG'):
+                         wrong/'IMG_0003.DNG', folder/'IMG_0004.CR2', folder/'IMG_0004.DNG', card/'RAW/100CANON/CRW_0005.DNG'):
                 file.touch()
             result = run([probe], cwd=card, env={'FOS_CARD': './'})
             self.assertEqual(result.stdout.splitlines(), [
                 './DCIM/100MEDIA/CRW_0001.DNG 0 0', './DCIM/100CANON/IMG_0002.JPG 1 1',
-                './DCIM/100CANON/CRW_0003.DNG 1 0', './DCIM/100CANON/IMG_0004.CR2 0 0'])
+                './DCIM/100CANON/CRW_0003.DNG 1 0', './DCIM/100CANON/IMG_0004.CR2 0 0',
+                './RAW/100CANON/CRW_0005.DNG 0 0'])

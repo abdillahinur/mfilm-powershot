@@ -4,7 +4,7 @@ An experimental port of [HNGSeries M-Film](https://github.com/HNGSeries/mfilm-ca
 
 **CHDK boot, controls and capture are physically confirmed by the user. M-Film is not yet ready to run on the camera.** The complete original film OS and image pipeline work on the host, including all 68 film definitions/tables, original fonts/artwork/animations, darkroom code and JPEG encoder. Fifteen host tests pass, including byte-for-byte comparisons of all 29 scripted UI scenes against an independently built upstream reference.
 
-The standalone host developer processes the 5344×3950 landscape DNG fixture at all three print sizes under the measured 1,087,704-byte ceiling. The populated darkroom UI and developer together peak at 4,195,582 bytes without a limit and fail under the ceiling. The largest contiguous camera allocation is unknown.
+The standalone host developer processes the 5344×3950 landscape DNG fixture at all three print sizes under the measured 1,087,704-byte ceiling. The populated host darkroom now develops a medium print with a 1,065,254-byte peak. Target executable residency leaves a smaller working budget. See PERFORMANCE.md. The largest contiguous camera allocation is unknown.
 
 ## Current evidence
 

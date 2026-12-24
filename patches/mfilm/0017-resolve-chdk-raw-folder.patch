@@ -1,0 +1,26 @@
+--- a/ml-dev/filmos/fos_lab.c
++++ b/ml-dev/filmos/fos_lab.c
+@@ -582,6 +582,23 @@
+     f = try_same_number_folders(path);
+     if (f) return f;
+ 
++    /* CHDK raw_in_dir == 2 mirrors the capture directory under A/RAW.
++     * Keep the complete logged directory name; a different number could
++     * identify an unrelated shot. Only change the caller's path on success. */
++    const char *dcim = strstr(path, "DCIM/");
++    const char *ext = strrchr(path, '.');
++    if (dcim && ext && !strcmp(ext, ".DNG"))
++    {
++        char candidate[sizeof(((struct fos_lab_frame *)0)->cr2)];
++        int len = snprintf(candidate, sizeof(candidate), "%.*sRAW/%s",
++                           (int)(dcim - path), path, dcim + 5);
++        if (len > 0 && len < (int)sizeof(candidate))
++        {
++            f = try_frame_prefixes(candidate);
++            if (f) { memcpy(path, candidate, len + 1); return f; }
++        }
++    }
++
+     /* If not found on original card, check alternate card ('A' <-> 'B') */
+     if (path && (path[0] == 'A' || path[0] == 'B' || path[0] == 'a' || path[0] == 'b') && path[1] == ':')
+     {

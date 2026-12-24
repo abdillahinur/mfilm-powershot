@@ -21,9 +21,22 @@ static int keys(void) { return 1; }
 static void menu(void) { /* MENU is polled as FK_MENU by the worker. */ }
 static gui_handler handler={GUI_MODE_MODULE,redraw,keys,menu,0,GUI_MODE_FLAG_NODRAWRESTORE};
 
+static int admit_worker(void)
+{
+    cam_meminfo mem; GetMemInfo(&mem);
+    /* Admission reserve is provisional; hardware memory diagnostics must validate it. */
+    if(mem.free_size<=256*1024) return 0;
+    size_t initial_ceiling=1087704; /* HW-USER-002; total free heap, not a contiguous block. */
+    size_t free_now=(size_t)mem.free_size;
+    if(free_now>initial_ceiling) free_now=initial_ceiling;
+    mf_memory.limit=free_now-256*1024;
+    mf_memory.block_limit=mem.free_block_max_size>0?(size_t)mem.free_block_max_size:0;
+    return 1;
+}
+
 static void worker(void)
 {
-    if(mf_chdk_init()) fos_ui_run(FOS_OPEN_SHELF);
+    if(admit_worker() && mf_chdk_init()) fos_ui_run(FOS_OPEN_SHELF);
     else fos_port_log("M-Film initialization failed (assets, state, geometry or memory)");
     mf_chdk_shutdown(); finished_at=(unsigned)get_tick_count(); finished=1;
     ExitTask();
@@ -31,14 +44,6 @@ static void worker(void)
 static int run(void)
 {
     if(running) return 0;
-    cam_meminfo mem; GetMemInfo(&mem);
-    /* Admission reserve is provisional; hardware memory diagnostics must validate it. */
-    if(mem.free_size<=256*1024) return 1;
-    size_t initial_ceiling=1087704; /* HW-USER-002; total free heap, not a contiguous block. */
-    size_t free_now=(size_t)mem.free_size;
-    if(free_now>initial_ceiling) free_now=initial_ceiling;
-    mf_memory.limit=free_now-256*1024;
-    mf_memory.block_limit=mem.free_block_max_size>0?(size_t)mem.free_block_max_size:0;
     mf_abort_requested=finished=0; running=1;
     previous_gui=gui_set_mode(&handler);
     if(!CreateTask("MFilm",0x19,16*1024,worker)) { running=0; gui_set_mode(previous_gui); return 1; }

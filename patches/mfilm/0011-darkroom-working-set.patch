@@ -1,0 +1,265 @@
+--- a/ml-dev/filmos/fos_dark.c
++++ b/ml-dev/filmos/fos_dark.c
+@@ -747,12 +747,14 @@
+         /* onto the paper, and into the row */
+         char path[64];
+         fos_lab_print_path(path, sizeof(path), cur_roll, cur_frame);
+-        load_tray_image(path);
++        /* Release the processing arena before reading the display print. */
+         tray_print = 1;
+         tray_t = 0;
+         int x0, w;
+         fos_dev_picture(dev, &x0, &w);
+         hang(fos_dev_thumb(dev), x0, w);
++        fos_dev_free(dev); dev = 0;
++        load_tray_image(path);
+         dv_dirty |= DV_TRAY;
+     }
+     else
+@@ -792,7 +794,7 @@
+     }
+ }
+ 
+-static void develop_bake()
++void develop_bake()
+ {
+     ui_to_bg(1);
+     /* the room: dark, the safelight from above */
+@@ -846,9 +848,15 @@
+     develop_bake();
+ }
+ 
++void develop_release_worker()
++{
++    if (dev) { fos_dev_free(dev); dev = 0; }
++    fos_dev_release();
++}
++
+ void develop_leave()
+ {
+-    if (dev) { fos_dev_free(dev); dev = 0; }
++    develop_release_worker();
+     if (!finished) fos_port_action(FA_BUSY, 0, 0);
+     if (dv_dimmed) { dv_dimmed = 0; fos_port_action(FA_DIM, 0, 0); }
+     finished = 1;
+@@ -915,6 +923,7 @@
+     /* the work: only once the screen has settled, and not while asking */
+     if (!finished && !asking_stop && ui_settled() && stop_sheet.x < 0.002f)
+     {
++        if (!ui_develop_bands()) return 0;
+         if (!dev) next_job();
+         if (dev)
+         {
+@@ -973,8 +982,9 @@
+     const int base = fos_ramp_base[RAMP_RED], last = fos_ramp_last[RAMP_RED];
+     for (int j = 0; j < h; j++)
+     {
++        if (y + j < cv->cy0 || y + j >= cv->cy1) continue;
+         const uint8_t *s = src + (half ? j >> 1 : j) * sw;
+-        uint8_t *o = &cv->px[(y + j) * cv->pitch + x];
++        uint8_t *o = &cv->px[(y + j - cv->row_origin) * cv->pitch + x];
+         const uint8_t *bay = fos_bayer[(y + j) & 3];
+         for (int i = 0; i < w; i++)
+         {
+--- a/ml-dev/filmos/fos_gfx.c
++++ b/ml-dev/filmos/fos_gfx.c
+@@ -321,6 +321,7 @@
+ {
+     cv->px = px;
+     cv->pitch = pitch;
++    cv->row_origin = 0;
+     cv->w = w;
+     cv->h = h;
+     fos_noclip(cv);
+@@ -352,7 +353,7 @@
+     return 1;
+ }
+ 
+-#define PX(cv, x, y) ((cv)->px[(y) * (cv)->pitch + (x)])
++#define PX(cv, x, y) ((cv)->px[((y) - (cv)->row_origin) * (cv)->pitch + (x)])
+ 
+ void fos_fill_ix(struct fos_canvas *cv, int x, int y, int w, int h, uint8_t ix)
+ {
+--- a/ml-dev/filmos/fos_gfx.h
++++ b/ml-dev/filmos/fos_gfx.h
+@@ -57,6 +57,7 @@
+ {
+     uint8_t *px;
+     int pitch;
++    int row_origin;             /* logical y of first resident row */
+     int w, h;
+     int cx0, cy0, cx1, cy1;     /* clip rectangle, cx1 / cy1 exclusive */
+ };
+--- a/ml-dev/filmos/fos_ui.c
++++ b/ml-dev/filmos/fos_ui.c
+@@ -22,6 +22,9 @@
+ int ui_cans_ms;
+ 
+ static struct fos_canvas canvas;
++enum { BAND_HEIGHT = 8 };
++static int band_mode, canvas_failed;
++static int restore_canvas(void);
+ static uint8_t *buf_cv, *buf_bg, *buf_snap;
+ 
+ static int screen, screen_from;
+@@ -108,7 +111,7 @@
+ {
+     y0 = fos_clamp(y0, 0, FOS_H);
+     y1 = fos_clamp(y1, y0, FOS_H);
+-    if (cv_on_screen && cv && y1 > y0)
++    if (!band_mode && cv_on_screen && cv && y1 > y0)
+     {
+         fos_port_present(cv->px + y0 * FOS_W, FOS_W, y0, y1);
+         return;
+@@ -123,8 +126,11 @@
+ {
+     x = fos_clamp(x, 0, FOS_W); y = fos_clamp(y, 0, FOS_H);
+     w = fos_clamp(w, 0, FOS_W - x); h = fos_clamp(h, 0, FOS_H - y);
+-    for (int j = y; j < y + h; j++)
+-        memcpy(&cv->px[j * cv->pitch + x], &ui_bg[j * FOS_W + x], w);
++    int first = y > cv->cy0 ? y : cv->cy0;
++    int end = y + h < cv->cy1 ? y + h : cv->cy1;
++    for (int j = first; j < end; j++)
++        memcpy(&cv->px[(j - cv->row_origin) * cv->pitch + x],
++               &ui_bg[(j - cv->row_origin) * FOS_W + x], w);
+ }
+ 
+ /* static parts of a screen are drawn once into its background */
+@@ -135,6 +141,11 @@
+     {
+         saved = cv;
+         fos_canvas_init(&bgcv, ui_bg, FOS_W, FOS_W, FOS_H);
++        if (band_mode) {
++            bgcv.row_origin = saved->row_origin;
++            bgcv.cy0 = saved->cy0;
++            bgcv.cy1 = saved->cy1;
++        }
+         cv = &bgcv;
+     }
+     else if (!on && cv == &bgcv)
+@@ -595,6 +606,7 @@
+     int fades = fos_port_get(FS_FADE), fade = how == GO_FADE && fades;
+     fos_port_free(buf_snap);
+     buf_snap = 0;
++    if (band_mode && !restore_canvas()) return;
+     if (fade) take_snapshot();
+     fade = fade && buf_snap;
+     screen_from = screen;
+@@ -632,6 +644,7 @@
+ void ui_leave()
+ {
+     if (leaving) return;
++    if (band_mode && !restore_canvas()) return;
+     leaving = 1;
+     leave_t = 0;
+ }
+@@ -735,6 +748,7 @@
+ #ifdef MF_PROFILE
+     mf_memory_stage("ui:buffers");
+ #endif
++    band_mode = canvas_failed = 0;
+     buf_cv = fos_port_alloc(FOS_W * FOS_H);
+     buf_bg = fos_port_alloc(FOS_W * FOS_H);
+     buf_snap = 0;               /* the fade's, taken when one is first wanted (ui_go) */
+@@ -748,6 +762,58 @@
+     cv = &canvas;
+     ui_bg = buf_bg;
+     return 1;
++}
++
++/* Keep both full canvases through navigation animations. After the darkroom
++ * settles, replay its original background and foreground into two row bands. */
++int ui_develop_bands(void)
++{
++    if (band_mode) return 1;
++    fos_port_free(buf_cv); fos_port_free(buf_bg);
++    buf_cv = fos_port_alloc(FOS_W * BAND_HEIGHT);
++    buf_bg = fos_port_alloc(FOS_W * BAND_HEIGHT);
++    band_mode = 1;
++    ui_bg = buf_bg;
++    if (!buf_cv || !buf_bg) {
++        fos_port_log("darkroom: insufficient memory for progress bands");
++        canvas_failed = 1;
++        return 0;
++    }
++    fos_canvas_init(&canvas, buf_cv, FOS_W, FOS_W, FOS_H);
++    canvas.cy1 = BAND_HEIGHT;
++    cv_on_screen = 0;
++    return 1;
++}
++
++static int restore_canvas(void)
++{
++    develop_release_worker();
++    fos_port_free(buf_cv); fos_port_free(buf_bg);
++    buf_cv = buf_bg = 0;
++    band_mode = 0;
++    if (!ui_alloc()) {
++        canvas_failed = 1;
++        fos_port_log("darkroom: cannot restore UI buffers");
++        return 0;
++    }
++    develop_bake();
++    ui_clobbered = 1;
++    develop_draw();
++    toast_draw();
++    return 1;
++}
++
++static void present_development(void)
++{
++    for (int y = 0; y < FOS_H; y += BAND_HEIGHT) {
++        canvas.row_origin = canvas.cy0 = y;
++        canvas.cy1 = y + BAND_HEIGHT;
++        develop_bake();
++        ui_clobbered = 1;
++        develop_draw();
++        toast_draw();
++        fos_port_present(buf_cv, FOS_W, y, canvas.cy1);
++    }
+ }
+ 
+ static void ui_free()
+@@ -882,6 +948,7 @@
+             screen_key(held_key);
+         }
+ 
++        if (canvas_failed) break;
+         int moving = 0;
+         if (screen == SCR_BOOT)
+         {
+@@ -902,6 +969,7 @@
+             if (tr_len && tr_t < tr_len) { tr_t += dt; moving = 1; }
+         }
+ 
++        if (canvas_failed) break;
+         if (buf_snap && tr_t * 100 >= tr_len * 45)
+         {
+             fos_port_free(buf_snap);
+@@ -971,11 +1039,11 @@
+             }
+             if (screen != SCR_BOOT && (dmg_y1 > dmg_y0 || moving))
+             {
+-                screen_draw();
+-                toast_draw();
++                if (band_mode) present_development();
++                else { screen_draw(); toast_draw(); }
+             }
+             t_present = fos_port_ms();
+-            if (dmg_y1 > dmg_y0)
++            if (!band_mode && dmg_y1 > dmg_y0)
+             {
+                 fos_port_present(cv->px + dmg_y0 * FOS_W, FOS_W, dmg_y0, dmg_y1);
+                 if (dmg_y0 == 0 && dmg_y1 == FOS_H) cv_on_screen = 1;
+--- a/ml-dev/filmos/fos_ui.h
++++ b/ml-dev/filmos/fos_ui.h
+@@ -141,6 +141,9 @@
+ void develop_key(int key);
+ int  develop_update(int dt);
+ void develop_draw();
++void develop_bake();
++void develop_release_worker();
++int ui_develop_bands();
+ 
+ /* prints: arg is a roll number (0: the newest developed); PRINTS_ALONE
+  * or-ed in when opened by PLAY from the camera */

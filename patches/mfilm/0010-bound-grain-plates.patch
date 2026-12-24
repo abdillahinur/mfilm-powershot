@@ -1,0 +1,63 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -2933,6 +2933,27 @@
+ #endif
+ }
+ 
++#if defined(MF_DNG) && !defined(FOS_DEV_TEST)
++/* Generate just the two toroidal rows being sampled. The existing plate_px
++ * function supplies the original taps, rounding, edge wrap and two-plate gain.
++ * Each row is local to this call, so changing print size or seed invalidates it. */
++static int32_t grain_band[2][4][FOS_PLATE2];
++
++static void build_grain_rows(unsigned seed, int y, int nf, int q3, int q2, int q1, int q0)
++{
++    for (int i = 0; i < 2; i++)
++    {
++        int w = i ? FOS_PLATE2 : FOS_PLATE_SZ;
++        unsigned field_seed = i ? seed ^ 0x9e3779b9u : seed;
++        int py = (y + (int)((seed >> 19) % FOS_PLATE_SZ)) % w;
++        for (int f = 0; f < nf; f++)
++            for (int x = 0; x < w; x++)
++                grain_band[i][f][x] = plate_px(field_seed, x, py, f, w, w, x < 6 || py < 6,
++                                                1, q3, q2, q1, q0);
++    }
++}
++#endif
++
+ /* n pixels of row y from o, the print's column x0: the grain, the draws about the pixel spread
+  * together, for one field, or one shared and one for each colour.
+  *
+@@ -2946,6 +2967,10 @@
+ {
+     const int nf = mono ? 1 : 4;
+     const int vx = q0 ? 3 : q1 ? 2 : q2 ? 1 : 0;        /* how far the taps reach, both ways */
++#if defined(MF_DNG) && !defined(FOS_DEV_TEST)
++    int pl = 1;
++    build_grain_rows(seed, y, nf, q3, q2, q1, q0);
++#else
+     int pl = plate_on();
+     if (pl)
+     {
+@@ -2959,6 +2984,7 @@
+             plate_build(seed, nf, q3, q2, q1, q0);  /* the film's, or a wider clump's: build again */
+         if (!plate[0]) pl = 0;                          /* no room this frame: draw the grain */
+     }
++#endif
+     int16_t win[7][4][8];               /* the draws about the pixel, a column a slot */
+     if (!pl)
+     for (int r = 0; r <= 2 * vx; r++)
+@@ -2970,7 +2996,13 @@
+         int k[4];
+         if (pl)
+         {
++#if defined(MF_DNG) && !defined(FOS_DEV_TEST)
++            int xx = x0 + (int)((seed >> 7) % FOS_PLATE_SZ);
++            for (int f = 0; f < nf; f++)
++                k[f] = grain_band[0][f][xx & (FOS_PLATE_SZ - 1)] + grain_band[1][f][fold257(xx)];
++#else
+             for (int f = 0; f < nf; f++) k[f] = plate_at(f, x0, y);
++#endif
+         }
+         else
+         {

@@ -1,0 +1,126 @@
+[
+  {
+    "budget": 0,
+    "exit": 0,
+    "peak": 1065254,
+    "failures": 0,
+    "source_preserved": true,
+    "outputs": {
+      "IMG_0001.JPG": {
+        "sha256": "15e3b4b258e18e4036bbc50980ef48bdd34b771e515eeb01863a20e80a8d4b34",
+        "dimensions": [
+          1728,
+          1296
+        ]
+      },
+      "F01.BMP": {
+        "sha256": "fa26e04985361076367360733b520de00f4113c5c92d45a5ca0ca74e141079ef",
+        "dimensions": [
+          720,
+          480
+        ]
+      },
+      "F01.ZOM": {
+        "sha256": "f8d890ab18c43ddb387f16dba261ebbddd5d8ab27d82d6a0b6a59e187d90804c"
+      },
+      "SHEET.BMP": {
+        "sha256": "f4b9c0cef66c61303b7c78ab434ed7d027896b4e09f4c2efd8ba02659afa0518",
+        "dimensions": [
+          720,
+          480
+        ]
+      }
+    },
+    "live_at_exit": 129940,
+    "messages": [
+      "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
+      "memory: live=129908 peak=1065006 largest=345600 limit=0 allocations=52 failures=0"
+    ]
+  },
+  {
+    "budget": 524288,
+    "exit": 0,
+    "peak": 475548,
+    "failures": 1,
+    "source_preserved": true,
+    "outputs": {},
+    "live_at_exit": 129940,
+    "messages": [
+      "memory: live=129908 peak=475508 largest=345600 limit=524288 allocations=5 failures=1"
+    ]
+  },
+  {
+    "budget": 655360,
+    "exit": 0,
+    "peak": 475548,
+    "failures": 1,
+    "source_preserved": true,
+    "outputs": {},
+    "live_at_exit": 129940,
+    "messages": [
+      "memory: live=129908 peak=475508 largest=345600 limit=655360 allocations=5 failures=1"
+    ]
+  },
+  {
+    "budget": 786432,
+    "exit": 0,
+    "peak": 475548,
+    "failures": 1,
+    "source_preserved": true,
+    "outputs": {},
+    "live_at_exit": 129940,
+    "messages": [
+      "memory: live=129908 peak=475508 largest=345600 limit=786432 allocations=5 failures=1"
+    ]
+  },
+  {
+    "budget": 917504,
+    "exit": 0,
+    "peak": 900371,
+    "failures": 2,
+    "source_preserved": true,
+    "outputs": {},
+    "live_at_exit": 129940,
+    "messages": [
+      "memory: live=129908 peak=900299 largest=345600 limit=917504 allocations=13 failures=2"
+    ]
+  },
+  {
+    "budget": 1087704,
+    "exit": 0,
+    "peak": 1065254,
+    "failures": 0,
+    "source_preserved": true,
+    "outputs": {
+      "IMG_0001.JPG": {
+        "sha256": "15e3b4b258e18e4036bbc50980ef48bdd34b771e515eeb01863a20e80a8d4b34",
+        "dimensions": [
+          1728,
+          1296
+        ]
+      },
+      "F01.BMP": {
+        "sha256": "fa26e04985361076367360733b520de00f4113c5c92d45a5ca0ca74e141079ef",
+        "dimensions": [
+          720,
+          480
+        ]
+      },
+      "F01.ZOM": {
+        "sha256": "f8d890ab18c43ddb387f16dba261ebbddd5d8ab27d82d6a0b6a59e187d90804c"
+      },
+      "SHEET.BMP": {
+        "sha256": "f4b9c0cef66c61303b7c78ab434ed7d027896b4e09f4c2efd8ba02659afa0518",
+        "dimensions": [
+          720,
+          480
+        ]
+      }
+    },
+    "live_at_exit": 129940,
+    "messages": [
+      "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
+      "memory: live=129908 peak=1065006 largest=345600 limit=1087704 allocations=52 failures=0"
+    ]
+  }
+]

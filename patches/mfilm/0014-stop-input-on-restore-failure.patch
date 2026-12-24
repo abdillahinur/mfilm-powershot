@@ -1,0 +1,34 @@
+--- a/ml-dev/filmos/fos_ui.c
++++ b/ml-dev/filmos/fos_ui.c
+@@ -126,8 +126,8 @@
+ {
+     x = fos_clamp(x, 0, FOS_W); y = fos_clamp(y, 0, FOS_H);
+     w = fos_clamp(w, 0, FOS_W - x); h = fos_clamp(h, 0, FOS_H - y);
+-    int first = y > cv->cy0 ? y : cv->cy0;
+-    int end = y + h < cv->cy1 ? y + h : cv->cy1;
++    int first = band_mode && y < cv->cy0 ? cv->cy0 : y;
++    int end = band_mode && y + h > cv->cy1 ? cv->cy1 : y + h;
+     for (int j = first; j < end; j++)
+         memcpy(&cv->px[(j - cv->row_origin) * cv->pitch + x],
+                &ui_bg[(j - cv->row_origin) * FOS_W + x], w);
+@@ -755,7 +755,8 @@
+     if (!buf_cv || !buf_bg)
+     {
+         fos_port_free(buf_cv); fos_port_free(buf_bg);
+-        buf_cv = buf_bg = 0;
++        buf_cv = buf_bg = canvas.px = ui_bg = 0;
++        cv_on_screen = 0;
+         return 0;
+     }
+     fos_canvas_init(&canvas, buf_cv, FOS_W, FOS_W, FOS_H);
+@@ -938,7 +939,9 @@
+             if (is_repeating(k)) { held_key = k; held_since = now; held_last = now; }
+             if (leaving || enter_t < ENTER_LEN) continue;
+             screen_key(k);
+-        }
++            if (canvas_failed) break;
++        }
++        if (canvas_failed) break;
+         /* a release that never came must not scroll forever */
+         if (held_key && now - held_since > 3000)
+             held_key = 0;

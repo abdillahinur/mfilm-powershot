@@ -1,0 +1,1204 @@
+{
+  "0": {
+    "peak_charged": 4195582,
+    "peak_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      30,
+      31,
+      32,
+      36,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "allocations": [
+      {
+        "id": 0,
+        "bytes": 87240,
+        "owner": "assets.c",
+        "line": 17,
+        "expression": "(int)size",
+        "allocated": true,
+        "begin": 0,
+        "end": null
+      },
+      {
+        "id": 1,
+        "bytes": 24972,
+        "owner": "assets.c",
+        "line": 17,
+        "expression": "(int)size",
+        "allocated": true,
+        "begin": 0,
+        "end": null
+      },
+      {
+        "id": 2,
+        "bytes": 7616,
+        "owner": "fos_film.c",
+        "line": 77,
+        "expression": "(NBUILTIN + n) * (int) sizeof(*all)",
+        "allocated": true,
+        "begin": 0,
+        "end": null
+      },
+      {
+        "id": 3,
+        "bytes": 10080,
+        "owner": "fos_film.c",
+        "line": 78,
+        "expression": "n * (int) sizeof(*looks)",
+        "allocated": true,
+        "begin": 0,
+        "end": null
+      },
+      {
+        "id": 4,
+        "bytes": 345600,
+        "owner": "fos_ui.c",
+        "line": 738,
+        "expression": "FOS_W * FOS_H",
+        "allocated": true,
+        "begin": 1,
+        "end": 13
+      },
+      {
+        "id": 5,
+        "bytes": 345600,
+        "owner": "fos_ui.c",
+        "line": 739,
+        "expression": "FOS_W * FOS_H",
+        "allocated": true,
+        "begin": 1,
+        "end": 13
+      },
+      {
+        "id": 6,
+        "bytes": 15608,
+        "owner": "fos_dark.c",
+        "line": 53,
+        "expression": "sizeof(*dm)",
+        "allocated": true,
+        "begin": 2,
+        "end": 13
+      },
+      {
+        "id": 7,
+        "bytes": 16385,
+        "owner": "fos_lab.c",
+        "line": 229,
+        "expression": "LOG_MAX + 1",
+        "allocated": true,
+        "begin": 2,
+        "end": 2
+      },
+      {
+        "id": 8,
+        "bytes": 46087,
+        "owner": "fos_ui.c",
+        "line": 579,
+        "expression": "packed_snap ? size : FOS_W * FOS_H",
+        "allocated": true,
+        "begin": 3,
+        "end": 3
+      },
+      {
+        "id": 9,
+        "bytes": 16385,
+        "owner": "fos_lab.c",
+        "line": 229,
+        "expression": "LOG_MAX + 1",
+        "allocated": true,
+        "begin": 3,
+        "end": 3
+      },
+      {
+        "id": 10,
+        "bytes": 17496,
+        "owner": "fos_dark.c",
+        "line": 833,
+        "expression": "GHOST_W * GHOST_H",
+        "allocated": true,
+        "begin": 3,
+        "end": 13
+      },
+      {
+        "id": 11,
+        "bytes": 69984,
+        "owner": "fos_dark.c",
+        "line": 834,
+        "expression": "IMG_W * IMG_H",
+        "allocated": true,
+        "begin": 3,
+        "end": 13
+      },
+      {
+        "id": 12,
+        "bytes": 24000,
+        "owner": "fos_dark.c",
+        "line": 835,
+        "expression": "DRY_N * DRY_W * DRY_H",
+        "allocated": true,
+        "begin": 3,
+        "end": 13
+      },
+      {
+        "id": 13,
+        "bytes": 16385,
+        "owner": "fos_lab.c",
+        "line": 229,
+        "expression": "LOG_MAX + 1",
+        "allocated": true,
+        "begin": 3,
+        "end": 3
+      },
+      {
+        "id": 14,
+        "bytes": 76944,
+        "owner": "fos_dev.c",
+        "line": 2145,
+        "expression": "sizeof(struct fos_dev)",
+        "allocated": true,
+        "begin": 4,
+        "end": 11
+      },
+      {
+        "id": 15,
+        "bytes": 123686,
+        "owner": "fos_dev.c",
+        "line": 190,
+        "expression": "sizeof(*tab)",
+        "allocated": true,
+        "begin": 5,
+        "end": 13
+      },
+      {
+        "id": 16,
+        "bytes": 15800,
+        "owner": "fos_dev.c",
+        "line": 910,
+        "expression": "d->raw_h * 4",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 17,
+        "bytes": 10688,
+        "owner": "fos_dev.c",
+        "line": 911,
+        "expression": "d->raw_w * 2",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 18,
+        "bytes": 1442,
+        "owner": "fos_dev.c",
+        "line": 912,
+        "expression": "(FOS_PRINT_W + 1) * 2",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 19,
+        "bytes": 2880,
+        "owner": "fos_dev.c",
+        "line": 913,
+        "expression": "FOS_PRINT_W * 4",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 20,
+        "bytes": 3950,
+        "owner": "fos_dev.c",
+        "line": 914,
+        "expression": "d->raw_h",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 21,
+        "bytes": 5344,
+        "owner": "fos_dev.c",
+        "line": 915,
+        "expression": "d->raw_w",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 22,
+        "bytes": 2880,
+        "owner": "fos_dev.c",
+        "line": 916,
+        "expression": "FOS_PRINT_W * 2 * 2",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 23,
+        "bytes": 2880,
+        "owner": "fos_dev.c",
+        "line": 917,
+        "expression": "FOS_PRINT_W * 2 * 2",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 24,
+        "bytes": 2560,
+        "owner": "fos_dev.c",
+        "line": 959,
+        "expression": "4 * clen",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 25,
+        "bytes": 10240,
+        "owner": "fos_dev.c",
+        "line": 960,
+        "expression": "4 * clen * 4",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 26,
+        "bytes": 2564,
+        "owner": "fos_dev.c",
+        "line": 961,
+        "expression": "(clen + 1) * 4",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 27,
+        "bytes": 8640,
+        "owner": "fos_dev.c",
+        "line": 993,
+        "expression": "sum_bytes",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 28,
+        "bytes": 12288,
+        "owner": "fos_dev.c",
+        "line": 1004,
+        "expression": "3 * WBINS * 4",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 29,
+        "bytes": 225108,
+        "owner": "fos_dev.c",
+        "line": 1068,
+        "expression": "total",
+        "allocated": true,
+        "begin": 5,
+        "end": 9
+      },
+      {
+        "id": 30,
+        "bytes": 5376,
+        "owner": "fos_dev.c",
+        "line": 3506,
+        "expression": "buffer_size",
+        "allocated": true,
+        "begin": 5,
+        "end": 11
+      },
+      {
+        "id": 31,
+        "bytes": 34560,
+        "owner": "fos_dev.c",
+        "line": 3536,
+        "expression": "rgb_bytes",
+        "allocated": true,
+        "begin": 6,
+        "end": 11
+      },
+      {
+        "id": 32,
+        "bytes": 86400,
+        "owner": "fos_dev.c",
+        "line": 3556,
+        "expression": "GW * GH * 4",
+        "allocated": true,
+        "begin": 6,
+        "end": 11
+      },
+      {
+        "id": 33,
+        "bytes": 131072,
+        "owner": "fos_dev.c",
+        "line": 3205,
+        "expression": "32768 * 4",
+        "allocated": true,
+        "begin": 7,
+        "end": 8
+      },
+      {
+        "id": 34,
+        "bytes": 1048576,
+        "owner": "fos_dev.c",
+        "line": 2852,
+        "expression": "nf * w * h * (int) sizeof(int32_t)",
+        "allocated": true,
+        "begin": 7,
+        "end": 9
+      },
+      {
+        "id": 35,
+        "bytes": 1056784,
+        "owner": "fos_dev.c",
+        "line": 2852,
+        "expression": "nf * w * h * (int) sizeof(int32_t)",
+        "allocated": true,
+        "begin": 7,
+        "end": 9
+      },
+      {
+        "id": 36,
+        "bytes": 32768,
+        "owner": "fos_dev.c",
+        "line": 2089,
+        "expression": "32768",
+        "allocated": true,
+        "begin": 8,
+        "end": 11
+      },
+      {
+        "id": 37,
+        "bytes": 10488,
+        "owner": "fos_jpeg.c",
+        "line": 293,
+        "expression": "sizeof(struct fos_jpeg)",
+        "allocated": true,
+        "begin": 9,
+        "end": 9
+      },
+      {
+        "id": 38,
+        "bytes": 1048576,
+        "owner": "fos_dev.c",
+        "line": 2852,
+        "expression": "nf * w * h * (int) sizeof(int32_t)",
+        "allocated": true,
+        "begin": 9,
+        "end": 10
+      },
+      {
+        "id": 39,
+        "bytes": 1056784,
+        "owner": "fos_dev.c",
+        "line": 2852,
+        "expression": "nf * w * h * (int) sizeof(int32_t)",
+        "allocated": true,
+        "begin": 9,
+        "end": 10
+      },
+      {
+        "id": 40,
+        "bytes": 8664,
+        "owner": "fos_dev.c",
+        "line": 2066,
+        "expression": "error_bytes",
+        "allocated": true,
+        "begin": 9,
+        "end": 11
+      },
+      {
+        "id": 41,
+        "bytes": 345600,
+        "owner": "fos_dev.c",
+        "line": 2067,
+        "expression": "FOS_PRINT_W * FOS_PRINT_H",
+        "allocated": true,
+        "begin": 9,
+        "end": 11
+      },
+      {
+        "id": 42,
+        "bytes": 1048576,
+        "owner": "fos_dev.c",
+        "line": 2852,
+        "expression": "nf * w * h * (int) sizeof(int32_t)",
+        "allocated": true,
+        "begin": 10,
+        "end": 11
+      },
+      {
+        "id": 43,
+        "bytes": 1056784,
+        "owner": "fos_dev.c",
+        "line": 2852,
+        "expression": "nf * w * h * (int) sizeof(int32_t)",
+        "allocated": true,
+        "begin": 10,
+        "end": 11
+      },
+      {
+        "id": 44,
+        "bytes": 345600,
+        "owner": "fos_print.c",
+        "line": 55,
+        "expression": "FOS_PRINT_W * FOS_PRINT_H",
+        "allocated": true,
+        "begin": 11,
+        "end": 11
+      },
+      {
+        "id": 45,
+        "bytes": 76944,
+        "owner": "fos_dev.c",
+        "line": 2145,
+        "expression": "sizeof(struct fos_dev)",
+        "allocated": true,
+        "begin": 12,
+        "end": 13
+      },
+      {
+        "id": 46,
+        "bytes": 1036800,
+        "owner": "fos_dev.c",
+        "line": 3700,
+        "expression": "W * H * 3",
+        "allocated": true,
+        "begin": 13,
+        "end": 13
+      },
+      {
+        "id": 47,
+        "bytes": 28800,
+        "owner": "fos_dev.c",
+        "line": 3701,
+        "expression": "FOS_THUMB_W * FOS_THUMB_H * 3",
+        "allocated": true,
+        "begin": 13,
+        "end": 13
+      },
+      {
+        "id": 48,
+        "bytes": 131072,
+        "owner": "fos_dev.c",
+        "line": 2077,
+        "expression": "32768 * 4",
+        "allocated": true,
+        "begin": 13,
+        "end": 13
+      },
+      {
+        "id": 49,
+        "bytes": 32768,
+        "owner": "fos_dev.c",
+        "line": 2089,
+        "expression": "32768",
+        "allocated": true,
+        "begin": 13,
+        "end": 13
+      },
+      {
+        "id": 50,
+        "bytes": 8664,
+        "owner": "fos_dev.c",
+        "line": 2066,
+        "expression": "error_bytes",
+        "allocated": true,
+        "begin": 13,
+        "end": 13
+      },
+      {
+        "id": 51,
+        "bytes": 345600,
+        "owner": "fos_dev.c",
+        "line": 2067,
+        "expression": "FOS_PRINT_W * FOS_PRINT_H",
+        "allocated": true,
+        "begin": 13,
+        "end": 13
+      }
+    ],
+    "phases": [
+      {
+        "phase": "bootstrap",
+        "live_after": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "phase": "ui:buffers",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "phase": "ui:initial-screen",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "phase": "ui:develop",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "phase": "dev:context",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          14
+        ]
+      },
+      {
+        "phase": "dev:open",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "phase": "dev:decode",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      {
+        "phase": "dev:finish",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ]
+      },
+      {
+        "phase": "dev:quant",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          34,
+          35,
+          36
+        ]
+      },
+      {
+        "phase": "dev:big",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          36,
+          38,
+          39,
+          40,
+          41
+        ]
+      },
+      {
+        "phase": "dev:dither",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          36,
+          40,
+          41,
+          42,
+          43
+        ]
+      },
+      {
+        "phase": "dev:write",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          15
+        ]
+      },
+      {
+        "phase": "dev:context",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          15,
+          45
+        ]
+      },
+      {
+        "phase": "dev:contact-sheet",
+        "live_after": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "print": true,
+    "sheet": true
+  },
+  "1087704": {
+    "peak_charged": 1054036,
+    "peak_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      16,
+      18
+    ],
+    "allocations": [
+      {
+        "id": 0,
+        "bytes": 87240,
+        "owner": "assets.c",
+        "line": 17,
+        "expression": "(int)size",
+        "allocated": true,
+        "begin": 0,
+        "end": null
+      },
+      {
+        "id": 1,
+        "bytes": 24972,
+        "owner": "assets.c",
+        "line": 17,
+        "expression": "(int)size",
+        "allocated": true,
+        "begin": 0,
+        "end": null
+      },
+      {
+        "id": 2,
+        "bytes": 7616,
+        "owner": "fos_film.c",
+        "line": 77,
+        "expression": "(NBUILTIN + n) * (int) sizeof(*all)",
+        "allocated": true,
+        "begin": 0,
+        "end": null
+      },
+      {
+        "id": 3,
+        "bytes": 10080,
+        "owner": "fos_film.c",
+        "line": 78,
+        "expression": "n * (int) sizeof(*looks)",
+        "allocated": true,
+        "begin": 0,
+        "end": null
+      },
+      {
+        "id": 4,
+        "bytes": 345600,
+        "owner": "fos_ui.c",
+        "line": 738,
+        "expression": "FOS_W * FOS_H",
+        "allocated": true,
+        "begin": 1,
+        "end": 7
+      },
+      {
+        "id": 5,
+        "bytes": 345600,
+        "owner": "fos_ui.c",
+        "line": 739,
+        "expression": "FOS_W * FOS_H",
+        "allocated": true,
+        "begin": 1,
+        "end": 7
+      },
+      {
+        "id": 6,
+        "bytes": 15608,
+        "owner": "fos_dark.c",
+        "line": 53,
+        "expression": "sizeof(*dm)",
+        "allocated": true,
+        "begin": 2,
+        "end": 7
+      },
+      {
+        "id": 7,
+        "bytes": 16385,
+        "owner": "fos_lab.c",
+        "line": 229,
+        "expression": "LOG_MAX + 1",
+        "allocated": true,
+        "begin": 2,
+        "end": 2
+      },
+      {
+        "id": 8,
+        "bytes": 46087,
+        "owner": "fos_ui.c",
+        "line": 579,
+        "expression": "packed_snap ? size : FOS_W * FOS_H",
+        "allocated": true,
+        "begin": 3,
+        "end": 3
+      },
+      {
+        "id": 9,
+        "bytes": 16385,
+        "owner": "fos_lab.c",
+        "line": 229,
+        "expression": "LOG_MAX + 1",
+        "allocated": true,
+        "begin": 3,
+        "end": 3
+      },
+      {
+        "id": 10,
+        "bytes": 17496,
+        "owner": "fos_dark.c",
+        "line": 833,
+        "expression": "GHOST_W * GHOST_H",
+        "allocated": true,
+        "begin": 3,
+        "end": 7
+      },
+      {
+        "id": 11,
+        "bytes": 69984,
+        "owner": "fos_dark.c",
+        "line": 834,
+        "expression": "IMG_W * IMG_H",
+        "allocated": true,
+        "begin": 3,
+        "end": 7
+      },
+      {
+        "id": 12,
+        "bytes": 24000,
+        "owner": "fos_dark.c",
+        "line": 835,
+        "expression": "DRY_N * DRY_W * DRY_H",
+        "allocated": true,
+        "begin": 3,
+        "end": 7
+      },
+      {
+        "id": 13,
+        "bytes": 16385,
+        "owner": "fos_lab.c",
+        "line": 229,
+        "expression": "LOG_MAX + 1",
+        "allocated": true,
+        "begin": 3,
+        "end": 3
+      },
+      {
+        "id": 14,
+        "bytes": 76944,
+        "owner": "fos_dev.c",
+        "line": 2145,
+        "expression": "sizeof(struct fos_dev)",
+        "allocated": true,
+        "begin": 4,
+        "end": 5
+      },
+      {
+        "id": 15,
+        "bytes": 123686,
+        "owner": "fos_dev.c",
+        "line": 190,
+        "expression": "sizeof(*tab)",
+        "allocated": false,
+        "begin": 5,
+        "end": null
+      },
+      {
+        "id": 16,
+        "bytes": 76944,
+        "owner": "fos_dev.c",
+        "line": 2145,
+        "expression": "sizeof(struct fos_dev)",
+        "allocated": true,
+        "begin": 6,
+        "end": 7
+      },
+      {
+        "id": 17,
+        "bytes": 1036800,
+        "owner": "fos_dev.c",
+        "line": 3700,
+        "expression": "W * H * 3",
+        "allocated": false,
+        "begin": 7,
+        "end": null
+      },
+      {
+        "id": 18,
+        "bytes": 28800,
+        "owner": "fos_dev.c",
+        "line": 3701,
+        "expression": "FOS_THUMB_W * FOS_THUMB_H * 3",
+        "allocated": true,
+        "begin": 7,
+        "end": 7
+      }
+    ],
+    "phases": [
+      {
+        "phase": "bootstrap",
+        "live_after": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "phase": "ui:buffers",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "phase": "ui:initial-screen",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "phase": "ui:develop",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "phase": "dev:context",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          14
+        ]
+      },
+      {
+        "phase": "dev:open",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "phase": "dev:context",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          16
+        ]
+      },
+      {
+        "phase": "dev:contact-sheet",
+        "live_after": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "print": false,
+    "sheet": false
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "scope": "Synthetic DNG, orientation 6/8, unrestricted resident DNG adapter versus bounded DNG adapter, CineStill 800T stamped",
+  "cases": [
+    {
+      "orientation": 6,
+      "size": 0,
+      "dimensions": [
+        360,
+        480
+      ],
+      "peak": 898498,
+      "failures": 0,
+      "matching_output_sha256": {
+        "BMP": "4f529ead705013c2955ed33eea52319e69f8bad145d3a9f1afb9446b9d34f3c7",
+        "JPG": "c1c2bc76d4d01782e5f062872926fb2f7fe255d7372ba231d04b7b407552a3c2"
+      }
+    },
+    {
+      "orientation": 6,
+      "size": 1,
+      "dimensions": [
+        1296,
+        1728
+      ],
+      "peak": 914181,
+      "failures": 0,
+      "matching_output_sha256": {
+        "BMP": "4f529ead705013c2955ed33eea52319e69f8bad145d3a9f1afb9446b9d34f3c7",
+        "JPG": "241af1daa1d1bde321cbf5892f6f12b3a584aca1d69d368b8adad63eba1f2dbd",
+        "ZOM": "714c9d7ddd88357dbfa0dfbd5925a57740c38afc655ff4359181318b1f24f7fe"
+      }
+    },
+    {
+      "orientation": 6,
+      "size": 2,
+      "dimensions": [
+        1944,
+        2592
+      ],
+      "peak": 979958,
+      "failures": 0,
+      "matching_output_sha256": {
+        "BMP": "4f529ead705013c2955ed33eea52319e69f8bad145d3a9f1afb9446b9d34f3c7",
+        "JPG": "cc3f781bf99758913ad7f020a10b385b4e89bfd01428c4aaa32b80890fb9d941",
+        "ZOM": "f6a55d0e2860ca9ec7a6d8fe1d471ecca5035e25aafebc5b3cab23b18c2de598"
+      }
+    },
+    {
+      "orientation": 8,
+      "size": 0,
+      "dimensions": [
+        360,
+        480
+      ],
+      "peak": 898498,
+      "failures": 0,
+      "matching_output_sha256": {
+        "BMP": "09a76a2689d33d245f6903f353f3f2f0c77ce5f96d24d56274038b5ccbec06d2",
+        "JPG": "d66877b25a427dbed6cd1887d49516691516a846ba4c50581386814e02d29284"
+      }
+    },
+    {
+      "orientation": 8,
+      "size": 1,
+      "dimensions": [
+        1296,
+        1728
+      ],
+      "peak": 914181,
+      "failures": 0,
+      "matching_output_sha256": {
+        "BMP": "09a76a2689d33d245f6903f353f3f2f0c77ce5f96d24d56274038b5ccbec06d2",
+        "JPG": "90c5eae9682c3aa4ef60c735dad45822af6eb2e57b124c83290f70b4afbbbf7e",
+        "ZOM": "47356af96538b4c7529d61b1e24ef4fd7b71729009f34c784dbc78784c518acc"
+      }
+    },
+    {
+      "orientation": 8,
+      "size": 2,
+      "dimensions": [
+        1944,
+        2592
+      ],
+      "peak": 979958,
+      "failures": 0,
+      "matching_output_sha256": {
+        "BMP": "09a76a2689d33d245f6903f353f3f2f0c77ce5f96d24d56274038b5ccbec06d2",
+        "JPG": "0a59af3da2a40fdd792d0c02aec4ad82137bfa46635e712d2e2b00aaef7995e3",
+        "ZOM": "25db84f38114a28f609a5132fa6a014304a965c896fc39cbbb008a3037a0bc0e"
+      }
+    }
+  ]
+}

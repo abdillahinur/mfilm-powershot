@@ -1,0 +1,44 @@
+"""Populated production darkroom admission and output regression."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from dng_fixture import write_dng
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'tools'))
+from darkroom_budget import trial
+
+
+class Integrated(unittest.TestCase):
+    def test_populated_medium_matches_unrestricted(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'build') as temp:
+            raw = Path(temp)/'sensor.DNG'
+            x = np.arange(5344, dtype=np.uint16)[None, :]
+            y = np.arange(3950, dtype=np.uint16)[:, None]
+            write_dng(raw, 127 + (3*(x//2) + 5*(y//2)) % 3500,
+                      crop=(128, 40, 5184, 3888))
+            unrestricted = trial(0, raw)
+            capped = trial(1087704, raw)
+            self.assertEqual(capped['exit'], 0)
+            self.assertEqual(capped['failures'], 0)
+            self.assertTrue(capped['source_preserved'])
+            self.assertEqual(set(capped['outputs']), {'IMG_0001.JPG', 'F01.BMP', 'F01.ZOM', 'SHEET.BMP'})
+            self.assertEqual(capped['outputs']['IMG_0001.JPG']['dimensions'], [1728, 1296])
+            self.assertEqual(capped['outputs'], unrestricted['outputs'])
+
+
+    def test_two_frame_production_grain_against_upstream(self):
+        import subprocess
+        with tempfile.TemporaryDirectory(dir=ROOT/'build') as temp:
+            raw = Path(temp)/'chart.CR2'
+            sim = ROOT/'build/reference/ml-dev/filmos/sim/out'
+            subprocess.run([sim/'mkcr2', raw, '--half'], check=True, capture_output=True)
+            original = trial(0, raw, binary=sim/'sim', frames=2)
+            port = trial(0, raw, frames=2)
+            self.assertTrue(original['source_preserved'] and port['source_preserved'])
+            self.assertEqual(port['failures'], 0)
+            self.assertEqual(len(port['outputs']), 7)
+            self.assertEqual(port['outputs'], original['outputs'])

@@ -1,0 +1,29 @@
+{
+  "scope": "Simple-module memory and input diagnostic",
+  "returncode": 0,
+  "hardware": "pending; never loaded",
+  "artifacts": {
+    "mfdiag.elf": {
+      "bytes": 15760,
+      "sha256": "f251821b67d28043b6173f63ba36d4ef16692fdf25633263bf95138bec9fdcd5"
+    },
+    "mfdiag.flt": {
+      "bytes": 1336,
+      "sha256": "8bcd38c447cc44f4282a57a116869c6369a52cff861428fc393988be81e44f59"
+    }
+  },
+  "source_files": [
+    "diagnostics/mfdiag.c"
+  ],
+  "runtime_bytes": {
+    "header": 36,
+    "text": 756,
+    "data": 336,
+    "bss": 52,
+    "resident": 1180,
+    "relocations": 104,
+    "imports": 104,
+    "loader_scratch": 4096,
+    "load_peak_requests": 5276
+  }
+}

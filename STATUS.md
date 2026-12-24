@@ -6,7 +6,7 @@ Updated 2026-12-23. Experimental FLT conversion and export resolution passed loc
 
 - **HW-USER-001:** the user physically verified CHDK 1.5.0-5560/100c autoboot, splash, ALT/menu navigation, RAW/DNG configuration, capture and simultaneous JPEG+DNG. DNG 1.3 metadata/packed-data decoding passed: 5344×3950, 12-bit, 21,108,800 samples, 31,663,200 RAW payload bytes. See audit/hardware.json. These results cover the existing experimental CHDK build.
 - **HW-USER-002/003:** hard initial free heap **1,087,704 bytes**, CHDK size 132,440 bytes, load address 0x2F6598. Largest contiguous allocation remains unknown. Physical CPU/screen/memory/text/SD benchmark rates are recorded unchanged in audit/benchmark-hardware.json; they are not M-Film FPS/development estimates.
-- Standalone host developer peaks are **841,530 / 857,213 / 913,918 bytes** for S/M/L on the confirmed-size landscape DNG fixture. The capped regression verifies JPEG dimensions and source preservation. The populated darkroom reaches **4,195,582 bytes** unrestricted and fails to produce a print under the confirmed ceiling (audit/memory-profile.json).
+- The current host measurements and target admission shortfall are recorded in PERFORMANCE.md.
 
 - Locked M-Film v0.2.5 commit/tree and inventoried all 370 tracked files, including binary hashes, code symbols, strings, documentation headings, 68 complete film parameter records, 27 settings, 29 menu items and 29 scenes.
 - Archived release metadata (24 releases, including historical desktop binary releases) and supplied CHDK ZIP metadata/notes; hashed both boot files without changing them.
@@ -22,7 +22,7 @@ Updated 2026-12-23. Experimental FLT conversion and export resolution passed loc
 
 - Landscape DNG enlargements reread source rows and retain one row of integer sums. All eight S/M/L BMP, JPEG and zoom files on the confirmed-size synthetic fixture matched the previous resident adapter byte for byte. This comparison measures the memory change; CR2 and portrait DNG retain the original band store.
 
-## Resume point
+## Historical resume point at b578777
 
 Implementation resumed after the user requested it. Public repository: https://github.com/abdillahinur/mfilm-powershot. The two verified milestones preceding the pause were `10761b5` (audit) and `03b6fed` (host/DNG). The last full host run passed 11 tests. The latest target driver also completed a CHDK baseline build successfully. The latest public CI run checked December 23 was [cancelled](https://github.com/abdillahinur/mfilm-powershot/actions/runs/48459405518).
 
@@ -51,10 +51,27 @@ On the next requested resume: establish CI results; update parity rows with the 
 
 The user subsequently authorized ongoing pushes as their GitHub account and selected a **public** repository. Authenticated account: `abdillahinur`; Git author: Abdillahi Nur. No firmware flash, raw disk access, SD-card changes, camera commands, or camera scripts have occurred. Original source and boot backups stay unchanged.
 
-## Current checkpoint validation
+## Validation at b578777
 
 - `make check` passes the pinned inventory and generated parity matrix.
 - `make test PYTHON=build/venv/bin/python` passes 17 tests, including original/adapter comparisons for every film and all 29 scenes, six ceiling-limited UI replays and all three requested landscape JPEG dimensions.
 - `tools/profile_memory.py` records the successful standalone landscape profiles, the unrestricted populated darkroom print and its failure under the ceiling. S/M/L BMP/JPEG and M/L zoom files matched the prior unrestricted adapter byte for byte on the same synthetic DNG.
 - The pinned ARM toolchain and elf2flt produced a 235,904-byte module. fltdump read the revision-10 header and platform 12989. See audit/module-build.json.
 - Hardware/README/architecture/parity/memory records reflect HW-USER-001/002/003. No extra pool or native RAW workspace is assumed.
+
+
+## Integrated darkroom checkpoint
+
+The populated landscape medium workflow peaks at 1,065,254 charged bytes. It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. At 896 KiB development is refused. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
+
+Standalone orientations 6 and 8 on the full-sensor synthetic crop produced identical stamped BMP/JPEG/zoom bytes to the unrestricted resident implementation for each requested size. Portrait JPEG dimensions are 360×480, 1296×1728 and 1944×2592. These test the adapter against its earlier implementation. Scene and stock regressions retain their separate upstream references.
+
+The macOS simulator and the local visual comparison records are described in UI_PARITY.md. Stage-one Lua and stage-two FLT diagnostics build locally. Follow diagnostics/README.md for manual tests. No physical application or diagnostic execution has occurred.
+
+The camera pair was absent from project storage. To import the two named files from an explicitly selected folder, run `build/venv/bin/python tools/camera_fixture.py /path/to/pair` after building the host and tables. The script preserves inputs, stores neutral and film outputs under ignored build/private-fixtures, and records metadata and image dimensions there. The IXUS175-derived matrix remains provisional. Firmware JPEG sharpening, tone mapping, lens correction and crop complicate direct comparisons.
+
+Open engineering work includes integrated portrait admission, resident capture and JPEG association, durable multi-roll development with interrupted-output recovery, battery/thermal policy, screen-off playback, full-resolution output, and post-load working-set reduction. Logged frame names and the two-slot settings/roll codec exist. The pinned CHDK core owns raw_savefile in core/raw.c and calls hook_raw_save_complete from core/main.c. A standalone UI module cannot observe every capture after it unloads. Full capture integration requires a source-level core adapter and deferred logging after hook release.
+
+Remote CI at b578777 was cancelled (run 51427328826). The workflow now includes the application module cross-build after the pinned baseline. A passing new remote run is outstanding.
+
+The two-frame CR2 production darkroom test compares all seven output files with the unmodified upstream simulator. The DNG lookup test also covers CHDK's RAW/100CANON directory when the logged DCIM name has a different prefix. This verifies discovery of an existing negative; capture-time event delivery is still pending.

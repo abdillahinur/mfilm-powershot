@@ -58,7 +58,7 @@ def generate():
         for c in profile['cases']:
             p=c['allocation_profile']
             if p:s.append(f"| {c['name']} | {p['peak_charged_bytes']:,} | {p['largest_requested_payload_bytes']:,} | {p['failures']} | {'yes; allocation evidence only' if c.get('completed_without_allocation_denial',False) else 'no'} |")
-        s+=['','The standalone landscape DNG developer passes the measured ceiling for S/M/L. The populated darkroom exceeds it. Its unrestricted run produces a print; its limited run fails during development and contact-sheet allocation. These runs exclude module and firmware overhead. See audit/memory-profile.json for per-stage measurements.','']
+        s+=['','The standalone landscape DNG developer passes the measured ceiling for S/M/L. The populated darkroom completes the medium print and sheet with zero denials at the measured ceiling. Smaller integrated budgets and target residency are recorded in PERFORMANCE.md. These runs exclude module and firmware overhead. See audit/memory-profile.json for per-stage measurements.','']
     (ROOT/'MEMORY.md').write_text('\n'.join(s))
     return result
 
