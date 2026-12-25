@@ -68,6 +68,10 @@ int main(int argc,char **argv)
         else { memset(&roll,0,sizeof(roll)); roll.exposures=36; }
     }
     int rc=mf_upstream_main(argc,argv);
+#ifdef MF_LIVE_HOST
+    extern void mf_live_viewfinder(void);
+    if (!rc && !getenv("M5_CAPTURE_MS")) mf_live_viewfinder();
+#endif
     if(!rc) save_state();
     mf_profile_save(getenv("MF_PROFILE_PATH"));
     fprintf(stderr,"memory: live=%zu peak=%zu largest=%zu limit=%zu allocations=%u failures=%u\n",

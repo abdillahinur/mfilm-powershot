@@ -61,3 +61,102 @@ void fos_port_sleep(int ms)
     usleep((useconds_t)ms * 1000);
     now_ms += ms;
 }
+
+#include <spawn.h>
+#include <sys/wait.h>
+#include <errno.h>
+#include "fos_dev.h"
+extern char **environ;
+
+static int expose(void)
+{
+    if (!roll.loaded || roll.shot >= roll.exposures || roll.need_wind) return 0;
+    const char *python = getenv("MF_CAPTURE_PY"), *script = getenv("MF_CAPTURE_SCRIPT");
+    if (!python || !script) return 0;
+    char number[12], frame[12], count[12], aperture[12];
+    snprintf(number, sizeof(number), "%d", roll.number);
+    snprintf(frame, sizeof(frame), "%d", roll.shot + 1);
+    snprintf(count, sizeof(count), "%d", roll.exposures);
+    fos_format_fstop(aperture, sizeof(aperture), settings[FS_FSTOP]);
+    char *args[] = {(char *)python, (char *)script, number, frame, count,
+                    (char *)fos_films[roll.film].key, aperture, roll.loaded_at, NULL};
+    pid_t child;
+    if (posix_spawn(&child, python, NULL, NULL, args, environ)) return 0;
+    int status;
+    while (waitpid(child, &status, 0) < 0) if (errno != EINTR) return 0;
+    if (!WIFEXITED(status) || WEXITSTATUS(status)) return 0;
+    roll.shot++;
+    roll.need_wind = settings[FS_WIND] && roll.shot < roll.exposures;
+    if (roll.nrecent < FOS_RECENT) roll.nrecent++;
+    memmove(roll.recent+1, roll.recent, (roll.nrecent-1)*sizeof(roll.recent[0]));
+    roll.recent[0].no = roll.shot;
+    fos_port_clock(roll.recent[0].time, sizeof(roll.recent[0].time));
+    snprintf(roll.recent[0].fstop, sizeof(roll.recent[0].fstop), "%s", aperture);
+    save_state();
+    return 1;
+}
+
+void mf_live_viewfinder(void)
+{
+    static unsigned char chart[sizeof(rgb)];
+    FILE *file = fopen("source/view.rgb", "rb");
+    if (!file) return;
+    size_t got = fread(chart, 1, sizeof(chart), file);
+    fclose(file);
+    if (got != sizeof(chart)) return;
+    struct fos_hud_palette palette = {0, 2, 1, 8, 12, {0}};
+    for (int i = 0; i <= 100; i++) palette.gray[i] = 38 + i*41/100;
+    if (roll.loaded) {
+        struct fos_lab_frame frames[FOS_MAX_FRAMES];
+        int recovered = fos_lab_frames(roll.number, frames, FOS_MAX_FRAMES);
+        if (recovered > roll.shot && recovered <= roll.exposures) {
+            roll.shot = recovered;
+            roll.need_wind = settings[FS_WIND] && recovered < roll.exposures;
+            save_state();
+        }
+    }
+    while (!window_closed()) {
+        int key = window_key();
+        if (key == FK_HOME || key == FK_MENU || key == FK_PLAY) {
+            fos_port_palette();
+            fos_ui_run(key == FK_PLAY ? FOS_OPEN_PRINTS : FOS_OPEN_HOME);
+            continue;
+        }
+        if (key == 0x400 && expose() && roll.shot == roll.exposures) {
+            fos_port_palette();
+            fos_ui_run(FOS_OPEN_END);
+            continue;
+        }
+        if (key == FK_SET && roll.need_wind) { roll.need_wind = 0; save_state(); }
+        struct fos_hud h = {0};
+        h.lit = settings[FS_LEDS];
+        h.blink = (now_ms/350) & 1;
+        h.meter = 1;
+        h.fstop = h.want = settings[FS_FSTOP];
+        h.widest = settings[FS_LENS_WIDE];
+        strcpy(h.shutter, "125");
+        h.frame = roll.shot;
+        h.exposures = roll.exposures;
+        h.finished = roll.loaded && roll.shot >= roll.exposures;
+        h.need_wind = roll.need_wind;
+        h.focus_screen = settings[FS_FOCUS];
+        h.film = roll.loaded ? fos_films[roll.film].name : "";
+        h.iso = roll.loaded ? fos_films[roll.film].iso : 0;
+        h.style = settings[FS_HUD_STYLE];
+        h.batt = settings[FS_HUD_BATT] ? 82 : -1;
+        h.batt_exact = 1;
+        memset(screen, 0, sizeof(screen));
+        if (settings[FS_HUD]) fos_hud_draw(screen, FOS_W, &h, &palette);
+        memcpy(rgb, chart, sizeof(rgb));
+        for (size_t i = 0; i < sizeof(screen); i++) {
+            int k = screen[i];
+            if (!k) continue;
+            int gray = k == 1 ? 255 : k >= 38 && k <= 79 ? (k-38)*255/41 : 0;
+            rgb[3*i] = k == 8 ? 240 : k == 12 ? 120 : gray;
+            rgb[3*i+1] = rgb[3*i+2] = k == 8 ? 30 : k == 12 ? 12 : gray;
+        }
+        window_present(rgb, FOS_W, FOS_H);
+        usleep(40000);
+        now_ms += 40;
+    }
+}

@@ -62,7 +62,7 @@ The user subsequently authorized ongoing pushes as their GitHub account and sele
 
 ## Integrated darkroom checkpoint
 
-The populated landscape medium workflow peaks at 1,065,254 charged bytes. It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. At 896 KiB development is refused. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
+The populated landscape medium workflow peaks at 1,026,149 charged bytes. It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. At 896 KiB development is refused. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
 
 Standalone orientations 6 and 8 on the full-sensor synthetic crop produced identical stamped BMP/JPEG/zoom bytes to the unrestricted resident implementation for each requested size. Portrait JPEG dimensions are 360×480, 1296×1728 and 1944×2592. These test the adapter against its earlier implementation. Scene and stock regressions retain their separate upstream references.
 
@@ -77,3 +77,7 @@ Remote CI at b578777 was cancelled (run 51427328826). The workflow now includes 
 The two-frame CR2 production darkroom test compares all seven output files with the unmodified upstream simulator. The DNG lookup test also covers CHDK's RAW/100CANON directory when the logged DCIM name has a different prefix. This verifies discovery of an existing negative; capture-time event delivery is still pending.
 
 GitHub accepted checkpoint 6698e43. Its CHDK cross-build passed. The macOS host job was cancelled before runner assignment. Actions reported the macos-14-arm64-us-default configuration as unsupported. CI now requests macos-latest, runs the two host jobs independently, compiles the Cocoa simulator on macOS and export-checks the diagnostic FLT on Linux.
+
+The 19-test suite passed at eeb339c on GitHub's Linux and macOS runners, alongside the CHDK baseline and application/diagnostic module cross-builds (Actions run 51500117417). A fresh local clone of 6698e43 reproduced 68 tables and passed all 19 tests after restoring the pinned upstream origin URL and supplying the 59 verified cached LUT inputs.
+
+The standalone host job worker now uses the production film core in a persistent filesystem queue. Interrupted jobs restart at the photograph boundary. Published job directories contain decoded-image validation results and content hashes. The fault regression covers allocation denial, truncated JPEG, storage failure, battery and thermal suspension, pause/resume, cancellation, missing input, corrupt queue and restart after output publication. The supervisor and fault injection run on the host. The camera requires a durable supervisor integrated with its playback and power lifecycle.

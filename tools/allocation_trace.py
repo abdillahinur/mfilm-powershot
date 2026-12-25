@@ -55,7 +55,7 @@ void trace_free(void *p) {
 ''')
     binary = out/'sim'
     deps = ['src/host/files.c','src/host/profile.c','src/common/memory.c','src/common/state.c',
-            'src/common/dng.c','src/common/profile.c']
+            'src/common/dng.c','src/common/finish_print.c','src/common/profile.c']
     subprocess.run([os.environ.get('CC','cc'),'-O2','-std=gnu99','-DMFILM_VERSION="0.2.5"',
         '-DMF_DNG','-DMF_PROFILE','-I'+str(src),'-I'+str(src/'sim'),'-I'+str(ROOT/'src/common'),
         *files,*[ROOT/p for p in deps],trace,'-lm','-o',binary],check=True)

@@ -4,12 +4,12 @@
   "hardware": "pending; never loaded",
   "artifacts": {
     "mfilm.elf": {
-      "bytes": 1169792,
-      "sha256": "d0894490997b89a3ac9e7f91b984159726b4cabf69a981d6e846ae51f39d76c5"
+      "bytes": 1179384,
+      "sha256": "b2b9d87568be6eeb73522a0eb4c2705b24987f5489d7d9994f5912a791037543"
     },
     "mfilm.flt": {
-      "bytes": 236836,
-      "sha256": "cc9ad8a4354f587b2443ff586350b5c98242ec20da008aa59838caea8c92dd15"
+      "bytes": 238380,
+      "sha256": "f402eb2e611ac0efc28b85adaf56eeb87350f4c0454a9858f647ede0c5f639b7"
     }
   },
   "source_files": [
@@ -28,6 +28,7 @@
     "src/common/memory.c",
     "src/common/state.c",
     "src/common/dng.c",
+    "src/common/finish_print.c",
     "src/common/display.c",
     "src/chdk/port.c",
     "src/chdk/module.c",
@@ -45,13 +46,14 @@
     "build/mfilm/ml-dev/filmos/fos_hud.c": "33430be6737f8b17a5c64ff2a43f67a844c292f7395f40c36b299ea6bc9097d6",
     "build/mfilm/ml-dev/filmos/fos_print.c": "43df3a12d83a30ac13a2b6cf3641abd255f0545d4a0ab18e12a412011a18a14f",
     "build/mfilm/ml-dev/filmos/fos_dark.c": "15da3a81a057a8e14948240cd52c027e3b57faf8c084845930f7f4a4130e1fe9",
-    "build/mfilm/ml-dev/filmos/fos_dev.c": "d091e0c905d842961ad6ea5c68bc35b44701ff639aa3ed9bb669a561cd4b19b0",
+    "build/mfilm/ml-dev/filmos/fos_dev.c": "93aaa7c1bb29a5cf6de8b40946769eb4371494eeac5b4f3c1b1d087e4adc8a3d",
     "build/mfilm/ml-dev/filmos/fos_lab.c": "991f438f6e201b082f43eee9140397ebe50630f465ee27ee7b1dc8cb57625b01",
     "build/mfilm/ml-dev/filmos/fos_looks.c": "41ba6f2bfde0ed4ee56969c1e8e884b81a32c8b73da5f5cee674049698db2a03",
     "build/mfilm/ml-dev/filmos/fos_jpeg.c": "32d5c4a65efb84604fbb4c6f07c3471b39714438f4c759ccc721d4c9dbbea8ef",
     "src/common/memory.c": "92de25a3d06bb2606fe1c4e1fce947910243d2775345ed017d764077e037c8ba",
     "src/common/state.c": "38fdc3e6b236f811c6052a29d22df76062efb82efb1637ffe2d5a7f4b2dbd8ad",
     "src/common/dng.c": "a4ccdb34c862259f7a8aedc4146e8c991700378536f01aceea77c25c541ca489",
+    "src/common/finish_print.c": "46e8ea7bd3ded5baf15344090a6198f45a8159db56e0eb6e0d9224e86b8886d8",
     "src/common/display.c": "2e4e899fad65d75a37617b38a5e690eaee48f21c31ac7259385d3d6a11a70827",
     "src/chdk/port.c": "b7356406927390ba1abdff121dfa9971c7bea074bec14990f090f324587709e1",
     "src/chdk/module.c": "c7ee7b945ce5b1fb6d7f193aed96a1758f7827c3f68973db57c07ce21f23fa90",
@@ -60,13 +62,13 @@
   },
   "runtime_bytes": {
     "header": 36,
-    "text": 202480,
-    "data": 22112,
-    "bss": 44536,
-    "resident": 269164,
-    "relocations": 11192,
-    "imports": 1016,
-    "loader_scratch": 11192,
-    "load_peak_requests": 280356
+    "text": 203732,
+    "data": 22272,
+    "bss": 44544,
+    "resident": 270584,
+    "relocations": 11268,
+    "imports": 1072,
+    "loader_scratch": 11268,
+    "load_peak_requests": 281852
   }
 }

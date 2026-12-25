@@ -20,6 +20,9 @@ def main():
         if name.endswith('-heap'):
             continue
         peak = case['allocation_profile']['peak_charged_bytes']
+        if name.startswith('populated'):
+            name = 'populated-darkroom-through-return'
+            peak = trial(0, raw)['peak']
         checks = []
         for budget in [peak-1, peak]:
             if name.startswith('populated'):

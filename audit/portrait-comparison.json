@@ -8,7 +8,7 @@
         360,
         480
       ],
-      "peak": 898498,
+      "peak": 653178,
       "failures": 0,
       "matching_output_sha256": {
         "BMP": "4f529ead705013c2955ed33eea52319e69f8bad145d3a9f1afb9446b9d34f3c7",
@@ -22,7 +22,7 @@
         1296,
         1728
       ],
-      "peak": 914181,
+      "peak": 787897,
       "failures": 0,
       "matching_output_sha256": {
         "BMP": "4f529ead705013c2955ed33eea52319e69f8bad145d3a9f1afb9446b9d34f3c7",
@@ -37,7 +37,7 @@
         1944,
         2592
       ],
-      "peak": 979958,
+      "peak": 911710,
       "failures": 0,
       "matching_output_sha256": {
         "BMP": "4f529ead705013c2955ed33eea52319e69f8bad145d3a9f1afb9446b9d34f3c7",
@@ -52,7 +52,7 @@
         360,
         480
       ],
-      "peak": 898498,
+      "peak": 653178,
       "failures": 0,
       "matching_output_sha256": {
         "BMP": "09a76a2689d33d245f6903f353f3f2f0c77ce5f96d24d56274038b5ccbec06d2",
@@ -66,7 +66,7 @@
         1296,
         1728
       ],
-      "peak": 914181,
+      "peak": 787897,
       "failures": 0,
       "matching_output_sha256": {
         "BMP": "09a76a2689d33d245f6903f353f3f2f0c77ce5f96d24d56274038b5ccbec06d2",
@@ -81,7 +81,7 @@
         1944,
         2592
       ],
-      "peak": 979958,
+      "peak": 911710,
       "failures": 0,
       "matching_output_sha256": {
         "BMP": "09a76a2689d33d245f6903f353f3f2f0c77ce5f96d24d56274038b5ccbec06d2",

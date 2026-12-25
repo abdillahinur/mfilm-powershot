@@ -63,6 +63,7 @@ static int film_key(NSEvent *event)
         case 27: case 'm': return FK_MENU;
         case 'i': return FK_INFO;
         case 'p': return FK_PLAY;
+        case 's': return 0x400; /* host shutter */
         case 'h': return FK_HOME;
         default: return FK_NONE;
     }

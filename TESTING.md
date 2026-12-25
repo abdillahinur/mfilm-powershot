@@ -28,3 +28,9 @@ HW-USER-001/002/003 record user-reported physical CHDK boot/menu/capture/DNG dec
 | Desktop | Roll logs/table compatibility and actual Darkrooms import of PowerShot DNG |
 
 Explicit authorization is required before copying or running scripts on the camera. Camera reports must be stored separately from host evidence.
+
+## Host development queue
+
+Build the host and tables first. Enqueue a selection in capture order with `build/venv/bin/python tools/development_queue.py add --roll 1 --first-frame 1 --film cinestill800t --size 1 /path/to/first.DNG /path/to/second.DNG`. Pass the actual capture date with `--taken` and `--stamp` when a stamped print is intended. Size 0, 1 or 2 selects the original S, M or L output. Repeat the command for additional rolls. Exact duplicate entries reuse their job. Use `--again` for a new development with its own output directory.
+
+Use the same script with `run`, `status`, `pause ID`, `resume ID` or `cancel ID`. Published results live under build/development-queue/job-ID. A failed job keeps its reason in status. A new run verifies outputs that had already been renamed before an interruption. Each worker gets its own temporary directory and a charged heap budget capped at 1,087,704 bytes. These commands use a host-side SQLite supervisor. The PowerShot has no SQLite dependency in its FLT.

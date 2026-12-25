@@ -25,7 +25,7 @@ def build(fetch=False,build_baseline=True,diagnostic=False):
            '-include',str(ROOT/'src/chdk/compat.h')]
     for p in [up,ROOT/'src/common',ROOT/'src/chdk',chdk/'include',chdk/'core',chdk/'modules',ROOT/'third_party/printf']:
         flags+=['-I'+str(p)]
-    sources=[up/n for n in CORE]+[ROOT/p for p in ['src/common/memory.c','src/common/state.c','src/common/dng.c',
+    sources=[up/n for n in CORE]+[ROOT/p for p in ['src/common/memory.c','src/common/state.c','src/common/dng.c','src/common/finish_print.c',
               'src/common/display.c','src/chdk/port.c','src/chdk/module.c','src/chdk/compat.c','third_party/printf/printf.c']]
     stem = 'mfdiag' if diagnostic else 'mfilm'
     if diagnostic:

@@ -1,0 +1,102 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -865,7 +865,7 @@
+ }
+ 
+ static void big_free(struct fos_dev *d);
+-static int big_setup(struct fos_dev *d, int size);
++static int big_setup(struct fos_dev *d, int size, int geometry_only);
+ 
+ /* ---- the print's geometry: which raw rows and columns land where */
+ 
+@@ -1022,7 +1022,7 @@
+     /* the bigger print, the size asked for or the next one down that the
+      * camera has the memory for; none of them, and the screen's print alone */
+     for (int size = d->want_big; size > FOS_SIZE_S && !d->big; size--)
+-        if (!big_setup(d, size)) big_free(d);
++        if (!big_setup(d, size, d->stream_preview)) big_free(d);
+     d->total = (long) d->raw_w * d->raw_h;
+     d->sl = 0; d->sx = 0; d->sy = 0; d->sx0 = 0;
+     d->sw = d->slices[0] ? d->slices[1] : d->raw_w;
+@@ -1054,7 +1054,7 @@
+     return (portrait ? crop_h : crop_w) / f;
+ }
+ 
+-static int big_setup(struct fos_dev *d, int size)
++static int big_setup(struct fos_dev *d, int size, int geometry_only)
+ {
+     const int f = big_bin(size);
+     const int pw = d->crop_w / f, ph = d->crop_h / f;       /* the picture, as the sensor lies */
+@@ -1072,10 +1072,20 @@
+     if (per < 1) per = 1;
+     int nb = (bh + per - 1) / per;
+     if (nb > BIG_BANDS) return 0;
++    if (geometry_only) {
++        /* The raw strip will be reread during ST_BIG. Decode and preview
++         * need the final geometry but none of its processing buffers. */
++        d->reread_big = 1;
++        d->big = f;
++        d->bsize = size;
++        d->bw = bw;
++        d->bh = bh;
++        return 1;
++    }
+     int line = bw > bh ? bw : bh;
+     /* everything else it needs in one block (word-sized things first), so
+      * the camera's small heaps, which Canon lives on too, aren't asked */
+-    const int n_row = bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4 * (portrait && d->stream_preview ? PORTRAIT_BIG_ROWS : 1), n_err = (bw + 2) * 3 * 2 * 2;
++    const int n_row = d->reread_big ? 0 : bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4 * (portrait && d->stream_preview ? PORTRAIT_BIG_ROWS : 1), n_err = (bw + 2) * 3 * 2 * 2;
+     const int n_cmap = (d->raw_w * 2 + 3) & ~3, n_rmap = (d->raw_h * 2 + 3) & ~3, n_cnt = line * 2 * 4;
+     const int n_cam = bw * 3 * 2 * 2, n_vig = ((bw + bh) * 2 + 3) & ~3;
+     const int n_rgb = (BIG_ROWS * bw * 3 + 3) & ~3, n_idx = (BIG_ROWS * bw + 3) & ~3, n_g = bw * 2;
+@@ -2167,9 +2177,17 @@
+         int n = snprintf(d->pending_print, sizeof(d->pending_print), "%s.mft", d->print);
+         if (n <= 0 || n >= (int)sizeof(d->pending_print)) return 0;
+         d->print_stream = fos_port_open(d->pending_print, 1);
+-        if (!d->print_stream || !write_print_header(d->print_stream, d->film, d->frame,
++        if (!d->print_stream) {
++            d->pending_print[0] = 0;
++            fail(d, "cannot open temporary print");
++            return 0;
++        }
++        if (!write_print_header(d->print_stream, d->film, d->frame,
+                 d->when, d->fstop, d->pal, d->npal, d->rows_axis_x ? d->ox0 : 0,
+-                d->rows_axis_x ? d->ow : FOS_PRINT_W)) return 0;
++                d->rows_axis_x ? d->ow : FOS_PRINT_W)) {
++            fail(d, "cannot write temporary print header");
++            return 0;
++        }
+         rows = 1;
+     }
+ #endif
+@@ -3853,7 +3871,7 @@
+                 break;
+             }
+             case ST_QUANT:
+-                if (!quant_alloc(d)) return fail_mem(d, 32768 * 5 + FOS_PRINT_W * FOS_PRINT_H);
++                if (!quant_alloc(d)) return d->err ? -1 : fail_mem(d, 32768 * 5 + FOS_PRINT_W * FOS_PRINT_H);
+                 /* The zoom and print use the same palette. Finish the zoom
+                  * before allocating a full indexed preview. */
+                 if (d->stream_preview && d->big) { d->stage = ST_BIG; d->row = -1; }
+@@ -3866,7 +3884,11 @@
+                 if (d->row >= H) d->stage = d->big && !d->stream_preview ? ST_BIG : ST_WRITE, d->row = -1;
+                 break;
+             case ST_BIG:
+-                if (d->row < 0) { big_begin(d); d->row = 0; break; }
++                if (d->row < 0) {
++                    if (d->reread_big && !big_setup(d, d->bsize, 0))
++                        return fail(d, "cannot allocate requested enlargement workspace");
++                    big_begin(d); d->row = 0; break;
++                }
+                 big_rows(d);
+                 if (d->err) return -1;
+                 if (d->row >= d->bh)
+@@ -3874,7 +3896,7 @@
+                     big_end(d);
+                     if (d->stream_preview)
+                     {
+-                        if (!preview_dither_alloc(d)) return fail_mem(d, W * H);
++                        if (!preview_dither_alloc(d)) return d->err ? -1 : fail_mem(d, W);
+                         d->stage = ST_DITHER;
+                         d->row = 0;
+                     }

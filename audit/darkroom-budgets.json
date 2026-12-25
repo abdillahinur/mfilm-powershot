@@ -2,7 +2,7 @@
   {
     "budget": 0,
     "exit": 0,
-    "peak": 1065254,
+    "peak": 1026149,
     "failures": 0,
     "source_preserved": true,
     "outputs": {
@@ -34,7 +34,7 @@
     "live_at_exit": 129940,
     "messages": [
       "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
-      "memory: live=129908 peak=1065006 largest=345600 limit=0 allocations=52 failures=0"
+      "memory: live=129908 peak=1026061 largest=345600 limit=0 allocations=52 failures=0"
     ]
   },
   {
@@ -88,7 +88,7 @@
   {
     "budget": 1087704,
     "exit": 0,
-    "peak": 1065254,
+    "peak": 1026149,
     "failures": 0,
     "source_preserved": true,
     "outputs": {
@@ -120,7 +120,7 @@
     "live_at_exit": 129940,
     "messages": [
       "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
-      "memory: live=129908 peak=1065006 largest=345600 limit=1087704 allocations=52 failures=0"
+      "memory: live=129908 peak=1026061 largest=345600 limit=1087704 allocations=52 failures=0"
     ]
   }
 ]
