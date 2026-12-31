@@ -1,0 +1,81 @@
+--- a/ml-dev/filmos/fos_jpeg.c
++++ b/ml-dev/filmos/fos_jpeg.c
+@@ -4,6 +4,9 @@
+  */
+ 
+ #include "fos_jpeg.h"
++#ifdef MF_DNG
++#include "jpeg_output.h"
++#endif
+ #include "fos.h"
+ #include <string.h>
+ 
+@@ -284,6 +287,9 @@
+ struct fos_jpeg
+ {
+     struct jw w;
++#ifdef MF_DNG
++    char pending[MF_JPEG_PATH];
++#endif
+     int width, height, y;       /* y: rows written so far */
+     int dc[3];
+ };
+@@ -310,7 +316,15 @@
+         huff_codes(dc_bits[t], dc_vals, w->dc_code[t], w->dc_len[t]);
+         huff_codes(ac_bits[t], ac_vals[t], w->ac_code[t], w->ac_len[t]);
+     }
++#ifdef MF_DNG
++    if (!mf_jpeg_pending(path, j->pending, sizeof(j->pending))) {
++        fos_port_free(j);
++        return 0;
++    }
++    w->f = fos_port_open(j->pending, 1);
++#else
+     w->f = fos_port_open(path, 1);
++#endif
+     if (!w->f) { fos_port_free(j); return 0; }
+ 
+     put16(w, 0xFFD8);
+@@ -414,8 +428,13 @@
+     if (w->nbits) put_bits(w, 0x7F, 8 - w->nbits);     /* pad with ones */
+     put16(w, 0xFFD9);
+     flush(w);
++    int ok = w->ok && j->y >= j->height;
++#ifdef MF_DNG
++    ok = mf_jpeg_commit(w->f, j->pending, ok);
++    if (!ok) fos_port_remove(j->pending);
++#else
+     fos_port_close(w->f);
+-    int ok = w->ok && j->y >= j->height;
++#endif
+     fos_port_free(j);
+     return ok;
+ }
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -3866,6 +3866,7 @@
+                     char msg[200];
+                     snprintf(msg, sizeof(msg), "dev: can't write %s", d->jpeg);
+                     fos_port_log(msg);
++                    return fail(d, "cannot finish preview JPEG");
+                 }
+                 d->stage = ST_QUANT;
+                 break;
+@@ -3887,13 +3888,16 @@
+                 if (d->row < 0) {
+                     if (d->reread_big && !big_setup(d, d->bsize, 0))
+                         return fail(d, "cannot allocate requested enlargement workspace");
+-                    big_begin(d); d->row = 0; break;
++                    big_begin(d);
++                    if (d->bfail) return fail(d, "cannot open enlargement JPEG");
++                    d->row = 0; break;
+                 }
+                 big_rows(d);
+                 if (d->err) return -1;
+                 if (d->row >= d->bh)
+                 {
+                     big_end(d);
++                    if (d->bfail) return fail(d, "cannot finish enlargement JPEG");
+                     if (d->stream_preview)
+                     {
+                         if (!preview_dither_alloc(d)) return d->err ? -1 : fail_mem(d, W);

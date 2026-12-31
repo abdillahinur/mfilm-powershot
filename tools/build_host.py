@@ -16,7 +16,7 @@ def build(sanitize=False, interactive=False):
            '-I'+str(src),'-I'+str(src/'sim'),'-I'+str(ROOT/'src/common')]
     if sanitize: flags+=['-fsanitize=address,undefined','-fno-sanitize-recover=all','-fno-omit-frame-pointer']
     sources=[ROOT/'src/host/simulator.c',ROOT/'src/host/files.c',ROOT/'src/common/memory.c',ROOT/'src/common/state.c',
-             ROOT/'src/host/assets.c',ROOT/'src/common/dng.c',ROOT/'src/common/finish_print.c',ROOT/'src/common/profile.c',ROOT/'src/host/profile.c']+[src/x for x in CORE]
+             ROOT/'src/host/assets.c',ROOT/'src/common/dng.c',ROOT/'src/common/finish_print.c',ROOT/'src/common/jpeg_output.c',ROOT/'src/common/profile.c',ROOT/'src/host/profile.c']+[src/x for x in CORE]
     path=out/('sim-san' if sanitize else 'sim')
     if interactive:
         sources[0] = ROOT/'simulator/macos/live.c'
@@ -30,7 +30,7 @@ def build(sanitize=False, interactive=False):
     print(path.relative_to(ROOT))
     dev=['fos_dev.c','fos_print.c','fos_looks.c','fos_film.c','fos_gfx.c','fos_jpeg.c']
     devsources=[ROOT/'src/host/develop.c',src/'sim/port_files.c',ROOT/'src/host/assets.c',
-                ROOT/'src/common/memory.c',ROOT/'src/common/dng.c',ROOT/'src/common/finish_print.c',ROOT/'src/common/profile.c',ROOT/'src/host/profile.c']+[src/x for x in dev]
+                ROOT/'src/common/memory.c',ROOT/'src/common/dng.c',ROOT/'src/common/finish_print.c',ROOT/'src/common/jpeg_output.c',ROOT/'src/common/profile.c',ROOT/'src/host/profile.c']+[src/x for x in dev]
     devpath=out/('develop-san' if sanitize else 'develop')
     subprocess.run([cc,*flags,'-DFOS_DEV_TEST',*map(str,devsources),'-lm','-o',str(devpath)],check=True)
     print(devpath.relative_to(ROOT))
