@@ -1,0 +1,99 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -2378,7 +2378,14 @@
+     fos_port_free(d->hist); fos_port_free(d->inv); fos_port_free(d->err_rows); fos_port_free(d->idx);
+     /* stopped in the middle of the big print: what there is of its files is closed */
+     if (d->bjpeg) fos_jpeg_end(d->bjpeg);
+-    if (d->bzoom) fos_port_close(d->bzoom);
++    if (d->bzoom) {
++        fos_port_close(d->bzoom);
++#ifdef MF_DNG
++        char tmp[sizeof(d->zoom) + 4];
++        snprintf(tmp, sizeof(tmp), "%s.mft", d->zoom);
++        fos_port_remove(tmp);
++#endif
++    }
+     big_free(d);
+     fos_port_free(d->smask[0]); fos_port_free(d->smask[1]);
+     fos_port_free(d);
+@@ -3485,17 +3492,26 @@
+     }
+     if (d->zoom[0])
+     {
++#ifdef MF_DNG
++        char tmp[sizeof(d->zoom) + 4];
++        snprintf(tmp, sizeof(tmp), "%s.mft", d->zoom);
++        d->bzoom = fos_port_open(tmp, 1);
++#else
+         d->bzoom = fos_port_open(d->zoom, 1);
++#endif
+         uint8_t h[FOS_ZOOM_HEAD];
+         memset(h, 0, sizeof(h));
+         memcpy(h, "FOZ1", 4);
+         h[4] = (uint8_t) bw; h[5] = (uint8_t) (bw >> 8);
+         h[6] = (uint8_t) bh; h[7] = (uint8_t) (bh >> 8);
+-        if (d->bzoom && fos_port_write(d->bzoom, h, FOS_ZOOM_HEAD) != FOS_ZOOM_HEAD) { fos_port_close(d->bzoom); d->bzoom = 0; }
++        if (d->bzoom && fos_port_write(d->bzoom, h, FOS_ZOOM_HEAD) != FOS_ZOOM_HEAD) {
++            fail(d, "cannot write zoom header");
++            return;
++        }
+         if (!d->bzoom)
+         {
+-            snprintf(msg, sizeof(msg), "dev: can't write %s", d->zoom);
+-            fos_port_log(msg);
++            fail(d, "cannot open zoom output");
++            return;
+         }
+     }
+     if (d->stamp) d->smask[1] = stamp_mask(d->when, stamp_scale(bw, bh), &d->sm_w[1], &d->sm_h[1]);
+@@ -3639,9 +3655,8 @@
+             big_dither(d, d->brgb + i * bw * 3, d->bidx + i * bw, y0 + i);
+         if (fos_port_write(d->bzoom, d->bidx, n * bw) != n * bw)
+         {
+-            fos_port_log("dev: the zoom file couldn't all be written");
+-            fos_port_close(d->bzoom);
+-            d->bzoom = 0;
++            fail(d, "cannot write zoom rows");
++            return;
+         }
+     }
+     d->row += n;
+@@ -3657,8 +3672,20 @@
+         d->bfail = 1;
+     }
+     d->bjpeg = 0;
+-    if (d->bzoom) fos_port_close(d->bzoom);
+-    d->bzoom = 0;
++    if (d->bzoom) {
++#ifdef MF_DNG
++        extern int mf_finish_zoom(void *, const char *, const char *, int, int);
++        char tmp[sizeof(d->zoom) + 4];
++        snprintf(tmp, sizeof(tmp), "%s.mft", d->zoom);
++        if (!mf_finish_zoom(d->bzoom, tmp, d->zoom, d->bw, d->bh)) {
++            fos_port_remove(tmp);
++            fail(d, "cannot publish zoom output");
++        }
++#else
++        fos_port_close(d->bzoom);
++#endif
++        d->bzoom = 0;
++    }
+     if (!d->stream_preview) { fos_port_free(d->glow); d->glow = 0; }
+     int f = d->big, size = d->bsize;
+     big_free(d);
+@@ -3889,6 +3916,7 @@
+                     if (d->reread_big && !big_setup(d, d->bsize, 0))
+                         return fail(d, "cannot allocate requested enlargement workspace");
+                     big_begin(d);
++                    if (d->err) return -1;
+                     if (d->bfail) return fail(d, "cannot open enlargement JPEG");
+                     d->row = 0; break;
+                 }
+@@ -3897,6 +3925,7 @@
+                 if (d->row >= d->bh)
+                 {
+                     big_end(d);
++                    if (d->err) return -1;
+                     if (d->bfail) return fail(d, "cannot finish enlargement JPEG");
+                     if (d->stream_preview)
+                     {
