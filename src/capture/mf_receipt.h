@@ -18,11 +18,16 @@
  * CHDK ignores short writes, so the file still needs validation. */
 enum { MF_RAW_OFF, MF_RAW_SAVED, MF_RAW_FAILED, MF_RAW_STATES };
 
+/* Options are about the camera, not the roll: kept in the arming record only.
+ * Zero is upstream's default, and what an older record holds. */
+enum { MF_HIDE_COUNT = 1, MF_NO_WIND = 2 };
+
 /* The roll in the camera when the shutter fired. */
 struct mf_roll_id {
     int32_t loaded, number, film, exposures;
     char key[MF_KEY_BYTES];
     char loaded_at[MF_LOADED_BYTES];
+    int32_t options;
 };
 
 struct mf_receipt {

@@ -9,6 +9,9 @@
 int mf_capture_resume(struct mf_state *s);
 /* Roll actions; 0 leaves s as it was. save() stores s and returns 1. */
 int mf_capture_load(struct mf_state *s, int film, int exposures, int (*save)(void));
+/* After a change to the viewfinder or wind settings. */
+void mf_capture_settings(const struct mf_state *s);
+void mf_capture_reapply(const struct mf_state *s);
 int mf_capture_rewind(struct mf_state *s, int (*save)(void));
 /* The roll reached its end since the last launch. */
 extern int mf_capture_roll_ended;

@@ -175,6 +175,9 @@ void fos_port_set(int setting,int v)
     if(setting<0||setting>=FS_COUNT) return;
     state.settings[setting]=v;
     if(!save_state()) fos_port_log("settings save failed; previous valid slot retained");
+#ifdef MF_CAPTURE
+    if(setting==FS_HUD||setting==FS_WIND) mf_capture_settings(&state);
+#endif
     if(setting>=FS_SCR_STD&&setting<=FS_SCR_BRIGHT) fos_port_palette();
 }
 void fos_port_action(int action,int a,int b)
@@ -185,6 +188,7 @@ void fos_port_action(int action,int a,int b)
             fos_port_log("roll load refused");
         return;
     }
+    if(action==FA_REAPPLY) { mf_capture_reapply(&state); return; }
     if(action==FA_REWIND) { if(!mf_capture_rewind(&state,save_state)) fos_port_log("rewind refused"); return; }
 #endif
     if(action==FA_LOAD) {

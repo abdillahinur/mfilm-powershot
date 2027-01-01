@@ -1,6 +1,7 @@
 /* Drives the same collector, store and reconciler the ARM builds compile.
  * Commands on stdin; the card is the directory "A" below the working directory. */
 #include "mf_collector.h"
+#include "mf_prompt.h"
 #include "mf_reconcile.h"
 #include "mf_store.h"
 #include "mf_libc.h"
@@ -51,7 +52,7 @@ int main(void)
             memset(&roll, 0, sizeof(roll));
             roll.loaded = 1;
             char day[11], hour[6];
-            if (sscanf(rest, "%d %d %d %23s %10s %5s", &roll.number, &roll.film, &roll.exposures, roll.key, day, hour) != 6) return 2;
+            if (sscanf(rest, "%d %d %d %23s %10s %5s %d", &roll.number, &roll.film, &roll.exposures, roll.key, day, hour, &roll.options) < 6) return 2;
             snprintf(roll.loaded_at, sizeof(roll.loaded_at), "%s %s", day, hour);
         }
         else if (!strcmp(command, "arm")) printf("%d\n", mf_collector_arm(&roll));
@@ -80,13 +81,21 @@ int main(void)
             printf("armed=%d roll=%d pending=%d written=%d duplicates=%d collisions=%d ignored=%d lost=%d failures=%d\n",
                    s.armed, s.roll, s.pending, s.written, s.duplicates, s.collisions, s.ignored, s.lost, s.failures);
         }
+        else if (!strcmp(command, "wind")) mf_collector_wind();
+        else if (!strcmp(command, "step") || !strcmp(command, "set")) {
+            static struct mf_prompt p;
+            struct mf_capture_view v = {.loaded = 1, .known = 1};
+            int a, b, c; unsigned now;
+            if (sscanf(rest, "%d %d %d %d %d %u", &v.finished, &v.need_wind, &a, &b, &c, &now) != 6) return 2;
+            printf("%d\n", command[1] == 't' ? mf_prompt_step(&p, &v, a, b, c, now) : mf_prompt_set(&p, &v, a, b, now));
+        }
         else if (!strcmp(command, "view")) {
             struct mf_capture_view v;
             struct mf_capture_event e;
             mf_collector_view(&v);
             mf_collector_event(&e);
-            printf("loaded=%d known=%d taken=%d of=%d finished=%d frame=%d beeps=%d no_raw=%d past_end=%d\n",
-                   v.loaded, v.known, v.taken, v.exposures, v.finished, e.frame, e.beeps, e.no_raw, e.past_end);
+            printf("loaded=%d known=%d taken=%d of=%d finished=%d wind=%d options=%d frame=%d beeps=%d no_raw=%d past_end=%d\n",
+                   v.loaded, v.known, v.taken, v.exposures, v.finished, v.need_wind, v.options, e.frame, e.beeps, e.no_raw, e.past_end);
         }
         else if (!strcmp(command, "reconcile")) {
             struct mf_reconciled result;

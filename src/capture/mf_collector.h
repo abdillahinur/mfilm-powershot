@@ -45,6 +45,8 @@ struct mf_capture_view {
     int32_t known;              /* 0 until the roll's folder has been read after a boot */
     int32_t taken;              /* frames used, those still waiting for the card included */
     int32_t finished;
+    int32_t need_wind;          /* since the last frame; not kept over a reboot */
+    int32_t options;
 };
 /* One per exposure whose receipt reached the card; 0 when there is none. */
 struct mf_capture_event {
@@ -53,14 +55,16 @@ struct mf_capture_event {
 };
 void mf_collector_view(struct mf_capture_view *out);
 int mf_collector_event(struct mf_capture_event *out);
+void mf_collector_wind(void);
 
 /* The object the experimental core exports to the companion module. */
 #define MF_CAPTURE_MAGIC 0x4341464d     /* "MFAC" */
-#define MF_CAPTURE_API 1
+#define MF_CAPTURE_API 2
 struct mf_capture_api {
     uint32_t magic, version, size;
     int (*arm)(const struct mf_roll_id *r);
     void (*status)(struct mf_capture_status *out);
+    int (*opened)(void);        /* 1 once after the core opened the module for the end of the roll */
 };
 extern const struct mf_capture_api mf_capture;
 #endif

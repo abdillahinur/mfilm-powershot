@@ -1,0 +1,259 @@
+--- a/ml-dev/filmos/fos_dark.c
++++ b/ml-dev/filmos/fos_dark.c
+@@ -551,25 +551,34 @@ static void load_tray_image(const char *path)
+     struct fos_print p;
+     memset(img, 255, IMG_W * IMG_H);
+     if (!fos_print_load(path, &p)) return;
++    void *f = fos_port_open(path, 0);
++    if (!f) return;
+     uint8_t lum[FOS_PRINT_COLOURS + 1];
+     lum[0] = 0;
+     for (int i = 0; i < FOS_PRINT_COLOURS; i++)
+         lum[i + 1] = (uint8_t) ((p.pal[i][0] * 77 + p.pal[i][1] * 150 + p.pal[i][2] * 29) >> 8);
+     for (int y = 0; y < IMG_H; y++)
+     {
++        /* the two rows under this one */
++        uint8_t rows[2 * FOS_PRINT_W];
+         int sy = (2 * y + 1) * FOS_PRINT_H / (2 * IMG_H);
++        if (fos_port_seek(f, FOS_BMP_PIXELS + sy * FOS_PRINT_W) < 0 || fos_port_read(f, rows, sizeof(rows)) != (int) sizeof(rows))
++        {
++            memset(img, 255, IMG_W * IMG_H);
++            break;
++        }
+         for (int x = 0; x < IMG_W; x++)
+         {
+             int sx = (2 * x + 1) * FOS_PRINT_W / (2 * IMG_W);
+             /* the borders of a portrait frame stay white paper */
+             if (sx < p.x0 || sx >= p.x0 + p.w) continue;
+-            const uint8_t *s = p.px + sy * FOS_PRINT_W + sx;
++            const uint8_t *s = rows + sx;
+             int k0 = s[0], k1 = s[1], k2 = s[FOS_PRINT_W], k3 = s[FOS_PRINT_W + 1];
+             img[y * IMG_W + x] = (uint8_t) ((lum[k0 > 240 ? 0 : k0] + lum[k1 > 240 ? 0 : k1] + lum[k2 > 240 ? 0 : k2]
+                                              + lum[k3 > 240 ? 0 : k3]) >> 2);
+         }
+     }
+-    fos_print_free(&p);
++    fos_port_close(f);
+ }
+ 
+ /* a finished frame's thumbnail to the front of the row; a portrait frame's
+@@ -1248,13 +1257,13 @@ static int pv_dirty;                    /* the picture or the overlay changed */
+ /* Looking into a print (a frame developed medium or large has a zoom file,
+  * the picture at that size in the print's own palette): the wheel goes in
+  * and out, the arrows move about. The part on the screen is read from the
+- * card each time, so a print of any size takes no more memory than its
+- * rows on show. */
++ * card each time, a few rows at once, so a print of any size takes little
++ * memory. The whole print is read from it each time too. */
+ static struct fos_zoom pv_zf;           /* the frame's zoom file, open while its print is up */
+ static int pv_zsteps[4], pv_znsteps;    /* the file's pixels to a screen pixel at each level in, widest first */
+ static int pv_zlevel;                   /* 0: the whole print; 1 .. pv_znsteps: into it */
+ static int pv_zx, pv_zy;                /* the middle of the view, in the file's pixels */
+-static uint8_t *pv_zrows;               /* the file's rows on show, as read */
++static uint8_t *pv_zrows;               /* FOS_ZOOM_ROWS of the file, as read */
+ static char pv_note[40];                /* said in the details bar, in place of the hints */
+ 
+ static void pv_zoom_close()
+@@ -1275,16 +1284,13 @@ static void pv_zoom_open()
+     if (!fos_zoom_open(path, &pv_zf)) return;
+     /* a level where the picture is at least half as big again as it was
+      * on the level before, down to the file's own pixels */
+-    int most = 0;
+     for (int step = 4; step >= 1; step--)
+     {
+         if (step > 1 && (pv_zf.h / step) * 2 < FOS_PRINT_H * 3) continue;
+         if (pv_zf.h / step <= FOS_PRINT_H) continue;
+         pv_zsteps[pv_znsteps++] = step;
+-        int vh = pv_zf.h / step < FOS_PRINT_H ? pv_zf.h / step : FOS_PRINT_H;
+-        if (vh * step * pv_zf.w > most) most = vh * step * pv_zf.w;
+     }
+-    if (pv_znsteps) pv_zrows = fos_port_alloc(most);
++    if (pv_znsteps) pv_zrows = fos_port_alloc(FOS_ZOOM_ROWS * pv_zf.w);
+     if (!pv_zrows)
+     {
+         if (pv_znsteps) fos_port_log("prints: no memory to zoom in");
+@@ -1316,7 +1322,6 @@ static int prints_roll_at(int from, int dir)
+ static void pv_load()
+ {
+     char path[64];
+-    if (pv_have) fos_print_free(&pv_print);
+     pv_have = 0;
+     if (pv_roll < 0) return;
+     const struct fos_lab_roll *r = &rolls[pv_roll];
+@@ -1378,7 +1383,6 @@ void prints_enter(int arg)
+ void prints_leave()
+ {
+     pv_zoom_close();
+-    if (pv_have) fos_print_free(&pv_print);
+     pv_have = 0;
+     if (pv_state != PV_NONE) fos_port_palette();
+ }
+@@ -1530,7 +1534,6 @@ int prints_update(int dt)
+             /* back to the film OS's colours, on black */
+             pv_state = PV_NONE;
+             pv_zoom_close();
+-            if (pv_have) fos_print_free(&pv_print);
+             pv_have = 0;
+             memset(cv->px, fos_ix(FC(RAMP_GRAY, 0)), FOS_W * FOS_H);
+             fos_port_present(cv->px, FOS_W, 0, FOS_H);
+@@ -1621,8 +1624,7 @@ void prints_draw()
+         }
+     }
+     if (zoomed) {}
+-    else if (pv_have) memcpy(cv->px, pv_print.px, FOS_W * FOS_H);
+-    else
++    else if (!pv_have || !fos_print_read(&pv_print, cv->px))
+     {
+         memset(cv->px, PX_BLACK, FOS_W * FOS_H);
+         char b[64];
+--- a/ml-dev/filmos/fos_dev.h
++++ b/ml-dev/filmos/fos_dev.h
+@@ -77,7 +77,7 @@ struct fos_print
+     char fstop[8];
+     int x0, w;                  /* the picture's columns (a portrait frame is narrower) */
+     uint8_t pal[FOS_PRINT_COLOURS][3];
+-    uint8_t *px;                /* FOS_PRINT_W x FOS_PRINT_H */
++    char path[64];              /* the picture stays on the card: fos_print_read */
+ };
+ 
+ /* while a photograph is up, the overlay draws with these */
+@@ -101,6 +101,7 @@ extern const uint8_t fos_fixed_rgb[FOS_FIXED_N][3];
+  * first), 8 bytes to spare; then its pixels, top row first, as indices in
+  * the palette of the print it belongs to (the BMP beside it). */
+ #define FOS_ZOOM_HEAD   16
++#define FOS_ZOOM_ROWS   16      /* of the file, read at a time: fos_zoom_read's rows holds these */
+ struct fos_zoom { void *f; int w, h; };
+ int  fos_zoom_open(const char *path, struct fos_zoom *z);       /* 0: no such file, or not one */
+ /* ow x oh pixels into out (rows pitch apart), from (x, y) of the picture,
+@@ -115,8 +116,8 @@ void fos_zoom_close(struct fos_zoom *z);
+  * OS's task, each done with it before it returns), so the boot memory holds
+  * it once and not three times */
+ extern uint8_t fos_bmp_head[FOS_BMP_PIXELS];
+-int  fos_print_load(const char *path, struct fos_print *p);     /* allocates p->px; 0 on failure */
+-void fos_print_free(struct fos_print *p);
++int  fos_print_load(const char *path, struct fos_print *p);     /* all but the picture; 0 on failure */
++int  fos_print_read(const struct fos_print *p, uint8_t *px);    /* the picture, FOS_PRINT_W x FOS_PRINT_H */
+ int  fos_print_thumb(const char *path, uint8_t *thumb);         /* FOS_THUMB_W x FOS_THUMB_H RGB */
+ 
+ /* ---------------------------------------------------------------- developing */
+--- a/ml-dev/filmos/fos_print.c
++++ b/ml-dev/filmos/fos_print.c
+@@ -52,18 +52,24 @@ int fos_print_load(const char *path, struct fos_print *p)
+             const uint8_t *q = h + FOS_BMP_PAL + 4 * (i + 1);
+             p->pal[i][0] = q[2]; p->pal[i][1] = q[1]; p->pal[i][2] = q[0];
+         }
+-        p->px = fos_port_alloc(FOS_PRINT_W * FOS_PRINT_H);
+-        ok = p->px && fos_port_read(f, p->px, FOS_PRINT_W * FOS_PRINT_H) == FOS_PRINT_W * FOS_PRINT_H;
++        /* all of the picture is there */
++        uint8_t last;
++        ok = strlen(path) < sizeof(p->path) && fos_port_seek(f, FOS_BMP_PIXELS + FOS_PRINT_W * FOS_PRINT_H - 1) >= 0
++          && fos_port_read(f, &last, 1) == 1;
++        if (ok) strcpy(p->path, path);
+     }
+     fos_port_close(f);
+-    if (!ok) fos_print_free(p);
+     return ok;
+ }
+ 
+-void fos_print_free(struct fos_print *p)
++int fos_print_read(const struct fos_print *p, uint8_t *px)
+ {
+-    fos_port_free(p->px);
+-    p->px = 0;
++    void *f = fos_port_open(p->path, 0);
++    if (!f) return 0;
++    int ok = fos_port_seek(f, FOS_BMP_PIXELS) >= 0
++          && fos_port_read(f, px, FOS_PRINT_W * FOS_PRINT_H) == FOS_PRINT_W * FOS_PRINT_H;
++    fos_port_close(f);
++    return ok;
+ }
+ 
+ /* ---------------------------------------------------------------- zoom files */
+@@ -89,11 +95,17 @@ int fos_zoom_read(struct fos_zoom *z, int x, int y, int step, uint8_t *out, int
+     int nrows = oh * step;
+     if (y + nrows > z->h) nrows = z->h - y;
+     if (fos_port_seek(z->f, FOS_ZOOM_HEAD + y * z->w) < 0) return 0;
+-    if (fos_port_read(z->f, rows, nrows * z->w) != nrows * z->w) return 0;
++    int first = 0, have = 0;                /* rows holds the file's [first, first + have) of these */
+     for (int j = 0; j < oh; j++)
+     {
+-        int ry = j * step;
+-        const uint8_t *s = rows + (ry < nrows ? ry : nrows - 1) * z->w + x;
++        int ry = j * step < nrows ? j * step : nrows - 1;
++        while (ry >= first + have)
++        {
++            first += have;
++            have = nrows - first < FOS_ZOOM_ROWS ? nrows - first : FOS_ZOOM_ROWS;
++            if (fos_port_read(z->f, rows, have * z->w) != have * z->w) return 0;
++        }
++        const uint8_t *s = rows + (ry - first) * z->w + x;
+         uint8_t *o = out + j * pitch;
+         if (step == 1) memcpy(o, s, ow);
+         else
+--- a/ml-dev/filmos/fos_shelf.c
++++ b/ml-dev/filmos/fos_shelf.c
+@@ -324,7 +324,6 @@ void shelf_enter(int arg)
+ 
+ void shelf_leave()
+ {
+-    if (sm_have) fos_print_free(&sm_print);
+     sm_have = 0;
+     if (sm_state != SM_OFF) fos_port_palette();
+     sm_state = SM_OFF;
+@@ -366,12 +365,11 @@ static void shelf_damage()
+ static void sm_load()
+ {
+     char path[64];
+-    if (sm_have) fos_print_free(&sm_print);
+     sm_have = 0;
+     sample_path(path, sizeof(path), list[target]);
+     sm_have = fos_print_load(path, &sm_print);
+     /* made with another set of films: not this one's */
+-    if (sm_have && sm_print.film != list[target]) { fos_print_free(&sm_print); sm_have = 0; }
++    if (sm_have && sm_print.film != list[target]) sm_have = 0;
+     if (!sm_have)
+     {
+         char msg[96];
+@@ -453,8 +451,7 @@ static int sample_update(int dt)
+             }
+             /* back to the shelf's colours, on black, at the film shown last */
+             sm_state = SM_OFF;
+-            if (sm_have) fos_print_free(&sm_print);
+-            sm_have = 0;
++                    sm_have = 0;
+             memset(cv->px, fos_ix(FC(RAMP_GRAY, 0)), FOS_W * FOS_H);
+             fos_port_present(cv->px, FOS_W, 0, FOS_H);
+             fos_port_palette();
+@@ -486,8 +483,7 @@ static void sample_draw()
+     sm_dirty = 0;
+     ui_clobbered = 0;
+     const struct fos_film *f = &fos_films[list[target]];
+-    if (sm_have) memcpy(cv->px, sm_print.px, FOS_W * FOS_H);
+-    else
++    if (!sm_have || !fos_print_read(&sm_print, cv->px))
+     {
+         memset(cv->px, PX_BLACK, FOS_W * FOS_H);
+         ui_photo_text(&fos_font_md, 360, 244, "No sample for this film", 0, 1);
+--- a/ml-dev/filmos/sim/devtest.c
++++ b/ml-dev/filmos/sim/devtest.c
+@@ -164,17 +164,17 @@ int main(int argc, char **argv)
+     if (argc - a >= 3)
+     {
+         struct fos_print pr;
+-        if (!fos_print_load(argv[a + 1], &pr)) { fprintf(stderr, "can't load the print\n"); return 1; }
++        static uint8_t px[FOS_PRINT_W * FOS_PRINT_H];
++        if (!fos_print_load(argv[a + 1], &pr) || !fos_print_read(&pr, px)) { fprintf(stderr, "can't load the print\n"); return 1; }
+         FILE *f = fopen(argv[a + 2], "wb");
+         fprintf(f, "P6\n%d %d\n255\n", FOS_PRINT_W, FOS_PRINT_H);
+         for (int i = 0; i < FOS_PRINT_W * FOS_PRINT_H; i++)
+         {
+-            int k = pr.px[i];
++            int k = px[i];
+             uint8_t black[3] = { 0, 0, 0 };
+             fwrite(k >= 1 && k <= FOS_PRINT_COLOURS ? pr.pal[k - 1] : black, 1, 3, f);
+         }
+         fclose(f);
+-        fos_print_free(&pr);
+     }
+     return 0;
+ }

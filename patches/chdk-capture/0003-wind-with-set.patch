@@ -1,0 +1,21 @@
+--- a/core/kbd_process.c
++++ b/core/kbd_process.c
+@@ -9,6 +9,7 @@
+ #include "usb_remote.h"
+ #include "clock.h"
+ #include "debug_led.h"
++#include "mf_capture_chdk.h"
+ 
+ //-------------------------------------------------------------------
+ // Keyboard auto repeat
+@@ -190,6 +191,10 @@
+ 		kbd_blocked = handle_usb_remote();
+ 	}
+ 
++    // SET winds the film, or opens the end-of-roll page: not Canon's while it does
++    if (!kbd_blocked && mf_capture_key())
++        return 1;
++
+     if (gui_kbd_process())
+         return 1;
+ 

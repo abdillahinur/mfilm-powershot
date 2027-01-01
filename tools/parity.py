@@ -105,8 +105,11 @@ CAPTURE={
         ('arming record, receipts and state slots reconciled','test_roll_across_launches_and_reboots',
          'The resident count is a plain text line, not the original viewfinder; physical display unverified'),
     'End of roll, Basic develop, Realistic rewind':
-        ('two beeps and END at the last frame; launch opens the end-of-roll page; rewind closes the log','test_roll_end_rewind_and_next_roll; test_viewfinder_count_and_signals',
-         'The page does not open by itself; sound compiled only'),
+        ('two beeps and END at the last frame; the core opens the end-of-roll page; rewind closes the log','test_roll_end_rewind_and_next_roll; test_end_page_and_set_button; test_settings_and_end_page',
+         'Entering ALT, starting the module and sound compiled only; refused while the 256 KiB reserve stands'),
+    'Wind reminder, SET advance and shutter count feedback':
+        ('resident blinking WIND text cleared by SET; upstream default and setting','test_winding; test_end_page_and_set_button; test_settings_and_end_page',
+         'Key handling and text compiled only; plain text, not the original viewfinder'),
     'Early rewind and new roll without losing previous files':
         ('previous receipts and logs retained; used numbers skipped','test_loading_and_rewinding',
          'Camera filesystem behavior unverified'),

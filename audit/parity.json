@@ -259,12 +259,13 @@
     "category": "roll",
     "requirement": "Wind reminder, SET advance and shutter count feedback",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:113"
+      "ml-dev/fork/src/filmroll.c:113",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: resident blinking WIND text cleared by SET; upstream default and setting",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_winding; test_end_page_and_set_button; test_settings_and_end_page",
+    "limitations": "Key handling and text compiled only; plain text, not the original viewfinder"
   },
   {
     "id": "ROLL-006",
@@ -274,10 +275,10 @@
       "ml-dev/filmos/fos_pages.c:1143",
       "evidence/CAPTURE.md"
     ],
-    "implementation": "experiment: two beeps and END at the last frame; launch opens the end-of-roll page; rewind closes the log",
+    "implementation": "experiment: two beeps and END at the last frame; the core opens the end-of-roll page; rewind closes the log",
     "target": "ARM core and module link; physical execution pending",
-    "tests": "tests/test_capture.py: test_roll_end_rewind_and_next_roll; test_viewfinder_count_and_signals",
-    "limitations": "The page does not open by itself; sound compiled only"
+    "tests": "tests/test_capture.py: test_roll_end_rewind_and_next_roll; test_end_page_and_set_button; test_settings_and_end_page",
+    "limitations": "Entering ALT, starting the module and sound compiled only; refused while the 256 KiB reserve stands"
   },
   {
     "id": "ROLL-007",
@@ -3239,7 +3240,7 @@
   {
     "id": "MEMORY-009",
     "category": "memory",
-    "requirement": "ui:dark: host peak 619,428 charged bytes; largest request 39,812 bytes",
+    "requirement": "ui:dark: host peak 619,480 charged bytes; largest request 39,812 bytes",
     "sources": [
       "ml-dev/filmos/fos_ui.c:679",
       "evidence/audit/memory-profile.json:1"
@@ -3252,7 +3253,7 @@
   {
     "id": "MEMORY-010",
     "category": "memory",
-    "requirement": "ui:home: host peak 619,428 charged bytes; largest request 96,000 bytes",
+    "requirement": "ui:home: host peak 619,480 charged bytes; largest request 96,000 bytes",
     "sources": [
       "ml-dev/filmos/fos_ui.c:679",
       "evidence/audit/memory-profile.json:1"
@@ -3265,7 +3266,7 @@
   {
     "id": "MEMORY-011",
     "category": "memory",
-    "requirement": "dev:context: host peak 447,410 charged bytes; largest request 55,112 bytes",
+    "requirement": "dev:context: host peak 447,446 charged bytes; largest request 55,096 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3278,7 +3279,7 @@
   {
     "id": "MEMORY-012",
     "category": "memory",
-    "requirement": "dev:open: host peak 535,054 charged bytes; largest request 123,686 bytes",
+    "requirement": "dev:open: host peak 535,090 charged bytes; largest request 123,686 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3291,7 +3292,7 @@
   {
     "id": "MEMORY-013",
     "category": "memory",
-    "requirement": "dev:decode: host peak 656,030 charged bytes; largest request 86,400 bytes",
+    "requirement": "dev:decode: host peak 656,066 charged bytes; largest request 86,400 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3304,7 +3305,7 @@
   {
     "id": "MEMORY-014",
     "category": "memory",
-    "requirement": "dev:key: host peak 656,030 charged bytes; largest request 0 bytes",
+    "requirement": "dev:key: host peak 656,066 charged bytes; largest request 0 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3317,7 +3318,7 @@
   {
     "id": "MEMORY-015",
     "category": "memory",
-    "requirement": "dev:expose: host peak 643,734 charged bytes; largest request 0 bytes",
+    "requirement": "dev:expose: host peak 643,770 charged bytes; largest request 0 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3330,7 +3331,7 @@
   {
     "id": "MEMORY-016",
     "category": "memory",
-    "requirement": "dev:glow: host peak 643,734 charged bytes; largest request 0 bytes",
+    "requirement": "dev:glow: host peak 643,770 charged bytes; largest request 0 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3343,7 +3344,7 @@
   {
     "id": "MEMORY-017",
     "category": "memory",
-    "requirement": "dev:finish: host peak 676,894 charged bytes; largest request 65,552 bytes",
+    "requirement": "dev:finish: host peak 676,930 charged bytes; largest request 65,552 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3356,7 +3357,7 @@
   {
     "id": "MEMORY-018",
     "category": "memory",
-    "requirement": "dev:jpeg: host peak 494,416 charged bytes; largest request 34,560 bytes",
+    "requirement": "dev:jpeg: host peak 494,400 charged bytes; largest request 34,560 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3369,7 +3370,7 @@
   {
     "id": "MEMORY-019",
     "category": "memory",
-    "requirement": "dev:quant: host peak 676,894 charged bytes; largest request 32,768 bytes",
+    "requirement": "dev:quant: host peak 676,930 charged bytes; largest request 32,768 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3382,7 +3383,7 @@
   {
     "id": "MEMORY-020",
     "category": "memory",
-    "requirement": "dev:dither: host peak 653,510 charged bytes; largest request 0 bytes",
+    "requirement": "dev:dither: host peak 653,546 charged bytes; largest request 0 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3395,7 +3396,7 @@
   {
     "id": "MEMORY-021",
     "category": "memory",
-    "requirement": "dev:write: host peak 737,898 charged bytes; largest request 345,600 bytes",
+    "requirement": "dev:write: host peak 572,014 charged bytes; largest request 0 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3408,7 +3409,7 @@
   {
     "id": "MEMORY-022",
     "category": "memory",
-    "requirement": "dev:big: host peak 771,814 charged bytes; largest request 271,332 bytes",
+    "requirement": "dev:big: host peak 707,902 charged bytes; largest request 175,416 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3421,7 +3422,7 @@
   {
     "id": "MEMORY-023",
     "category": "memory",
-    "requirement": "ui:develop: host peak 674,507 charged bytes; largest request 69,984 bytes",
+    "requirement": "ui:develop: host peak 674,559 charged bytes; largest request 69,984 bytes",
     "sources": [
       "ml-dev/filmos/fos_ui.c:679",
       "evidence/audit/memory-profile.json:1"
@@ -3434,7 +3435,7 @@
   {
     "id": "MEMORY-024",
     "category": "memory",
-    "requirement": "dev:contact-sheet: host peak 515,138 charged bytes; largest request 65,552 bytes",
+    "requirement": "dev:contact-sheet: host peak 515,174 charged bytes; largest request 65,552 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"

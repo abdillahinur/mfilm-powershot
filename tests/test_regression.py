@@ -55,17 +55,14 @@ class Regression(unittest.TestCase):
                     d.mkdir()
                 env=dict(self.env,FOS_CARD='build/test/card/')
                 run([SIM/'out/sim',ROOT/'upstream-mfilm'/scene,dirs[0]],env=env)
-                limited = name in {'shelf', 'pages', 'load', 'screen', 'darkroom', 'prints'}
-                if limited:
-                    hardware = json.loads((ROOT/'audit/memory-hardware.json').read_text())
-                    # What the loaded module and its task stack leave; firmware use is unknown.
-                    module = json.loads((ROOT/'audit/module-build.json').read_text())['runtime_bytes']
-                    budget = hardware['free_heap_bytes'] - module['resident'] - 16384
-                    profile = self.tmp/f'{name}-limited.json'
-                    env.update(MF_MEMORY_LIMIT=str(budget), MF_PROFILE_PATH=str(profile))
+                hardware = json.loads((ROOT/'audit/memory-hardware.json').read_text())
+                # What the loaded module and its task stack leave; firmware use is unknown.
+                module = json.loads((ROOT/'audit/module-build.json').read_text())['runtime_bytes']
+                budget = hardware['free_heap_bytes'] - module['resident'] - 16384
+                profile = self.tmp/f'{name}-limited.json'
+                env.update(MF_MEMORY_LIMIT=str(budget), MF_PROFILE_PATH=str(profile))
                 r=run([ROOT/'build/host/sim',ROOT/'upstream-mfilm'/scene,dirs[1]],env=env)
-                if limited:
-                    self.assertEqual(json.loads(profile.read_text())['failures'], 0)
+                self.assertEqual(json.loads(profile.read_text())['failures'], 0)
                 self.assertIn('memory:',r.stderr)
                 left={p.name:hashlib.sha256(p.read_bytes()).digest() for p in dirs[0].iterdir()}
                 right={p.name:hashlib.sha256(p.read_bytes()).digest() for p in dirs[1].iterdir()}

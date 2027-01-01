@@ -11,11 +11,25 @@
 #include "sound.h"
 #include "palette.h"
 #include "mf_capture_chdk.h"
+#include "keyboard.h"
+#include "module_load.h"
 #include "mf_collector.h"
+#include "mf_prompt.h"
+
+static struct mf_prompt prompt;
+static volatile int announced;
+
+/* The module asks once, as it starts. */
+static int page_opened(void)
+{
+    int was = announced;
+    announced = 0;
+    return was;
+}
 
 const struct mf_capture_api mf_capture = {
     MF_CAPTURE_MAGIC, MF_CAPTURE_API, sizeof(struct mf_capture_api),
-    mf_collector_arm, mf_collector_status
+    mf_collector_arm, mf_collector_status, page_opened
 };
 
 static uint32_t opened, opened_tick;
@@ -74,12 +88,51 @@ static void format_time(char out[MF_LOADED_BYTES], uint32_t when)
 static struct mf_capture_event last;
 static int warn_until, beeps, beep_at;
 
+static int shooting_screen(void)
+{
+    return camera_info.state.mode_rec && camera_info.state.gui_mode_none &&
+           canon_menu_active == (int)&canon_menu_active - 4 && !canon_shoot_menu_active;
+}
+
+/* As CHDK's script_autostart() and its start-up module_run(), from the same task. */
+static void end_page(int last, uint32_t now)
+{
+    struct mf_capture_view v;
+    mf_collector_view(&v);
+    int quiet = shooting_screen() && !camera_info.state.is_shutter_half_press && !shooting_in_progress() &&
+                !camera_info.state.state_kbd_script_run && !beeps &&
+                !prompt.held && !kbd_is_key_pressed(KEY_SET);   /* or the page would take the press as an answer */
+    int mode = camera_info.state.gui_mode;
+    int screen = camera_info.state.gui_mode_none ? MF_SCREEN_SHOOTING :
+                 mode == GUI_MODE_MODULE || mode == GUI_MODE_MBOX ? MF_SCREEN_PAGE : MF_SCREEN_LEFT;
+    int what = mf_prompt_step(&prompt, &v, last, quiet, screen, now);
+    if (what == MF_PAGE_CLOSE) exit_alt();      /* back to shooting, not to <ALT> */
+    if (what != MF_PAGE_OPEN) return;
+    enter_alt();
+    gui_activate_alt_mode();
+    announced = 1;
+    module_run("mfilmcap.flt");
+}
+
+int mf_capture_key(void)
+{
+    struct mf_capture_view v;
+    mf_collector_view(&v);
+    int what = mf_prompt_set(&prompt, &v, kbd_is_key_pressed(KEY_SET) != 0,
+                             shooting_screen() && !camera_info.state.is_shutter_half_press &&
+                             !camera_info.state.state_kbd_script_run, get_tick_count());
+    if (what == MF_SET_WIND) mf_collector_wind();
+    return what != MF_SET_PASS;
+}
+
 void mf_capture_service(void)
 {
     int now = get_tick_count();
+    int ended = 0;
     struct mf_capture_event e;
     mf_collector_service(now, format_time);
     if (mf_collector_event(&e)) {
+        ended = e.beeps >= 2;
         last = e;
         beeps = e.beeps;
         beep_at = now;
@@ -90,6 +143,7 @@ void mf_capture_service(void)
         beeps--;
         beep_at = now + 200;
     }
+    end_page(ended, now);
 }
 
 /* A plain count in CHDK's font. The original viewfinder needs the film OS
@@ -100,23 +154,24 @@ void mf_capture_draw(void)
     struct mf_capture_view v;
     char text[32];
     mf_collector_view(&v);
-    int visible = v.loaded && camera_info.state.mode_rec && camera_info.state.gui_mode_none &&
-                  canon_menu_active == (int)&canon_menu_active - 4 && !canon_shoot_menu_active;
+    int warning = warn_until && get_tick_count() - warn_until < 0;
+    int visible = v.loaded && shooting_screen() && (warning || !(v.options & MF_HIDE_COUNT));
     if (!visible) {
         if (drawn) gui_set_need_restore();
         drawn = 0;
         return;
     }
-    if (warn_until && get_tick_count() - warn_until < 0)
+    if (warning)
         sprintf(text, last.past_end ? "ROLL IS FULL" : "FRAME %d: NO RAW", (int)last.frame);
     else {
         warn_until = 0;
         if (!v.known) sprintf(text, "ROLL %03d  --/%d", (int)v.roll, (int)v.exposures);
         else if (v.finished) sprintf(text, "ROLL %03d  END", (int)v.roll);
-        else sprintf(text, "ROLL %03d  %d/%d", (int)v.roll, (int)v.taken + 1, (int)v.exposures);
+        else sprintf(text, "ROLL %03d  %d/%d%s", (int)v.roll, (int)v.taken + 1, (int)v.exposures,
+                     v.need_wind && get_tick_count() / 400 % 2 ? "  WIND" : "");
     }
     int n = strlen(text);
-    while (n < 17) text[n++] = ' ';     /* covers the longest text drawn before */
+    while (n < 23) text[n++] = ' ';     /* covers the longest text drawn before */
     text[n] = 0;
     draw_string(camera_screen.disp_left + FONT_WIDTH, camera_screen.height - 3 * FONT_HEIGHT, text,
                 MAKE_COLOR(COLOR_BLACK, COLOR_WHITE));

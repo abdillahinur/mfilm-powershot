@@ -81,11 +81,13 @@ static int reconcile(struct fos_roll *r, const char *note)
     return ok;
 }
 
-static int arm(const struct fos_roll *r)
+static int arm(const struct mf_state *s)
 {
     struct mf_roll_id id;
-    if (!r->loaded) return mf_capture.arm(0);
-    return roll_id(r, &id) && mf_capture.arm(&id);
+    if (!s->roll.loaded) return mf_capture.arm(0);
+    if (!roll_id(&s->roll, &id)) return 0;
+    id.options = (s->settings[FS_HUD] ? 0 : MF_HIDE_COUNT) | (s->settings[FS_WIND] ? 0 : MF_NO_WIND);
+    return mf_capture.arm(&id);
 }
 
 int mf_capture_resume(struct mf_state *s)
@@ -95,8 +97,9 @@ int mf_capture_resume(struct mf_state *s)
     mf_capture_roll_ended = 0;
     if (!interface_ok()) { fos_port_log("capture: the core's interface differs; exposures are not counted"); return 0; }
     if (r->number > 0 && r->loaded_at[0]) reconcile(r, 0);
-    if (!arm(r)) fos_port_log("capture: could not arm the collector; new exposures join no roll");
-    mf_capture_roll_ended = r->loaded && before < r->exposures && r->shot >= r->exposures;
+    if (!arm(s)) fos_port_log("capture: could not arm the collector; new exposures join no roll");
+    /* Just ended, or asked for with SET at the end of the roll. */
+    mf_capture_roll_ended = (mf_capture.opened() || before < r->exposures) && r->loaded && r->shot >= r->exposures;
     return r->shot != before;
 }
 
@@ -154,7 +157,7 @@ int mf_capture_rewind(struct mf_state *s, int (*save)(void))
     r->loaded = r->need_wind = 0;
     if (save()) return 1;
     *r = before;
-    if (!arm(r)) fos_port_log("capture: collector left disarmed after a failed rewind");
+    if (!arm(s)) fos_port_log("capture: collector left disarmed after a failed rewind");
     return 0;
 }
 
@@ -165,6 +168,16 @@ static void apply_film(int film)
 {
     int iso = fos_films[film].iso;
     if (iso >= 50) shooting_set_iso_mode(iso);      /* below 50 CHDK takes it for a table id */
+}
+
+void mf_capture_reapply(const struct mf_state *s)
+{
+    if (s->roll.loaded && s->roll.film >= 0 && s->roll.film < fos_nfilms) apply_film(s->roll.film);
+}
+
+void mf_capture_settings(const struct mf_state *s)
+{
+    if (interface_ok() && s->roll.loaded && !arm(s)) fos_port_log("capture: viewfinder settings not stored; no roll is armed");
 }
 
 int mf_capture_load(struct mf_state *s, int film, int exposures, int (*save)(void))
@@ -181,7 +194,7 @@ int mf_capture_load(struct mf_state *s, int film, int exposures, int (*save)(voi
     now(r->loaded_at, sizeof(r->loaded_at), "%Y-%m-%d %H:%M");
     /* State first: armed receipts always belong to a roll the state knows. */
     if (!save()) { *r = before; return 0; }
-    if (!arm(r)) fos_port_log("capture: could not arm the collector; new exposures join no roll");
+    if (!arm(s)) fos_port_log("capture: could not arm the collector; new exposures join no roll");
     reconcile(r, 0);                    /* writes the log's header */
     apply_film(film);
     return 1;

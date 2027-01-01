@@ -3,13 +3,13 @@
   "artifacts": {
     "core": {
       "path": "build/chdk-capture/bin/DISKBOOT.BIN",
-      "bytes": 130513,
-      "sha256": "05b24eb401c38ef582ceb209f6c8c7fbd27a280e4e543159c958b66818d550eb"
+      "bytes": 131169,
+      "sha256": "a4e8a4fcefedde82464678ec4bd5fa9bd5e5d55ff8b88a4a7913e526b73198c7"
     },
     "module": {
       "path": "build/capture-module/mfilmcap.flt",
-      "bytes": 255420,
-      "sha256": "35c0751a930bbb9b51f816546f9b5de8fc3cf6c7621ca021695dca593c9ec242"
+      "bytes": 256372,
+      "sha256": "1de084a260341336528fe0597d0d75f2e9320f0472bd4057784b256ea728c167"
     }
   },
   "core": {
@@ -23,36 +23,37 @@
       "occupied": 131144
     },
     "capture": {
-      "text": 88092,
-      "data": 41588,
-      "bss": 9208,
-      "total": 138888,
+      "text": 88716,
+      "data": 41620,
+      "bss": 9272,
+      "total": 139608,
       "start": 3106200,
-      "end": 3245088,
-      "occupied": 138888
+      "end": 3245808,
+      "occupied": 139608
     },
-    "added_occupied": 7744
+    "added_occupied": 8464
   },
   "interface": {
     "export": "mf_capture",
     "words": [
       "0x4341464d",
-      "0x1",
-      "0x14",
-      "0x302265",
-      "0x302639"
+      "0x2",
+      "0x18",
+      "0x302491",
+      "0x302895",
+      "0x301c41"
     ]
   },
   "module_residency": {
     "header": 36,
-    "text": 218368,
-    "data": 23680,
-    "bss": 44568,
-    "resident": 286652,
-    "relocations": 11780,
-    "imports": 1556,
-    "loader_scratch": 11780,
-    "load_peak_requests": 298432
+    "text": 219260,
+    "data": 23696,
+    "bss": 44616,
+    "resident": 287608,
+    "relocations": 11820,
+    "imports": 1560,
+    "loader_scratch": 11820,
+    "load_peak_requests": 299428
   },
   "stack": {
     "unit": "bytes, compiler-reported frames of this project's functions",
@@ -63,11 +64,14 @@
         "mf_capture_note": 208
       },
       "after hook release": {
-        "mf_capture_service": 408,
-        "mf_capture_draw": 200
+        "mf_capture_service": 416,
+        "mf_capture_draw": 224
+      },
+      "keyboard task": {
+        "mf_capture_key": 168
       },
       "boot": {
-        "mf_capture_boot": 300
+        "mf_capture_boot": 308
       },
       "module task": {
         "mf_collector_arm": 424,
@@ -80,17 +84,22 @@
       "__indirect_call",
       "close",
       "draw_string",
+      "enter_alt",
+      "exit_alt",
       "get_focal_length",
       "get_property_case",
       "get_target_dir_name",
       "get_target_file_num",
       "get_tick_count",
+      "gui_activate_alt_mode",
       "gui_set_need_restore",
+      "kbd_is_key_pressed",
       "localtime",
       "memcmp",
       "memcpy",
       "memset",
       "mkdir",
+      "module_run",
       "open",
       "play_sound",
       "read",
@@ -101,6 +110,7 @@
       "shooting_get_iso_market",
       "shooting_get_tv96",
       "shooting_get_zoom",
+      "shooting_in_progress",
       "sprintf",
       "stat",
       "strchr",

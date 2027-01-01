@@ -4,12 +4,12 @@
   "hardware": "pending; never loaded",
   "artifacts": {
     "mfilm.elf": {
-      "bytes": 1208800,
-      "sha256": "2f2eaf4daa4b5a8e061e11e332da3c3c3e9b1b666458aba32739b9bc74b4a1e2"
+      "bytes": 1214196,
+      "sha256": "6c68d7dd4716f9ffca5dac2d1bae4d8d86a6f08f5824c15de125d032076c78ab"
     },
     "mfilm.flt": {
-      "bytes": 243212,
-      "sha256": "8a090b9e839632a25509527ab23613dae36573724222e280587b8f4d7e73876b"
+      "bytes": 243872,
+      "sha256": "bb890a67efbf2ac4ba24212630005642c7c63414c73d92a03b157af00160ab07"
     }
   },
   "source_files": [
@@ -43,15 +43,15 @@
     "build/mfilm/ml-dev/filmos/fos_gfx.c": "0ef6c7be6278ae3ce51bcc4be33e24f7b4905b6fc5440b80848e3a33bc537ed7",
     "build/mfilm/ml-dev/filmos/fos_film.c": "c4384b41df0adbb975a167287fdabdd4eb2bbb46f522ac7ce1ec858f6e065b8f",
     "build/mfilm/ml-dev/filmos/fos_ui.c": "efbae50fbe653a5263599bcfb39278f90c25a5c51289bf9be14bbd72037decde",
-    "build/mfilm/ml-dev/filmos/fos_shelf.c": "9d9abc5d936d53805f26b5aeecdad07c248c5a4b15d8c83ebbd7484fccde713b",
+    "build/mfilm/ml-dev/filmos/fos_shelf.c": "c426b5d0fdffc3e2b05e53a8e33945bc7a04e486fba2a7d930a3c45067e635d1",
     "build/mfilm/ml-dev/filmos/fos_pages.c": "02eb4d40dd3b16f52c97e3165ba0da3a5080f84ba4a60f88799e6b65f6aaf2af",
     "build/mfilm/ml-dev/filmos/fos_hud.c": "33430be6737f8b17a5c64ff2a43f67a844c292f7395f40c36b299ea6bc9097d6",
-    "build/mfilm/ml-dev/filmos/fos_print.c": "43df3a12d83a30ac13a2b6cf3641abd255f0545d4a0ab18e12a412011a18a14f",
-    "build/mfilm/ml-dev/filmos/fos_dark.c": "e05636f595c2e80ce2abc2857f385335e89d511b6621a71f70f1b49801420705",
-    "build/mfilm/ml-dev/filmos/fos_dev.c": "af1d04cc4f7b1fb4dc913fb609323cb8b177bf0ffa2a152701ee618dc87825e9",
+    "build/mfilm/ml-dev/filmos/fos_print.c": "f14731bd8bea64dfcc6f243fc94e6e8d11e1288b5fee16ac3146c3da0f74cc99",
+    "build/mfilm/ml-dev/filmos/fos_dark.c": "598a73d3c6114b3593a1f84aedb127397a9f75e26ee4c47f8f5782d6649db1ef",
+    "build/mfilm/ml-dev/filmos/fos_dev.c": "2999e2b833d267eba9bbc337b524ce6813832f3f157696fe21bbba6066f51007",
     "build/mfilm/ml-dev/filmos/fos_lab.c": "991f438f6e201b082f43eee9140397ebe50630f465ee27ee7b1dc8cb57625b01",
     "build/mfilm/ml-dev/filmos/fos_looks.c": "41ba6f2bfde0ed4ee56969c1e8e884b81a32c8b73da5f5cee674049698db2a03",
-    "build/mfilm/ml-dev/filmos/fos_jpeg.c": "5798f7b8f0b04470abc4e836bb31f5da0f8af225feb3c1fb5f8c1c1d9014b3a8",
+    "build/mfilm/ml-dev/filmos/fos_jpeg.c": "e8a0ddfb97141c32fea55e2cd0aedb2430beec440a74ab0b76c7fddcf3b520a8",
     "src/common/memory.c": "92de25a3d06bb2606fe1c4e1fce947910243d2775345ed017d764077e037c8ba",
     "src/common/state.c": "38fdc3e6b236f811c6052a29d22df76062efb82efb1637ffe2d5a7f4b2dbd8ad",
     "src/common/hold.c": "e95294882a525699c25236b98e2e344ec15ca4a9f2f435497d433cd7922f696b",
@@ -59,20 +59,20 @@
     "src/common/finish_print.c": "ae19af0dd0efa08dff43bcb81645b691bb65eb58bb3e7970e13cf3193936f099",
     "src/common/jpeg_output.c": "5218e2001932151040172b9e888a975dd7d53a796cbd904bd4a798cfd5d53c4c",
     "src/common/display.c": "2e4e899fad65d75a37617b38a5e690eaee48f21c31ac7259385d3d6a11a70827",
-    "src/chdk/port.c": "32759997b5e91f727650f4970fab7436c2215902c744c82b9115dbc6f3cd7757",
+    "src/chdk/port.c": "52dfe39b88e305586fc928eb77deaefa1e4f9250bff1ec0841ed6f0f38097299",
     "src/chdk/module.c": "004b933ecc40ddd8f7501ed1a9ba3a66cc806aff33e5aeb35891bac873bde435",
     "src/chdk/compat.c": "0a1ffe053eb165a6aa9cea768c755eeea29331e211d747f459ba68344844be1b",
     "third_party/printf/printf.c": "e3f5574ed47249e506d62998f939b0cbc3526249c2ce3c4279a01354d8cad4b5"
   },
   "runtime_bytes": {
     "header": 36,
-    "text": 207876,
+    "text": 208516,
     "data": 22680,
-    "bss": 44552,
-    "resident": 275144,
-    "relocations": 11432,
+    "bss": 44616,
+    "resident": 275848,
+    "relocations": 11452,
     "imports": 1188,
-    "loader_scratch": 11432,
-    "load_peak_requests": 286576
+    "loader_scratch": 11452,
+    "load_peak_requests": 287300
   }
 }

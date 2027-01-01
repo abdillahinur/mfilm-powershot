@@ -84,7 +84,7 @@ def stage_reference(fetch=False):
 
 # Shared with the host tests and the module; the resident core compiles these copies.
 CAPTURE_CORE = ["mf_libc.h", "mf_receipt.h", "mf_receipt.c", "mf_store.h", "mf_store.c",
-                "mf_collector.h", "mf_collector.c", "mf_capture_chdk.h", "mf_capture_chdk.c"]
+                "mf_collector.h", "mf_collector.c", "mf_prompt.h", "mf_capture_chdk.h", "mf_capture_chdk.c"]
 
 
 def stage_chdk(fetch=False, capture=False):

@@ -92,24 +92,63 @@ class Capture(unittest.TestCase):
     def test_viewfinder_count_and_signals(self):
         def view(*commands):
             return tuple(fields(self.run_probe('boot', *commands, 'view')[-1]).values())
-        # loaded known taken of finished | frame beeps no_raw past_end
-        self.assertEqual(view(), (0, 0, 0, 0, 0, 0, 0, 0, 0))
-        self.assertEqual(view(ROLL, 'arm'), (1, 0, 0, 12, 0, 0, 0, 0, 0))
-        self.assertEqual(view('service 0'), (1, 1, 0, 12, 0, 0, 0, 0, 0))
+        # loaded known taken of finished wind options | frame beeps no_raw past_end
+        self.assertEqual(view(), (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+        self.assertEqual(view(ROLL, 'arm'), (1, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0))
+        self.assertEqual(view('service 0'), (1, 1, 0, 12, 0, 0, 0, 0, 0, 0, 0))
         # Waiting for the card already counts; the signal comes with the receipt.
-        self.assertEqual(view('service 0', self.note(1)), (1, 1, 1, 12, 0, 0, 0, 0, 0))
-        self.assertEqual(view(self.note(1), 'service 0'), (1, 1, 1, 12, 0, 1, 0, 0, 0))
-        self.assertEqual(view(self.note(2, raw=0), 'service 0'), (1, 1, 2, 12, 0, 2, 1, 1, 0))
+        self.assertEqual(view('service 0', self.note(1)), (1, 1, 1, 12, 0, 0, 0, 0, 0, 0, 0))
+        self.assertEqual(view(self.note(1), 'service 0'), (1, 1, 1, 12, 0, 1, 0, 1, 0, 0, 0))
+        self.assertEqual(view(self.note(2, raw=0), 'service 0'), (1, 1, 2, 12, 0, 1, 0, 2, 1, 1, 0))
         # After a reboot one file is looked for per call.
-        self.assertEqual(view('service 0', 'service 1'), (1, 0, 0, 12, 0, 0, 0, 0, 0))
-        self.assertEqual(view('service 0', 'service 1', 'service 2'), (1, 1, 2, 12, 0, 0, 0, 0, 0))
+        self.assertEqual(view('service 0', 'service 1'), (1, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0))
+        self.assertEqual(view('service 0', 'service 1', 'service 2'), (1, 1, 2, 12, 0, 0, 0, 0, 0, 0, 0))
         for n in range(3, 12):
             self.run_probe('boot', self.note(n), 'service 0')
-        self.assertEqual(view(self.note(12), 'service 0'), (1, 1, 12, 12, 1, 12, 2, 0, 0))
-        self.assertEqual(view(self.note(13, raw=0), 'service 0'), (1, 1, 13, 12, 1, 13, 1, 0, 1))
+        self.assertEqual(view(self.note(12), 'service 0'), (1, 1, 12, 12, 1, 0, 0, 12, 2, 0, 0))
+        self.assertEqual(view(self.note(13, raw=0), 'service 0'), (1, 1, 13, 12, 1, 0, 0, 13, 1, 0, 1))
         # A new roll starts at nothing; an exposure of the old one still waiting is not its own.
         other = ROLL.replace('12 3 12', '13 3 12')
-        self.assertEqual(view(self.note(14), other, 'arm', 'service 1', 'service 2'), (1, 1, 0, 12, 0, 0, 0, 0, 0))
+        self.assertEqual(view(self.note(14), other, 'arm', 'service 1', 'service 2'), (1, 1, 0, 12, 0, 0, 0, 0, 0, 0, 0))
+
+    def test_winding(self):
+        def wind(*commands):
+            line = fields(self.run_probe('boot', *commands, 'view')[-1])
+            return line['wind'], line['options'], line['taken']
+        self.assertEqual(wind(ROLL, 'arm', self.note(1), 'service 0'), (1, 0, 1))
+        self.assertEqual(wind('service 0', 'service 1'), (0, 0, 1))      # not kept over a reboot
+        self.assertEqual(wind(self.note(2), 'service 0', 'wind'), (0, 0, 2))
+        self.assertEqual(wind(self.note(3), 'service 0', 'wind', self.note(4), 'service 1'), (1, 0, 4))
+        # Switched off in the settings: stored with the roll, which keeps its receipts.
+        self.assertEqual(wind(ROLL + ' 3', 'arm', self.note(5), 'service 0'), (0, 3, 5))
+        self.assertEqual(wind(self.note(6), 'service 0'), (0, 3, 6))
+        self.assertEqual(wind(self.note(7), 'service 0', ROLL, 'arm', self.note(8), 'service 1'), (1, 0, 8))
+        self.assertEqual(len(self.receipts()), 8)
+
+    def test_end_page_and_set_button(self):
+        PASS, KEEP, WIND, END = range(4)
+        SHOOTING, PAGE, LEFT = range(3)
+        def run(*commands):
+            return [int(x) for x in self.run_probe(*commands)]
+        step = lambda finished, last, quiet, screen, now: f'step {finished} 0 {last} {quiet} {screen} {now}'
+        # Opens once, a moment after the last frame, when the camera is quiet; then back to shooting.
+        self.assertEqual(run(step(1, 1, 1, SHOOTING, 1000), step(1, 0, 1, SHOOTING, 2499), step(1, 0, 0, SHOOTING, 3000),
+                             step(1, 0, 1, SHOOTING, 3001), step(1, 0, 0, PAGE, 3100), step(1, 0, 0, LEFT, 9000),
+                             step(1, 0, 1, SHOOTING, 9100), step(1, 0, 1, SHOOTING, 99999)), [0, 0, 0, 1, 0, 2, 0, 0])
+        # Another roll loaded meanwhile; the clock wrapping; ALT left by hand.
+        self.assertEqual(run(step(1, 1, 0, SHOOTING, 1000), step(0, 0, 1, SHOOTING, 5000), step(1, 0, 1, SHOOTING, 6000)), [0, 0, 0])
+        self.assertEqual(run(step(1, 1, 1, SHOOTING, 2**32 - 500), step(1, 0, 1, SHOOTING, 999), step(1, 0, 1, SHOOTING, 1000)), [0, 0, 1])
+        self.assertEqual(run(step(1, 1, 1, SHOOTING, 0), step(1, 0, 1, SHOOTING, 1500), step(1, 0, 0, SHOOTING, 1600),
+                             step(1, 0, 1, LEFT, 1700)), [0, 1, 0, 0])
+        # SET: one press winds and is hidden until let go; the next is Canon's.
+        button = lambda finished, wind, pressed, free, now=0: f'set {finished} {wind} {pressed} {free} 0 {now}'
+        self.assertEqual(run(button(0, 1, 1, 1), button(0, 0, 1, 1), button(0, 0, 0, 1), button(0, 0, 1, 1), button(0, 1, 1, 1)),
+                         [WIND, KEEP, PASS, PASS, PASS])
+        # Pressed in a Canon menu: Canon's, even if the menu closes under it.
+        self.assertEqual(run(button(0, 1, 1, 0), button(0, 1, 1, 1), button(0, 1, 0, 1), button(0, 1, 1, 1)), [PASS, PASS, PASS, WIND])
+        # At the end of the roll SET asks for the page again.
+        self.assertEqual(run(button(1, 0, 1, 1, 5000), step(1, 0, 0, SHOOTING, 5001), button(1, 0, 0, 1), step(1, 0, 1, SHOOTING, 5100)),
+                         [END, 0, PASS, 1])
 
     def test_every_interruption_keeps_or_repeats_the_receipt(self):
         """Process exit at each store step, then a retry as after a reboot."""
@@ -367,6 +406,19 @@ class ModuleRolls(unittest.TestCase):
         logs = self.logs()
         self.assertRegex(logs['ROLL_001.TXT'], r'2  CRW_0002.DNG .*\n\n# rewound .* after 2 of 12 frames\n$')
         self.assertRegex(logs['ROLL_002.TXT'], r'film = portra400\n(.*\n)*1  CRW_0003.DNG .*\n\n# rewound .* after 1 of 24')
+
+    def test_settings_and_end_page(self):
+        HUD, WIND = 0, 3            # FS_HUD, FS_WIND
+        out = self.power_cycle('launch', 'load 0 12', f'setting {HUD} 0', f'setting {WIND} 0', f'setting {HUD} 1', 'reapply')
+        self.assertEqual([x['options'] for x in out], [0, 0, 1, 3, 2, 2])
+        self.assertEqual(out[-1]['iso'], 800)
+        # After a reboot the record alone carries them, and the count goes on.
+        out = self.power_cycle('shoot 1 12', 'launch', 'launch', 'opened', 'launch', 'launch')
+        self.assertEqual([x['options'] for x in out], [2]*6)
+        self.assertEqual((out[1]['shot'], out[1]['ended']), (12, 1))
+        # An ordinary launch later opens the shelf; one the core asked for, the end page.
+        self.assertEqual([x['ended'] for x in out[2:]], [0, 0, 1, 0])
+        self.assertEqual(self.power_cycle('opened', 'launch', 'rewind', 'opened', 'launch')[-1]['ended'], 0)
 
     def test_number_in_use_on_the_card_is_skipped(self):
         (self.card/'DCIM/100CANON').mkdir()

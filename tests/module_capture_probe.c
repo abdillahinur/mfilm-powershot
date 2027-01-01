@@ -12,8 +12,10 @@ static const struct fos_film films[] = {{.key = "cinestill800t", .iso = 800}, {.
 const struct fos_film *fos_films = films;
 int fos_nfilms = 2;
 const int fos_nfstops = 40;
+static int set_opened;
+static int asked_open(void) { int was = set_opened; set_opened = 0; return was; }
 const struct mf_capture_api mf_capture = {MF_CAPTURE_MAGIC, MF_CAPTURE_API, sizeof(mf_capture),
-                                          mf_collector_arm, mf_collector_status};
+                                          mf_collector_arm, mf_collector_status, asked_open};
 static struct mf_state state;
 static int ticks, fail_save, no_memory, stuck, iso;
 
@@ -81,9 +83,13 @@ int main(void)
             if (f) fclose(f);
             memset(&state, 0, sizeof(state));
             state.roll.exposures = 36;
+            state.settings[FS_HUD] = state.settings[FS_WIND] = 1;
             if (n && !mf_state_decode(&state, bytes, n, fos_nfilms)) return 3;
             if (mf_capture_resume(&state)) result = save();
         }
+        else if (!strcmp(command, "opened")) set_opened = 1;
+        else if (!strcmp(command, "setting")) { state.settings[a] = b; mf_capture_settings(&state); result = save(); }
+        else if (!strcmp(command, "reapply")) { iso = 0; mf_capture_reapply(&state); }
         else if (!strcmp(command, "load")) result = mf_capture_load(&state, a, b, save);
         else if (!strcmp(command, "rewind")) result = mf_capture_rewind(&state, save);
         else if (!strcmp(command, "shoot")) {
@@ -100,10 +106,12 @@ int main(void)
         else if (!strcmp(command, "set")) { fail_save = a & 1; no_memory = a & 2; stuck = a & 4; }
         else return 2;
         struct mf_capture_status s;
+        struct mf_capture_view v;
         mf_collector_status(&s);
-        printf("%s result=%d loaded=%d number=%d film=%d exposures=%d shot=%d recent=%d ended=%d armed=%d roll=%d pending=%d iso=%d\n",
+        mf_collector_view(&v);
+        printf("%s result=%d loaded=%d number=%d film=%d exposures=%d shot=%d recent=%d ended=%d armed=%d roll=%d pending=%d iso=%d options=%d\n",
                command, result, state.roll.loaded, state.roll.number, state.roll.film, state.roll.exposures,
-               state.roll.shot, state.roll.recent[0].no, mf_capture_roll_ended, s.armed, s.roll, s.pending, iso);
+               state.roll.shot, state.roll.recent[0].no, mf_capture_roll_ended, s.armed, s.roll, s.pending, iso, v.options);
     }
     return 0;
 }

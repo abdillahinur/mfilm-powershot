@@ -1,0 +1,274 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -332,7 +332,7 @@ enum { ST_OPEN, ST_DECODE, ST_KEY, ST_EXPOSE, ST_GLOW, ST_FINISH, ST_JPEG, ST_QU
+        ST_COUNT };
+ 
+ #define BIG_BANDS   64                  /* a big print's sums are kept in pieces of a megabyte */
+-#define BIG_ROWS    16                  /* its rows finished at a time: a row of JPEG blocks */
++#define BIG_ROWS    16                  /* its rows finished in one go: a row of JPEG blocks */
+ 
+ struct huff
+ {
+@@ -462,12 +462,11 @@ struct fos_dev
+     uint8_t *barena;                    /* the block the tables below are in */
+     uint16_t *bcmap, *brmap;            /* raw column / row -> its line of the print, 0xFFFF: none */
+     uint16_t *bne_r, *bno_r, *bne_c, *bno_c;    /* as ne_r ..: raw rows / columns per line, even and odd */
+-    uint32_t *b32;                      /* a row at work: its sums, */
+-    uint16_t *bcam, *blin;              /* camera colour and positions, linear light */
++    uint32_t *b32;                      /* a row at work: its sums, then in their place its light, its positions, its RGB */
+     int16_t *bvig_x, *bvig_y;
+     uint8_t *bgx, *bfx;
+-    uint8_t *brgb, *bidx;               /* BIG_ROWS rows finished: RGB for the JPEG, indices for the zoom file */
+-    int16_t *berr;
++    uint8_t *bband_j, *bidx;            /* the JPEG's rows (fos_jpeg_row); a row's indices for the zoom file */
++    int16_t *berr;                      /* what the row above left to the next */
+     struct fos_jpeg *bjpeg;
+     void *bzoom;
+     int bfail;                          /* 1: the JPEG couldn't all be written */
+@@ -1104,26 +1103,24 @@ static int big_setup(struct fos_dev *d, int size, int geometry_only)
+      * the camera's small heaps, which Canon lives on too, aren't asked */
+     const int banded = portrait && d->stream_preview;
+     if (banded && !d->big_band) d->big_band = PORTRAIT_BIG_ROWS;
+-    const int n_row = d->reread_big ? 0 : bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4 * (banded ? d->big_band : 1), n_err = (bw + 2) * 3 * 2 * 2;
++    const int n_row = d->reread_big ? 0 : bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4 * (banded ? d->big_band : 1), n_err = (bw + 2) * 3 * 2;
+     const int n_cmap = (d->raw_w * 2 + 3) & ~3, n_rmap = (d->raw_h * 2 + 3) & ~3, n_cnt = line * 2 * 4;
+-    const int n_cam = bw * 3 * 2 * 2, n_vig = ((bw + bh) * 2 + 3) & ~3;
+-    const int n_rgb = (BIG_ROWS * bw * 3 + 3) & ~3, n_g = bw * 2;
+-    const int total = n_row + n_32 + n_err + n_cmap + n_rmap + n_cnt + n_cam + n_vig + n_rgb + n_g;
++    const int n_vig = ((bw + bh) * 2 + 3) & ~3;
++    const int n_band = fos_jpeg_band(bw), n_g = bw * 3;
++    const int total = n_row + n_32 + n_band + n_err + n_cmap + n_rmap + n_cnt + n_vig + n_g;
+     uint8_t *a = d->barena = fos_port_alloc(total);
+     int ok = a != 0;
+     if (ok)
+     {
+         d->brow = (uint16_t **) a; a += n_row;
+         d->b32 = (uint32_t *) a; a += n_32;
++        d->bband_j = a; a += n_band;
+         d->berr = (int16_t *) a; a += n_err;
+         d->bcmap = (uint16_t *) a; a += n_cmap;
+         d->brmap = (uint16_t *) a; a += n_rmap;
+         d->bne_r = (uint16_t *) a; a += n_cnt;
+-        d->bcam = (uint16_t *) a; a += n_cam;
+         d->bvig_x = (int16_t *) a; a += n_vig;
+-        /* The JPEG has the rows before they are dithered, and an index lands
+-         * on a pixel already read: the two share their memory. */
+-        d->brgb = d->bidx = a; a += n_rgb;
++        d->bidx = a; a += bw;
+         d->bgx = a;
+     }
+ #ifdef MF_DNG
+@@ -1164,10 +1161,9 @@ static int big_setup(struct fos_dev *d, int size, int geometry_only)
+     }
+     d->bno_r = d->bne_r + line; d->bne_c = d->bno_r + line; d->bno_c = d->bne_c + line;
+     memset(d->bne_r, 0, line * 2 * 4);
+-    d->blin = d->bcam + bw * 3;
+     d->bvig_y = d->bvig_x + bw;
+     d->bfx = d->bgx + bw;
+-    memset(d->berr, 0, (bw + 2) * 3 * 2 * 2);
++    memset(d->berr, 0, (bw + 2) * 3 * 2);
+ 
+     /* as setup_maps: raw rows across the picture's height (landscape) or width (portrait) */
+     const int rflip = d->orient == 6 || d->orient == 3, cflip = d->orient == 8 || d->orient == 3;
+@@ -3604,16 +3600,16 @@ static __attribute__((noinline)) void big_dither(struct fos_dev *d, const uint8_
+     const uint8_t *inv = d->inv;
+     const uint8_t (*pal)[3] = d->pal;
+     const int dir = y & 1 ? -1 : 1, st = 3 * dir;
+-    int16_t *cur = d->berr + ((y & 1) ? (W + 2) * 3 : 0);
+-    int16_t *nxt = d->berr + ((y & 1) ? 0 : (W + 2) * 3);
+-    memset(nxt, 0, (W + 2) * 3 * 2);
++    /* one row of errors: a place is written for the row below once this row
++     * has nothing more to add to it, which is just after it was read */
++    int ahead[3] = { 0, 0, 0 }, under[3] = { 0, 0, 0 }, behind[3] = { 0, 0, 0 };
+     const int x = dir > 0 ? 0 : W - 1;
+     const uint8_t *p = rgb + 3 * x;
+     uint8_t *o = idx + x;
+-    int16_t *c = cur + (x + 1) * 3, *n = nxt + (x + 1) * 3;
+-    for (int k = 0; k < W; k++, p += st, o += dir, c += st, n += st)
++    int16_t *c = d->berr + (x + 1) * 3;
++    for (int k = 0; k < W; k++, p += st, o += dir, c += st)
+     {
+-        int r = p[0] + (c[0] >> 4), g = p[1] + (c[1] >> 4), b = p[2] + (c[2] >> 4);
++        int r = p[0] + ((c[0] + ahead[0]) >> 4), g = p[1] + ((c[1] + ahead[1]) >> 4), b = p[2] + ((c[2] + ahead[2]) >> 4);
+         r = r < 0 ? 0 : r > 255 ? 255 : r;
+         g = g < 0 ? 0 : g > 255 ? 255 : g;
+         b = b < 0 ? 0 : b > 255 ? 255 : b;
+@@ -3621,13 +3617,17 @@ static __attribute__((noinline)) void big_dither(struct fos_dev *d, const uint8_
+         int i = inv[cell] ? inv[cell] - 1 : nearest(d, cell);
+         *o = (uint8_t) (i + 1);
+         const uint8_t *q = pal[i];
+-        int e = r - q[0];
+-        c[st] = (int16_t) (c[st] + e * 7); n[-st] = (int16_t) (n[-st] + e * 3); n[0] = (int16_t) (n[0] + e * 5); n[st] = (int16_t) (n[st] + e);
+-        e = g - q[1];
+-        c[st + 1] = (int16_t) (c[st + 1] + e * 7); n[1 - st] = (int16_t) (n[1 - st] + e * 3); n[1] = (int16_t) (n[1] + e * 5); n[st + 1] = (int16_t) (n[st + 1] + e);
+-        e = b - q[2];
+-        c[st + 2] = (int16_t) (c[st + 2] + e * 7); n[2 - st] = (int16_t) (n[2 - st] + e * 3); n[2] = (int16_t) (n[2] + e * 5); n[st + 2] = (int16_t) (n[st + 2] + e);
++        const int err[3] = { r - q[0], g - q[1], b - q[2] };
++        for (int j = 0; j < 3; j++)
++        {
++            int e = err[j];
++            c[j - st] = (int16_t) (behind[j] + e * 3);
++            behind[j] = under[j] + e * 5;
++            under[j] = e;
++            ahead[j] = e * 7;
++        }
+     }
++    for (int j = 0; j < 3; j++) c[j - st] = (int16_t) behind[j];
+ }
+ 
+ #ifdef MF_DNG
+@@ -3670,7 +3670,7 @@ static int big_dng_sums(struct fos_dev *d, int y)
+ /* row y of the big print into rgb: as stage_expose and stage_finish do a
+  * row of the screen's, from its own sums, with the exposure and the glow
+  * the screen's print found */
+-static __attribute__((noinline)) void big_finish(struct fos_dev *d, int y, uint8_t *rgb)
++static __attribute__((noinline)) uint8_t *big_finish(struct fos_dev *d, int y)
+ {
+     const int bw = d->bw, sh = d->bshift;
+     const struct fos_look *L = d->look;
+@@ -3681,11 +3681,11 @@ static __attribute__((noinline)) void big_finish(struct fos_dev *d, int y, uint8
+         if (d->rows_axis_x)
+         {
+             int offset = y % d->big_band;
+-            if (!offset && !portrait_sums(d, y, 1, t32)) { fail(d, "cannot reread portrait enlargement"); return; }
++            if (!offset && !portrait_sums(d, y, 1, t32)) { fail(d, "cannot reread portrait enlargement"); return 0; }
+             t32 += offset * bw * 3;
+             for (int i = 0; i < 3 * bw; i++) t32[i] = (uint32_t)(uint16_t)t32[i] << sh;
+         }
+-        else if (!big_dng_sums(d, y)) { fail(d, "cannot reread large-print DNG row"); return; }
++        else if (!big_dng_sums(d, y)) { fail(d, "cannot reread large-print DNG row"); return 0; }
+     }
+     else
+ #endif
+@@ -3697,8 +3697,12 @@ static __attribute__((noinline)) void big_finish(struct fos_dev *d, int y, uint8
+     const uint16_t *ra, *rb;
+     if (d->rows_axis_x) { a = d->bne_c[y]; b = d->bno_c[y]; ra = d->bne_r; rb = d->bno_r; }
+     else { a = d->bne_r[y]; b = d->bno_r[y]; ra = d->bne_c; rb = d->bno_c; }
+-    expose_cam(d, t32, d->bcam, bw, a, b, ra, rb);
+-    expose_lin(d, d->bcam, d->blin, bw, 0, 0);
++    /* each step's pixel is smaller than the one it is made of, or the same:
++     * all of them in the row's own place */
++    uint16_t *row = (uint16_t *) t32;
++    uint8_t *rgb = (uint8_t *) t32;
++    expose_cam(d, t32, row, bw, a, b, ra, rb);
++    expose_lin(d, row, row, bw, 0, 0);
+     int hal[3];
+     for (int c = 0; c < 3; c++) hal[c] = d->glow ? (int) (L->halation * L->hal_tint[c] * 256) : 0;
+     int32_t grow[GW];
+@@ -3709,14 +3713,15 @@ static __attribute__((noinline)) void big_finish(struct fos_dev *d, int y, uint8
+         const int32_t *g0 = d->glow + gy * GW, *g1 = g0 + GW;
+         for (int j = 0; j < GW; j++) grow[j] = g0[j] * (8 - fy) + g1[j] * fy;
+     }
+-    finish_pos(d->blin, d->bcam, bw, 4096 - d->bvig_y[y], d->bvig_x, d->glow ? grow : 0, d->bgx, d->bfx, hal,
++    finish_pos(row, row, bw, 4096 - d->bvig_y[y], d->bvig_x, d->glow ? grow : 0, d->bgx, d->bfx, hal,
+                (int) (L->hal_thr * 4096));
+-    finish_lut(d->bcam, rgb, bw);
++    finish_lut(row, rgb, bw);
+     int c = grain_clump(L, bw, grain_ref(d)), q3, q2, q1, q0;
+     grain_taps(c, &q3, &q2, &q1, &q0);
+     int grain = grain_strength(L->grain, bw, grain_half_w(d->crop_w, d->crop_h, d->rows_axis_x), q3, q2, q1, q0);
+     if (grain) finish_grain(rgb, bw, d->seed, grain, L->mono, 0, y, q3, q2, q1, q0);
+     stamp_row(d->smask[1], d->sm_w[1], d->sm_h[1], rgb, bw, d->bh, y);
++    return rgb;
+ }
+ 
+ /* its next rows, to the JPEG and the zoom file */
+@@ -3725,15 +3730,12 @@ static void big_rows(struct fos_dev *d)
+     const int bw = d->bw, y0 = d->row, n = d->bh - y0 < BIG_ROWS ? d->bh - y0 : BIG_ROWS;
+     for (int i = 0; i < n; i++)
+     {
+-        big_finish(d, y0 + i, d->brgb + i * bw * 3);
++        const uint8_t *rgb = big_finish(d, y0 + i);
+         if (d->err) return;
+-    }
+-    if (d->bjpeg) fos_jpeg_rows(d->bjpeg, d->brgb, bw * 3, n);
+-    if (d->bzoom)
+-    {
+-        for (int i = 0; i < n; i++)
+-            big_dither(d, d->brgb + i * bw * 3, d->bidx + i * bw, y0 + i);
+-        if (fos_port_write(d->bzoom, d->bidx, n * bw) != n * bw)
++        if (d->bjpeg) fos_jpeg_row(d->bjpeg, rgb, d->bband_j);
++        if (!d->bzoom) continue;
++        big_dither(d, rgb, d->bidx, y0 + i);
++        if (fos_port_write(d->bzoom, d->bidx, bw) != bw)
+         {
+             fail(d, "cannot write zoom rows");
+             return;
+--- a/ml-dev/filmos/fos_jpeg.c
++++ b/ml-dev/filmos/fos_jpeg.c
+@@ -423,6 +423,61 @@ void fos_jpeg_rows(struct fos_jpeg *j, const uint8_t *rgb, int stride, int rows)
+     j->y += rows;
+ }
+ 
++/* A band holds what the blocks are made of, not the pixels: two rows' colour
++ * sums, sixteen rows of luma and eight of each colour, the picture's width
++ * filled up to whole blocks. */
++int fos_jpeg_band(int width)
++{
++    int w = (width + 15) & ~15;
++    return w * 4 + w * 16 + w * 8;
++}
++
++void fos_jpeg_row(struct fos_jpeg *j, const uint8_t *rgb, uint8_t *band)
++{
++    const int width = j->width, w = (width + 15) & ~15, half = w / 2;
++    int32_t *sum = (int32_t *) band;            /* Cb, then Cr, of the row pair */
++    uint8_t *luma = band + w * 4;
++    int8_t *chroma = (int8_t *) luma + w * 16;
++    /* the last row stands in for those missing below it */
++    for (int again = 1; again; )
++    {
++        const int r = j->y & 15;
++        uint8_t *o = luma + r * w;
++        if (!(r & 1)) memset(sum, 0, w * sizeof(*sum));
++        const uint8_t *px = rgb;
++        for (int x = 0; x < w; x++)
++        {
++            int R = px[0], G = px[1], B = px[2];
++            o[x] = (uint8_t) ((19595 * R + 38470 * G + 7471 * B + 32768) >> 16);
++            sum[x >> 1] += -11059 * R - 21709 * G + 32768 * B;
++            sum[half + (x >> 1)] += 32768 * R - 27439 * G - 5329 * B;
++            if (x < width - 1) px += 3;
++        }
++        if (r & 1)
++            for (int x = 0; x < w; x++)
++                chroma[(r >> 1) * w + x] = (int8_t) ((sum[x] + 131072) >> 18);
++        j->y++;
++        again = j->y >= j->height && r < 15;
++        if (r < 15) continue;
++        int32_t blk[64];
++        for (int mx = 0; mx < w; mx += 16)
++        {
++            for (int b = 0; b < 4; b++)
++            {
++                const uint8_t *s = luma + (b >> 1) * 8 * w + mx + (b & 1) * 8;
++                for (int i = 0; i < 64; i++) blk[i] = s[(i >> 3) * w + (i & 7)] - 128;
++                block(&j->w, blk, 0, &j->dc[0]);
++            }
++            for (int c = 0; c < 2; c++)
++            {
++                const int8_t *s = chroma + c * half + mx / 2;
++                for (int i = 0; i < 64; i++) blk[i] = s[(i >> 3) * w + (i & 7)];
++                block(&j->w, blk, 1, &j->dc[1 + c]);
++            }
++        }
++    }
++}
++
+ int fos_jpeg_end(struct fos_jpeg *j)
+ {
+     if (!j) return 0;
+--- a/ml-dev/filmos/fos_jpeg.h
++++ b/ml-dev/filmos/fos_jpeg.h
+@@ -19,6 +19,11 @@ struct fos_jpeg_meta
+ struct fos_jpeg;
+ struct fos_jpeg *fos_jpeg_begin(const char *path, int width, int height, int quality, const struct fos_jpeg_meta *meta);
+ void fos_jpeg_rows(struct fos_jpeg *j, const uint8_t *rgb, int stride, int rows);
++/* or one row at a time, from the top, each given up once the call returns:
++ * band is fos_jpeg_band(width) bytes, word-aligned, the caller's until the
++ * last row. The same file as fos_jpeg_rows makes. */
++int  fos_jpeg_band(int width);
++void fos_jpeg_row(struct fos_jpeg *j, const uint8_t *rgb, uint8_t *band);
+ int  fos_jpeg_end(struct fos_jpeg *j);
+ int  fos_jpeg_size(void);              /* the memory fos_jpeg_begin takes */
+ 

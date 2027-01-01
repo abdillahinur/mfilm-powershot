@@ -8,4 +8,5 @@ void mf_capture_begin(void);            /* RAW hook: before EXIF capture clears 
 void mf_capture_note(int raw, const char *path);
 void mf_capture_service(void);          /* spytask, hook released */
 void mf_capture_draw(void);             /* spytask, after gui_redraw() */
+int mf_capture_key(void);               /* keyboard task: 1 hides the buttons from Canon */
 #endif

@@ -23,7 +23,7 @@ SUB = 'platform/ixus285_elph360hs/sub/100c'
 # core flags from the staged arm_rules.inc and build_rules.inc
 FLAGS = ['-fno-inline', '-Os', '-fno-strict-aliasing', '-fno-schedule-insns2', '-march=armv5te',
          '-mtune=arm946e-s', '-fcommon', '-fno-tree-loop-distribute-patterns', '-mthumb', '-nostdinc', '-DVER_CHDK']
-ENTRIES = {'raw hook': ['mf_capture_begin', 'mf_capture_note'], 'after hook release': ['mf_capture_service', 'mf_capture_draw'],
+ENTRIES = {'raw hook': ['mf_capture_begin', 'mf_capture_note'], 'after hook release': ['mf_capture_service', 'mf_capture_draw'], 'keyboard task': ['mf_capture_key'],
            'boot': ['mf_capture_boot'], 'module task': ['mf_collector_arm', 'mf_collector_status']}
 
 
@@ -70,14 +70,14 @@ def measure():
     capture, symbols, elf = core(tree, bins)
     path, external = stack(tree, bins)
     raw = elf.read_bytes()
-    # The interface object as linked: magic, version, size, two Thumb entry points.
+    # The interface object as linked: magic, version, size, three Thumb entry points.
     sections = subprocess.check_output([bins/'arm-none-eabi-objdump', '-h', elf], text=True)
     for address, offset, size in [(int(v, 16), int(o, 16), int(s, 16)) for s, v, o in
                                   re.findall(r'^\s*\d+ \S+\s+(\w+)\s+(\w+)\s+\w+\s+(\w+)', sections, re.M)]:
         if address <= symbols['mf_capture'] < address + size:
             at = offset + symbols['mf_capture'] - address
-            words = [int.from_bytes(raw[at+i:at+i+4], 'little') for i in range(0, 20, 4)]
-    expected = [0x4341464d, 1, 20, symbols['mf_collector_arm'] | 1, symbols['mf_collector_status'] | 1]
+            words = [int.from_bytes(raw[at+i:at+i+4], 'little') for i in range(0, 24, 4)]
+    expected = [0x4341464d, 2, 24, symbols['mf_collector_arm'] | 1, symbols['mf_collector_status'] | 1, symbols['page_opened'] | 1]
     if words != expected:
         raise SystemExit(f'interface object differs: {words} != {expected}')
     module = ROOT/'build/capture-module/mfilmcap.flt'

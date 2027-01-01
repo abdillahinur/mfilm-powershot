@@ -1,6 +1,7 @@
 """Pin selection without modifying an existing user-supplied upstream checkout."""
 import importlib.util
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,6 +38,15 @@ class Staging(unittest.TestCase):
             with self.assertRaises(SystemExit): stage.apply_patch(patch,dest)
             patch.write_text(body);stage.apply_patch(patch,dest)
             self.assertEqual((dest/'value').read_text(),'new\n')
+
+
+class Tools(unittest.TestCase):
+    def test_allocation_trace_follows_the_build(self):
+        """It lists its own sources: a new one must not break it unnoticed."""
+        sys.path.insert(0, str(ROOT/'tools'))
+        from allocation_trace import build_trace
+        with tempfile.TemporaryDirectory(dir=ROOT/'build') as temp:
+            self.assertTrue(build_trace(ROOT/'build/mfilm/ml-dev/filmos', Path(temp)).exists())
 
 
 if __name__=='__main__':unittest.main()

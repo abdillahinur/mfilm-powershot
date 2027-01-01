@@ -149,7 +149,7 @@ int mf_receipt_decode(struct mf_receipt *r, const uint8_t *in, int size)
            get_text(r->jpeg, in + JPEG_AT, MF_JPEG_CANDIDATE) && valid(r);
 }
 
-/* magic 4, version 4, generation 4, loaded, number, film, exposures, texts, CRC. */
+/* magic 4, version 4, generation 4, loaded, number, film, exposures, texts, options, CRC. */
 int mf_arm_encode(const struct mf_roll_id *r, uint32_t generation, uint8_t out[MF_ARM_BYTES])
 {
     memset(out, 0, MF_ARM_BYTES);
@@ -164,6 +164,7 @@ int mf_arm_encode(const struct mf_roll_id *r, uint32_t generation, uint8_t out[M
         put(out + 24, (uint32_t)r->exposures);
         put_text(out + 28, r->key, MF_KEY_BYTES);
         put_text(out + 52, r->loaded_at, MF_LOADED_BYTES);
+        put(out + 72, (uint32_t)r->options);
     }
     put(out + MF_ARM_BYTES - 4, mf_receipt_hash(out, MF_ARM_BYTES - 4));
     return 1;
@@ -180,6 +181,7 @@ int mf_arm_decode(struct mf_roll_id *r, uint32_t *generation, const uint8_t *in,
     r->number = (int32_t)get(in + 16);
     r->film = (int32_t)get(in + 20);
     r->exposures = (int32_t)get(in + 24);
+    r->options = (int32_t)get(in + 72);
     return get_text(r->key, in + 28, MF_KEY_BYTES) &&
            get_text(r->loaded_at, in + 52, MF_LOADED_BYTES) && mf_roll_valid(r);
 }

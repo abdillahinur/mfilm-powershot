@@ -62,7 +62,7 @@ The user subsequently authorized ongoing pushes as their GitHub account and sele
 
 ## Integrated darkroom checkpoint
 
-The populated landscape medium workflow peaks at 771,814 charged bytes (1,026,149 before patches 0022 to 0024). It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. It completes at 768 KiB and is refused at 640 KiB. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
+The populated landscape medium workflow peaks at 707,902 charged bytes (1,026,149 before patches 0022 to 0024). It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. It completes at 768 KiB and is refused at 640 KiB. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
 
 Standalone orientations 6 and 8 on the full-sensor synthetic crop produced identical stamped BMP/JPEG/zoom bytes to the unrestricted resident implementation for each requested size. Portrait JPEG dimensions are 360×480, 1296×1728 and 1944×2592. These test the adapter against its earlier implementation. Scene and stock regressions retain their separate upstream references.
 
@@ -139,3 +139,17 @@ These limits are project policy. The heat limits are a cautious guess, not a Can
 - Power: CHDK prevents automatic shutdown while the module is open, with its default `alt_prevent_shutdown` setting. The port adds nothing. A user who changed that setting loses it.
 - Dimming: CHDK's backlight calls are empty stubs for GM1.00C, so INFO cannot dim the screen. The module logs this.
 - Not implemented: development with the lens retracted or the screen off. No reading has been taken from the camera by this code.
+
+## Large prints, the gallery and the end of a roll (2027-01-01)
+
+Patch 0030 keeps one RGB row and one row of dithering errors while enlarging. All sizes, S to L, now finish in both orientations, with date stamps, in what the baseline module (795,472 bytes) and the capture pair (775,248) leave. Files are identical to those made before the patch on the small fixtures and on full-sensor random content. This replaces the statement above that size L does not fit.
+
+Patch 0031 fixes a fault that no earlier test showed: at those same budgets the gallery could not load any print, contact sheet or shelf sample, and said they were not developed. The comparisons with upstream had run that screen on an empty card or without a limit. Prints are now read straight into the canvas and zoom reads sixteen rows at a time.
+
+`tests/test_session.py` is new. It develops three rolls in one go with unmodified upstream and with the port, compares every JPEG, print, sheet and zoom file, then compares gallery, zoom, darkroom, home and sample screens frame by frame with the port held to 775,000 bytes. It also deletes a roll's prints and develops them again at size L. The negatives are hashed throughout. All 29 upstream scenes now run at the loaded module's budget. Both use upstream's CR2 input, because upstream cannot read DNG.
+
+The capture core gained the wind reminder with SET, the end-of-roll page opening by itself, and the two settings that go with them. Their decisions are host-tested. The key, ALT and module calls are compiled only. See CAPTURE.md.
+
+`tools/allocation_trace.py` had been broken by an earlier change to the source list. A test now links it.
+
+None of this has run on a camera, and the 256 KiB reserve still prevents a launch there.

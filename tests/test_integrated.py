@@ -36,11 +36,10 @@ class Integrated(unittest.TestCase):
                 self.assertEqual(set(capped['outputs']), {'IMG_0001.JPG', 'F01.BMP', 'F01.ZOM', 'SHEET.BMP'})
                 self.assertEqual(capped['outputs']['IMG_0001.JPG']['dimensions'], size)
                 self.assertEqual(capped['outputs'], unrestricted['outputs'])
-                # Size L does not fit: upstream's rule is the next size down, not a failed frame.
                 with mock.patch.dict(os.environ, FOS_SIZE='2'):
-                    larger, stepped = trial(0, raw), trial(budget, raw)
+                    larger, fitted = trial(0, raw), trial(budget, raw)
                 self.assertEqual(larger['outputs']['IMG_0001.JPG']['dimensions'], [n*3//2 for n in size])
-                self.assertEqual((stepped['exit'], stepped['outputs']), (0, unrestricted['outputs']))
+                self.assertEqual((fitted['exit'], fitted['outputs']), (0, larger['outputs']))
 
     def test_stamped_rolls_fit_what_the_capture_pair_leaves(self):
         """Every size that is accepted is finished, with its date, or the next one down is made."""
@@ -51,8 +50,9 @@ class Integrated(unittest.TestCase):
             x = np.arange(5344, dtype=np.uint16)[None, :]
             y = np.arange(3950, dtype=np.uint16)[:, None]
             jobs = {}
-            # 840,000: room for a portrait L only when its passes sum fewer rows.
-            for size, limits in (('1', (0, budget)), ('2', (0, budget, 797584, 840000))):
+            # 750,000: too little for a landscape L, whose rule is the next size down. A
+            # portrait L still fits there, its passes summing fewer rows.
+            for size, limits in (('1', (0, 750000, budget)), ('2', (0, 750000, budget))):
                 with mock.patch.dict(os.environ, FOS_SIZE=size), ThreadPoolExecutor(4) as pool:
                     for orientation in (1, 6):
                         raw = Path(temp)/f'{orientation}.DNG'
@@ -65,9 +65,9 @@ class Integrated(unittest.TestCase):
         for orientation in (1, 6):
             medium, large = done[orientation, '1', 0], done[orientation, '2', 0]
             self.assertEqual(done[orientation, '1', budget], medium)
-            self.assertEqual(done[orientation, '2', budget], medium)
-            self.assertEqual(done[orientation, '2', 797584], medium)
-            self.assertEqual(done[orientation, '2', 840000], large if orientation == 6 else medium)
+            self.assertEqual(done[orientation, '1', 750000], medium)
+            self.assertEqual(done[orientation, '2', budget], large)
+            self.assertEqual(done[orientation, '2', 750000], large if orientation == 6 else medium)
             self.assertNotEqual(medium, large)
 
     def test_two_frame_production_grain_against_upstream(self):

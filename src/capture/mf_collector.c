@@ -23,7 +23,7 @@ static uint32_t retry_at, retry_ms;
 static struct mf_roll_id folder_roll;   /* next_sequence belongs to this roll */
 static char card_root[8];
 static struct mf_roll_id view_roll;     /* the roll frames_used counts */
-static int frames_used, frames_known;
+static int frames_used, frames_known, need_wind;
 static struct mf_capture_event event;
 
 static void arm_path(char out[40], uint32_t generation)
@@ -38,7 +38,7 @@ void mf_collector_boot(const char *card)
     memset(&folder_roll, 0, sizeof(folder_roll));
     memset(&view_roll, 0, sizeof(view_roll));
     memset(&event, 0, sizeof(event));
-    frames_used = frames_known = 0;
+    frames_used = frames_known = need_wind = 0;
     head = count = lost_since_receipt = next_sequence = retrying = 0;
     roll_switch = arm_generation = retry_ms = 0;
     card_root[0] = 0;
@@ -69,13 +69,13 @@ int mf_collector_arm(const struct mf_roll_id *r)
     uint8_t bytes[MF_ARM_BYTES], saved[MF_ARM_BYTES];
     char path[40];
     arm_path(path, arm_generation);
-    if (active->loaded == r->loaded && (!r->loaded || mf_receipt_same_roll(active, r))) {
+    if (active->loaded == r->loaded && (!r->loaded || (mf_receipt_same_roll(active, r) && active->options == r->options))) {
         /* Already in force. Rewrite nothing if the newest slot agrees. */
         struct mf_roll_id on_card;
         uint32_t generation;
         if (mf_arm_decode(&on_card, &generation, saved, mf_store_read(path, saved, sizeof(saved))) &&
             generation == arm_generation && on_card.loaded == r->loaded &&
-            (!r->loaded || mf_receipt_same_roll(&on_card, r))) return 1;
+            (!r->loaded || (mf_receipt_same_roll(&on_card, r) && on_card.options == r->options))) return 1;
     }
     /* Attribute nothing while the durable choice is uncertain. */
     rolls[(roll_switch + 1) & 1] = none;
@@ -160,7 +160,7 @@ static void find_frames(void)
     if (!roll.loaded) return;
     if (!view_roll.loaded || !mf_receipt_same_roll(&view_roll, &roll)) {
         view_roll = roll;
-        frames_used = frames_known = 0;
+        frames_used = frames_known = need_wind = 0;
     }
     if (frames_known) return;
     if (frames_used < MF_ROLL_RECEIPTS && mf_receipt_folder(folder, sizeof(folder), card_root, &roll) &&
@@ -181,9 +181,11 @@ static void frame_used(const struct mf_receipt *r)
     frames_known = 1;
     memset(&event, 0, sizeof(event));
     event.frame = r->sequence;
+    need_wind = 0;
     if (r->sequence > roll.exposures) { event.past_end = event.beeps = 1; return; }
     if (r->raw != MF_RAW_SAVED) event.no_raw = event.beeps = 1;
     if (r->sequence == roll.exposures) event.beeps += 2;
+    need_wind = r->sequence < roll.exposures && !(roll.options & MF_NO_WIND);
 }
 
 void mf_collector_view(struct mf_capture_view *out)
@@ -195,13 +197,17 @@ void mf_collector_view(struct mf_capture_view *out)
     out->loaded = 1;
     out->roll = roll.number;
     out->exposures = roll.exposures;
+    out->options = roll.options;
     if (!frames_known || !mf_receipt_same_roll(&view_roll, &roll)) return;
     out->known = 1;
     out->taken = frames_used;
     for (int i = 0; i < count; i++)
         if (mf_receipt_same_roll(&queue[(head + i) % MF_PENDING].receipt.roll, &roll)) out->taken++;
     out->finished = out->taken >= roll.exposures;
+    out->need_wind = need_wind && !(roll.options & MF_NO_WIND);
 }
+
+void mf_collector_wind(void) { need_wind = 0; }
 
 int mf_collector_event(struct mf_capture_event *out)
 {
