@@ -20,6 +20,17 @@ def archive(repo, commit, dest, paths=()):
         t.extractall(dest, filter="data")
 
 
+def apply_patch(patch, dest):
+    """git apply exits 0 after skipping git-format patches below another repository's root."""
+    names = [line[6:].split("\t")[0] for line in patch.read_text().splitlines() if line.startswith("+++ b/")]
+    def state():
+        return [(dest/n).read_bytes() if (dest/n).exists() else None for n in names]
+    before = state()
+    subprocess.run(["git", "apply", "--unsafe-paths", str(patch)], cwd=dest, check=True)
+    if not names or any(a == b for a, b in zip(before, state())):
+        raise SystemExit(f"{patch.name} was not applied; use plain a/ b/ headers without 'diff --git' lines")
+
+
 def ensure_repo(path, url, commit, fetch):
     if not (path / ".git").exists():
         if not fetch:
@@ -51,7 +62,7 @@ def stage_mfilm(fetch=False):
         shutil.rmtree(dest)
     archive(repo, lock["commit"], dest)
     for patch in patches:
-        subprocess.run(["git", "apply", "--unsafe-paths", str(patch)], cwd=dest, check=True)
+        apply_patch(patch, dest)
     cache=ROOT/'build/cache/filmluts'
     if cache.exists():
         import shutil
@@ -96,7 +107,7 @@ def stage_chdk(fetch=False, capture=False):
         archive(repo, lock["base_commit"], dest)
         archive(repo, lock["port_commit"], dest, ("platform/ixus285_elph360hs/sub/100c",))
         for patch in patches:
-            subprocess.run(['git','apply','--unsafe-paths',str(patch)],cwd=dest,check=True)
+            apply_patch(patch, dest)
         for source in extra:
             (dest/'core'/source.name).write_bytes(source.read_bytes())
         marker.write_text(stamp)

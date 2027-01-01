@@ -4,12 +4,12 @@
   "hardware": "pending; never loaded",
   "artifacts": {
     "mfilm.elf": {
-      "bytes": 1189652,
-      "sha256": "964cdbb151066131fea476295449a3265b83a4adcecf503dbd0fe4a63a03dfcd"
+      "bytes": 1196052,
+      "sha256": "e8473902b8fcead3c24821c0cefa86be9e3fa115911b6a7c87229a5cb22ac177"
     },
     "mfilm.flt": {
-      "bytes": 239988,
-      "sha256": "d03835c0796a08491d8495ee6ee58f0db48528ffea630432772841caaaf37810"
+      "bytes": 241060,
+      "sha256": "27c3e8609edf9bd366b53144b0f7c29bafa1009173c9c63ac410de641a8ff1fb"
     }
   },
   "source_files": [
@@ -41,12 +41,12 @@
   "source_hashes": {
     "build/mfilm/ml-dev/filmos/fos_gfx.c": "0ef6c7be6278ae3ce51bcc4be33e24f7b4905b6fc5440b80848e3a33bc537ed7",
     "build/mfilm/ml-dev/filmos/fos_film.c": "c4384b41df0adbb975a167287fdabdd4eb2bbb46f522ac7ce1ec858f6e065b8f",
-    "build/mfilm/ml-dev/filmos/fos_ui.c": "24c253ba89dc719a77b092288aabb652b2ddbab68d18b1daa27e658f521b9cee",
-    "build/mfilm/ml-dev/filmos/fos_shelf.c": "53ff04ea8cf3dd6c0b3dfbfd3f5d675fbe1c2ddc8926e61435878ed0bb83a41f",
+    "build/mfilm/ml-dev/filmos/fos_ui.c": "efbae50fbe653a5263599bcfb39278f90c25a5c51289bf9be14bbd72037decde",
+    "build/mfilm/ml-dev/filmos/fos_shelf.c": "9d9abc5d936d53805f26b5aeecdad07c248c5a4b15d8c83ebbd7484fccde713b",
     "build/mfilm/ml-dev/filmos/fos_pages.c": "02eb4d40dd3b16f52c97e3165ba0da3a5080f84ba4a60f88799e6b65f6aaf2af",
     "build/mfilm/ml-dev/filmos/fos_hud.c": "33430be6737f8b17a5c64ff2a43f67a844c292f7395f40c36b299ea6bc9097d6",
     "build/mfilm/ml-dev/filmos/fos_print.c": "43df3a12d83a30ac13a2b6cf3641abd255f0545d4a0ab18e12a412011a18a14f",
-    "build/mfilm/ml-dev/filmos/fos_dark.c": "15da3a81a057a8e14948240cd52c027e3b57faf8c084845930f7f4a4130e1fe9",
+    "build/mfilm/ml-dev/filmos/fos_dark.c": "893d1261ed8403c9003130c4ce8617d2e0e97391ab4b0dfcd4cffac9f033c295",
     "build/mfilm/ml-dev/filmos/fos_dev.c": "143bec97af9baea10999af100750d48a463b4244cfb5cc115722557f60aa119a",
     "build/mfilm/ml-dev/filmos/fos_lab.c": "991f438f6e201b082f43eee9140397ebe50630f465ee27ee7b1dc8cb57625b01",
     "build/mfilm/ml-dev/filmos/fos_looks.c": "41ba6f2bfde0ed4ee56969c1e8e884b81a32c8b73da5f5cee674049698db2a03",
@@ -57,20 +57,20 @@
     "src/common/finish_print.c": "ae19af0dd0efa08dff43bcb81645b691bb65eb58bb3e7970e13cf3193936f099",
     "src/common/jpeg_output.c": "5218e2001932151040172b9e888a975dd7d53a796cbd904bd4a798cfd5d53c4c",
     "src/common/display.c": "2e4e899fad65d75a37617b38a5e690eaee48f21c31ac7259385d3d6a11a70827",
-    "src/chdk/port.c": "b7356406927390ba1abdff121dfa9971c7bea074bec14990f090f324587709e1",
-    "src/chdk/module.c": "c7ee7b945ce5b1fb6d7f193aed96a1758f7827c3f68973db57c07ce21f23fa90",
+    "src/chdk/port.c": "e5fc7d029681f2448805fb8eda0913233bc883bc90f3800f38a6670137767d57",
+    "src/chdk/module.c": "004b933ecc40ddd8f7501ed1a9ba3a66cc806aff33e5aeb35891bac873bde435",
     "src/chdk/compat.c": "0a1ffe053eb165a6aa9cea768c755eeea29331e211d747f459ba68344844be1b",
     "third_party/printf/printf.c": "e3f5574ed47249e506d62998f939b0cbc3526249c2ce3c4279a01354d8cad4b5"
   },
   "runtime_bytes": {
     "header": 36,
-    "text": 205068,
-    "data": 22432,
+    "text": 206048,
+    "data": 22480,
     "bss": 44536,
-    "resident": 272072,
-    "relocations": 11316,
-    "imports": 1136,
-    "loader_scratch": 11316,
-    "load_peak_requests": 283388
+    "resident": 273100,
+    "relocations": 11348,
+    "imports": 1148,
+    "loader_scratch": 11348,
+    "load_peak_requests": 284448
   }
 }

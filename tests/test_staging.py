@@ -27,5 +27,16 @@ class Staging(unittest.TestCase):
             self.assertEqual(git('rev-parse','HEAD',cwd=clone),advanced)
             self.assertEqual((clone/'local').read_text(),'user file')
 
+    def test_a_patch_git_skips_is_an_error(self):
+        # Inside another repository git apply resolves 'diff --git' paths from its root and skips them.
+        with tempfile.TemporaryDirectory(dir=ROOT/'build') as tmp:
+            subprocess.run(['git','init','-q',tmp],check=True)
+            dest=Path(tmp)/'stage';dest.mkdir();(dest/'value').write_text('old\n')
+            body='--- a/value\n+++ b/value\n@@ -1 +1 @@\n-old\n+new\n'
+            patch=Path(tmp)/'0001.patch';patch.write_text('diff --git a/value b/value\n'+body)
+            with self.assertRaises(SystemExit): stage.apply_patch(patch,dest)
+            patch.write_text(body);stage.apply_patch(patch,dest)
+            self.assertEqual((dest/'value').read_text(),'new\n')
+
 
 if __name__=='__main__':unittest.main()

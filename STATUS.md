@@ -62,7 +62,7 @@ The user subsequently authorized ongoing pushes as their GitHub account and sele
 
 ## Integrated darkroom checkpoint
 
-The populated landscape medium workflow peaks at 1,026,149 charged bytes. It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. At 896 KiB development is refused. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
+The populated landscape medium workflow peaks at 936,562 charged bytes (1,026,149 before the packed background). It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. At 896 KiB development is refused. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
 
 Standalone orientations 6 and 8 on the full-sensor synthetic crop produced identical stamped BMP/JPEG/zoom bytes to the unrestricted resident implementation for each requested size. Portrait JPEG dimensions are 360×480, 1296×1728 and 1944×2592. These test the adapter against its earlier implementation. Scene and stock regressions retain their separate upstream references.
 
@@ -88,6 +88,16 @@ The enlargement worker now treats zoom open, header, row and publication failure
 
 ## Resident capture experiment (2027-01-01)
 
-A separate CHDK core now records exposures on the armed roll while the module is not loaded, and a separate companion module turns those records into the original roll logs and exposure count. Source findings, file formats, arming rules, known losses and evidence classes are in CAPTURE.md. `make capture PYTHON=build/venv/bin/python` builds both. The baseline core (`7a214d3c…`) and module (`d03835c0…`) rebuild to the same hashes as before.
+A separate CHDK core now records exposures on the armed roll while the module is not loaded, and a separate companion module turns those records into the original roll logs and exposure count. Source findings, file formats, arming rules, known losses and evidence classes are in CAPTURE.md. `make capture PYTHON=build/venv/bin/python` builds both. Adding it left the baseline core (`7a214d3c…`) and module (`d03835c0…`) hashes unchanged.
 
 Host tests: `tests/test_capture.py`, 20 tests. They found one defect during development: duplicate detection hashed each receipt including its own CRC, which gives the same value for every receipt and made every second exposure a duplicate. The core grows by 6,688 bytes of RAM, which comes out of the same heap the module needs. No capture code has run on a camera.
+
+## Packed screen background (2027-01-01)
+
+Patch 0022 removes the second full canvas. Navigation peaks fall by about 288 KB or more, to 711,402 bytes for film loading. That is the first time the UI fits what the loaded module leaves of the measured heap (798,220 bytes), although not with the provisional 256 KiB reserve. Medium development peaks at 936,562 bytes and still does not fit. Output files are identical to those before the change.
+
+`test_regression` now runs six UI scenes under the post-load budget. `test_background` compares shelf and page navigation with unmodified upstream while the clock changes, and checks that rows Canon draws over are painted again. Decoding cost on the camera is unmeasured.
+
+`git apply` exits successfully after skipping a git-format patch below another repository's root. The first version of 0022 was skipped this way and its tests passed without it. Staging now stops if a patch changes nothing.
+
+CI for bf0b533 passed on macOS and for both ARM builds, and failed on Ubuntu in the host tests. The cause is not known yet. CI now publishes the failing output as an annotation.

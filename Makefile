@@ -18,7 +18,7 @@ check:
 	$(PYTHON) tools/audit.py --check
 	$(PYTHON) tools/parity.py --check
 test: host
-	$(PYTHON) -m unittest discover -s tests -v
+	$(PYTHON) tools/run_tests.py
 target:
 	$(PYTHON) tools/build_target.py
 module:

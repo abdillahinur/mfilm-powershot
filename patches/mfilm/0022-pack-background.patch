@@ -1,0 +1,287 @@
+--- a/ml-dev/filmos/fos_dark.c
++++ b/ml-dev/filmos/fos_dark.c
+@@ -1353,7 +1353,7 @@ void prints_enter(int arg)
+         ui_hints(h, 2);
+         ui_to_bg(0);
+     }
+-    else memset(ui_bg, fos_ix(FC(RAMP_GRAY, 0)), FOS_W * FOS_H);
++    else ui_bg_fill(fos_ix(FC(RAMP_GRAY, 0)));
+ }
+ 
+ void prints_leave()
+@@ -1516,7 +1516,7 @@ int prints_update(int dt)
+             memset(cv->px, fos_ix(FC(RAMP_GRAY, 0)), FOS_W * FOS_H);
+             fos_port_present(cv->px, FOS_W, 0, FOS_H);
+             fos_port_palette();
+-            memset(ui_bg, fos_ix(FC(RAMP_GRAY, 0)), FOS_W * FOS_H);
++            ui_bg_fill(fos_ix(FC(RAMP_GRAY, 0)));
+             pv_back();
+             return 1;
+         case PV_SHOW:
+--- a/ml-dev/filmos/fos_shelf.c
++++ b/ml-dev/filmos/fos_shelf.c
+@@ -215,6 +215,7 @@ static void stage_bg(int y0, int y1)
+ {
+     const int mul = fos_ramp_mul[RAMP_GRAY];
+     const int base = fos_ramp_base[RAMP_GRAY], last = fos_ramp_last[RAMP_GRAY];
++    ui_bg_open(y0 > 0 || y1 < FOS_H);
+     for (int y = y0; y < y1; y++)
+     {
+         uint8_t *row = &ui_bg[y * FOS_W];
+--- a/ml-dev/filmos/fos_ui.c
++++ b/ml-dev/filmos/fos_ui.c
+@@ -25,7 +25,8 @@ static struct fos_canvas canvas;
+ enum { BAND_HEIGHT = 8 };
+ static int band_mode, canvas_failed;
+ static int restore_canvas(void);
+-static uint8_t *buf_cv, *buf_bg, *buf_snap;
++static uint8_t *buf_cv, *buf_bg, *buf_snap; /* buf_bg: packed rows, or plain ones in band mode */
++static int bg_open;                         /* the canvas holds a background being baked */
+ 
+ static int screen, screen_from;
+ static int dmg_y0 = FOS_H, dmg_y1 = 0;
+@@ -120,6 +121,109 @@ void fos_ui_overdrawn(int y0, int y1)
+     ui_damage_all();
+ }
+ 
++/* ---------------------------------------------------------------- background */
++
++/* A full background is kept packed. Bayer shading repeats every four
++ * pixels, so a packet either repeats the four pixels before it (up to 128)
++ * or stores that many literals. Rows stand alone: a row table comes first. */
++static int pack_row(const uint8_t *row, uint8_t *out)
++{
++    int size = 0;
++    for (int x = 0; x < FOS_W;)
++    {
++        int start = x++;
++        int copy = start >= 4 && row[start] == row[start - 4];
++        while (x < FOS_W && x - start < 128 &&
++               (x >= 4 && row[x] == row[x - 4]) == copy) x++;
++        int count = x - start;
++        if (out) out[size] = (copy ? 128 : 0) + count - 1;
++        size++;
++        if (!copy)
++        {
++            if (out) memcpy(out + size, row + start, count);
++            size += count;
++        }
++    }
++    return size;
++}
++
++static void unpack_row(int y, uint8_t *row)
++{
++    if (!buf_bg) { memset(row, 0, FOS_W); return; }
++    const uint8_t *in = buf_bg + ((const uint32_t *) buf_bg)[y];
++    for (int x = 0; x < FOS_W;)
++    {
++        unsigned tag = *in++;
++        int end = x + (tag & 127) + 1;
++        if (tag < 128)
++        {
++            memcpy(row + x, in, end - x);
++            in += end - x;
++            x = end;
++            continue;
++        }
++        while (x < end && ((uintptr_t) (row + x) & 3)) { row[x] = row[x - 4]; x++; }
++        if (end - x >= 4)
++        {
++            uint32_t four;
++            memcpy(&four, __builtin_assume_aligned(row + x - 4, 4), 4);
++            for (; end - x >= 4; x += 4) memcpy(__builtin_assume_aligned(row + x, 4), &four, 4);
++        }
++        for (; x < end; x++) row[x] = row[x - 4];
++    }
++}
++
++static uint8_t *bg_alloc(int size)
++{
++    fos_port_free(buf_bg);
++    buf_bg = fos_port_alloc(size);
++    if (buf_bg) return buf_bg;
++    canvas_failed = 1;
++    fos_port_log("screen: insufficient memory for the background");
++    return 0;
++}
++
++void ui_bg_open(int keep)
++{
++    if (band_mode || bg_open) return;
++    bg_open = 1;
++    ui_bg = canvas.px;
++    if (keep)
++        for (int y = 0; y < FOS_H; y++) unpack_row(y, ui_bg + y * FOS_W);
++}
++
++/* The canvas was the workspace: whatever the screen was is gone from it. */
++static void bg_close(void)
++{
++    if (!bg_open) return;
++    int size = FOS_H * 4;
++    for (int y = 0; y < FOS_H; y++) size += pack_row(ui_bg + y * FOS_W, 0);
++    if (bg_alloc(size))
++    {
++        int at = FOS_H * 4;
++        for (int y = 0; y < FOS_H; y++)
++        {
++            ((uint32_t *) buf_bg)[y] = at;
++            at += pack_row(ui_bg + y * FOS_W, buf_bg + at);
++        }
++    }
++    bg_open = 0;
++    ui_bg = 0;
++    cv_on_screen = 0;
++    ui_clobbered = 1;
++    ui_damage_all();
++}
++
++void ui_bg_fill(uint8_t ix)
++{
++    uint8_t row[FOS_W];
++    memset(row, ix, FOS_W);
++    int size = pack_row(row, 0);
++    if (!bg_alloc(FOS_H * 4 + size)) return;
++    for (int y = 0; y < FOS_H; y++) ((uint32_t *) buf_bg)[y] = FOS_H * 4;
++    pack_row(row, buf_bg + FOS_H * 4);
++}
++
+ /* ---------------------------------------------------------------- widgets */
+ 
+ void ui_bg_restore(int x, int y, int w, int h)
+@@ -128,9 +232,18 @@ void ui_bg_restore(int x, int y, int w, int h)
+     w = fos_clamp(w, 0, FOS_W - x); h = fos_clamp(h, 0, FOS_H - y);
+     int first = band_mode && y < cv->cy0 ? cv->cy0 : y;
+     int end = band_mode && y + h > cv->cy1 ? cv->cy1 : y + h;
++    uint32_t part[FOS_W / 4];
+     for (int j = first; j < end; j++)
+-        memcpy(&cv->px[(j - cv->row_origin) * cv->pitch + x],
+-               &ui_bg[(j - cv->row_origin) * FOS_W + x], w);
++    {
++        uint8_t *to = &cv->px[(j - cv->row_origin) * cv->pitch + x];
++        if (band_mode) memcpy(to, &ui_bg[(j - cv->row_origin) * FOS_W + x], w);
++        else if (w == FOS_W) unpack_row(j, to);
++        else
++        {
++            unpack_row(j, (uint8_t *) part);
++            memcpy(to, (uint8_t *) part + x, w);
++        }
++    }
+ }
+ 
+ /* static parts of a screen are drawn once into its background */
+@@ -140,6 +253,7 @@ void ui_to_bg(int on)
+     if (on && cv != &bgcv)
+     {
+         saved = cv;
++        ui_bg_open(1);
+         fos_canvas_init(&bgcv, ui_bg, FOS_W, FOS_W, FOS_H);
+         if (band_mode) {
+             bgcv.row_origin = saved->row_origin;
+@@ -149,7 +263,10 @@ void ui_to_bg(int on)
+         cv = &bgcv;
+     }
+     else if (!on && cv == &bgcv)
++    {
+         cv = saved;
++        bg_close();
++    }
+ }
+ 
+ /* a dark backdrop with a little light from above */
+@@ -166,6 +283,7 @@ void ui_bg_plain()
+     const int mul = fos_ramp_mul[RAMP_GRAY];
+     const int base = fos_ramp_base[RAMP_GRAY], last = fos_ramp_last[RAMP_GRAY];
+     static int grid[2][FOS_W / 8 + 1];
++    ui_bg_open(0);
+     for (int i = 0; i <= FOS_W / 8; i++)
+         grid[1][i] = plain_lv(i * 8, 0) * mul;
+     for (int y = 0; y < FOS_H; y++)
+@@ -498,8 +616,11 @@ void ui_aperture(int cx, int cy, int R, int open, int angle)
+     blades(cx * 256 + 128, cy * 256 + 128, R * open / 4096, angle, 2 * R + 24, 24);
+     /* outside the barrel the background comes back, with a soft edge */
+     int in = (R * 16 - 8) * (R * 16 - 8), out = (R * 16 + 8) * (R * 16 + 8);
++    uint32_t behind[FOS_W / 4];
++    const uint8_t *bg = (const uint8_t *) behind;
+     for (int y = cv->cy0; y < cv->cy1; y++)
+     {
++        unpack_row(y, (uint8_t *) behind);
+         int dy = (y - cy) * 16;
+         /* |x - cx| <= xi: inside the opening; >= xo: background only */
+         int xi = dy * dy < in ? fos_isqrt(in - dy * dy) >> 4 : -1;
+@@ -508,18 +629,17 @@ void ui_aperture(int cx, int cy, int R, int open, int angle)
+         {
+             int ax = x < cx ? cx - x : x - cx;
+             if (ax <= xi) { x = cx + xi; continue; }
+-            if (ax >= xo) { cv->px[y * cv->pitch + x] = ui_bg[y * FOS_W + x]; continue; }
++            if (ax >= xo) { cv->px[y * cv->pitch + x] = bg[x]; continue; }
+             int dx = (x - cx) * 16;
+             int d2 = dx * dx + dy * dy;
+             if (d2 <= in) continue;
+             int d = fos_isqrt(d2) - R * 16;                 /* 1/16 px outside */
+             int a = fos_clamp(128 + d * 16, 0, 256);
+-            uint8_t bg = ui_bg[y * FOS_W + x];
+             uint8_t *p = &cv->px[y * cv->pitch + x];
+-            if (a >= 256) *p = bg;
++            if (a >= 256) *p = bg[x];
+             else
+             {
+-                fcol c = fos_colour_of(bg);
++                fcol c = fos_colour_of(bg[x]);
+                 *p = fos_mix(*p, FC_RAMP(c), LV12(FC_LEVEL(c)), a);
+             }
+         }
+@@ -535,8 +655,8 @@ void ui_aperture(int cx, int cy, int R, int open, int angle)
+ /* power on: a lens aperture opens on the name */
+ static void boot_draw(int t)
+ {
+-    if (t <= 40)
+-        memset(ui_bg, fos_ix(FC(RAMP_GRAY, 6)), FOS_W * FOS_H);
++    if (t <= 40 || !buf_bg)
++        ui_bg_fill(fos_ix(FC(RAMP_GRAY, 6)));
+     fos_fill(cv, 0, 0, FOS_W, FOS_H, FC(RAMP_GRAY, 6));
+     float k = clampf((t - 150) / 900.0f, 0, 1);
+     float e = ease_out(k);
+@@ -750,22 +870,22 @@ static int ui_alloc()
+ #endif
+     band_mode = canvas_failed = 0;
+     buf_cv = fos_port_alloc(FOS_W * FOS_H);
+-    buf_bg = fos_port_alloc(FOS_W * FOS_H);
++    buf_bg = 0;                 /* packed when a screen bakes it */
++    bg_open = 0;
+     buf_snap = 0;               /* the fade's, taken when one is first wanted (ui_go) */
+-    if (!buf_cv || !buf_bg)
++    if (!buf_cv)
+     {
+-        fos_port_free(buf_cv); fos_port_free(buf_bg);
+-        buf_cv = buf_bg = canvas.px = ui_bg = 0;
++        canvas.px = ui_bg = 0;
+         cv_on_screen = 0;
+         return 0;
+     }
+     fos_canvas_init(&canvas, buf_cv, FOS_W, FOS_W, FOS_H);
+     cv = &canvas;
+-    ui_bg = buf_bg;
++    ui_bg = 0;
+     return 1;
+ }
+ 
+-/* Keep both full canvases through navigation animations. After the darkroom
++/* Keep the full canvas through navigation animations. After the darkroom
+  * settles, replay its original background and foreground into two row bands. */
+ int ui_develop_bands(void)
+ {
+--- a/ml-dev/filmos/fos_ui.h
++++ b/ml-dev/filmos/fos_ui.h
+@@ -25,7 +25,9 @@
+ /* ---------------------------------------------------------------- shared state */
+ 
+ extern struct fos_canvas *cv;       /* what the screens draw into */
+-extern uint8_t *ui_bg;              /* background of the current screen, same layout */
++extern uint8_t *ui_bg;              /* background being baked, same layout; valid between ui_bg_open and ui_to_bg(0) */
++void ui_bg_open(int keep);          /* bake into the canvas, over the present background if keep */
++void ui_bg_fill(uint8_t ix);        /* a background of one colour; the canvas is not touched */
+ extern int ui_now;                  /* ms */
+ extern struct fos_roll ui_roll;
+ 

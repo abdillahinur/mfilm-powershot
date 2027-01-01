@@ -2,7 +2,7 @@
   {
     "budget": 0,
     "exit": 0,
-    "peak": 1026149,
+    "peak": 936562,
     "failures": 0,
     "source_preserved": true,
     "outputs": {
@@ -34,61 +34,79 @@
     "live_at_exit": 129940,
     "messages": [
       "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
-      "memory: live=129908 peak=1026061 largest=345600 limit=0 allocations=52 failures=0"
+      "memory: live=129908 peak=936314 largest=345600 limit=0 allocations=55 failures=0"
     ]
   },
   {
     "budget": 524288,
     "exit": 0,
-    "peak": 475548,
-    "failures": 1,
+    "peak": 516908,
+    "failures": 7,
     "source_preserved": true,
     "outputs": {},
     "live_at_exit": 129940,
     "messages": [
-      "memory: live=129908 peak=475508 largest=345600 limit=524288 allocations=5 failures=1"
+      "memory: live=129908 peak=516852 largest=345600 limit=524288 allocations=11 failures=7"
     ]
   },
   {
     "budget": 655360,
     "exit": 0,
-    "peak": 475548,
+    "peak": 650499,
     "failures": 1,
     "source_preserved": true,
     "outputs": {},
     "live_at_exit": 129940,
     "messages": [
-      "memory: live=129908 peak=475508 largest=345600 limit=655360 allocations=5 failures=1"
+      "memory: live=129908 peak=650419 largest=345600 limit=655360 allocations=17 failures=1"
     ]
   },
   {
     "budget": 786432,
     "exit": 0,
-    "peak": 475548,
+    "peak": 678350,
     "failures": 1,
     "source_preserved": true,
-    "outputs": {},
+    "outputs": {
+      "SHEET.BMP": {
+        "sha256": "51a7016c71ec85e4188d4940280a07501cf41ea04e8c416571be82789db37a90",
+        "dimensions": [
+          720,
+          480
+        ]
+      }
+    },
     "live_at_exit": 129940,
     "messages": [
-      "memory: live=129908 peak=475508 largest=345600 limit=786432 allocations=5 failures=1"
+      "[  5928 ms] darkroom: roll 001 frame 1: out of memory (128 KB)",
+      "memory: live=129908 peak=678126 largest=345600 limit=786432 allocations=48 failures=1"
     ]
   },
   {
     "budget": 917504,
     "exit": 0,
-    "peak": 900371,
-    "failures": 2,
+    "peak": 809430,
+    "failures": 1,
     "source_preserved": true,
-    "outputs": {},
+    "outputs": {
+      "SHEET.BMP": {
+        "sha256": "51a7016c71ec85e4188d4940280a07501cf41ea04e8c416571be82789db37a90",
+        "dimensions": [
+          720,
+          480
+        ]
+      }
+    },
     "live_at_exit": 129940,
     "messages": [
-      "memory: live=129908 peak=900299 largest=345600 limit=917504 allocations=13 failures=2"
+      "[  7208 ms] dev: no memory for a 1728 x 1296 print (13122 KB in 13 pieces, and 209 KB), trying smaller",
+      "memory: live=129908 peak=809198 largest=345600 limit=917504 allocations=50 failures=1"
     ]
   },
   {
     "budget": 1087704,
     "exit": 0,
-    "peak": 1026149,
+    "peak": 936562,
     "failures": 0,
     "source_preserved": true,
     "outputs": {
@@ -120,7 +138,7 @@
     "live_at_exit": 129940,
     "messages": [
       "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
-      "memory: live=129908 peak=1026061 largest=345600 limit=1087704 allocations=52 failures=0"
+      "memory: live=129908 peak=936314 largest=345600 limit=1087704 allocations=55 failures=0"
     ]
   }
 ]
