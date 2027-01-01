@@ -61,7 +61,7 @@ The module waits up to three seconds for pending receipts, reads them, and bring
 |---|---|
 | Source inspection | Table above |
 | Host execution | `tests/test_capture.py`. The collector, store, reconciler and module roll code under address and undefined-behavior sanitizers, with process exits and failures at each storage step. The simulator then develops a reconciled roll from `A/RAW` |
-| ARM compilation | `audit/capture-build.json`. The core grows by 8,464 bytes of RAM and the module by 11,760. The project's own frames are at most 208 bytes inside the hook and 416 after it, on spytask's 8 KiB stack, and 168 in the keyboard task. CHDK and firmware callees are not included |
+| ARM compilation | `audit/capture-build.json`. The core grows by 8,992 bytes of RAM and the module by 11,972. The project's own frames are at most 208 bytes inside the hook and 416 after it, on spytask's 8 KiB stack, and 168 in the keyboard task. CHDK and firmware callees are not included |
 | Physical measurement | None |
 
 ## While shooting
@@ -72,7 +72,9 @@ Host tests cover the counting and the signals. The drawing and sound calls are c
 - **Signals**, once the receipt is on the card, as upstream's `record_frame()`: two beeps for the last frame, one beep and `FRAME 5: NO RAW` for five seconds when no DNG was written, one beep and `ROLL IS FULL` past the end.
 - **Wind reminder:** after each frame but the last, `WIND` blinks beside the count until SET is pressed. It never stops a photo. That press does not reach Canon; the next one does. "Wind" in the settings turns it off. It does not survive a power-off.
 - **End of the roll:** 1.5 s after the last frame is recorded and once the camera is quiet (no half-press, menu or script), the core enters ALT and starts the module, which opens its end-of-roll page. This follows CHDK's own start-up script code, from the same task. Leaving the page returns to shooting. SET at the end of the roll opens it again. The page waits until SET is released.
-- **Settings:** the viewfinder count and wind reminder switches are kept in the arming record, so they work before the module is launched. "Re-apply film settings" sets the film's ISO again.
+- **At power-on:** "Start screen" and "Boot animation" work as upstream: within 15 s, once the shooting screen has been still for 0.3 s, the core opens the shelf or the animation. A half-press or ALT cancels it. A marker file, `START.DAT`, is written first and removed after 3 s or when the screen closes. If it is still there at the next power-on, nothing is opened that once. This is meant to keep a module that crashes at the start from crashing every power-on. The guard is compiled only, not exercised. Switching off within those 3 s also skips one start. Nothing opens until the module has run once and stored the setting.
+- **PLAY:** opens the prints, if "PLAY shows prints only" is on and CHDK's ALT button is set to Video or Wi-Fi. By default PLAY is the ALT button on this camera and stays so, because taking it would lock the photographer out of CHDK. In that case holding PLAY still reaches Canon's playback, which shows undeveloped frames.
+- **Settings:** the switches above and the viewfinder count are kept in the arming record, with or without a roll, so they work before the module is launched. "Re-apply film settings" sets the film's ISO again.
 - **Film ISO:** loading a film sets Canon's ISO to the nearest full stop CHDK's table has (100 to 3200), once. The photographer can change it afterwards. Canon may ignore it in its automatic modes.
 
 Differences from upstream:
@@ -80,4 +82,4 @@ Differences from upstream:
 - The original viewfinder (meter scale, LED strip, film name) is not drawn. It needs the film OS fonts and renderer, which are too large to stay resident.
 - White balance, contrast, saturation and picture style are not set. The pinned CHDK has no accessor for a Kelvin white balance or the picture style. They affect only Canon's JPEG, not the negative.
 
-Open questions for the camera: where the line lands on the screen, whether Canon redraws over it, whether the beep is audible while the camera is busy, whether the ISO setting holds, whether SET can be hidden from Canon on the shooting screen, and whether starting the module from spytask works outside start-up. With the present 256 KiB reserve the module refuses to open, so the end-of-roll page cannot appear on the camera yet.
+Open questions for the camera: where the line lands on the screen, whether Canon redraws over it, whether the beep is audible while the camera is busy, whether the ISO setting holds, whether SET can be hidden from Canon on the shooting screen, and whether starting the module from spytask works outside start-up, and whether power-on gives it time. With the present 256 KiB reserve the module refuses to open, so the end-of-roll page cannot appear on the camera yet.

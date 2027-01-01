@@ -3,6 +3,7 @@
 Upstream has no DNG input, so both read the same CR2 files. Development is compared by its files:
 the port draws fewer frames while it works. Browsing is compared frame by frame."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -15,8 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SIM = ROOT/'build/reference/ml-dev/filmos/sim'
 BINARIES = dict(upstream=SIM/'out/sim', port=ROOT/'build/host/sim')
 ROLLS = [(1, 'portra400', 3), (2, 'cinestill800t', 2), (3, 'hp5', 2)]
-# The camera's loaded module leaves about this much; see audit/capture-build.json.
-BUDGET = '775000'
+# What the larger of the two camera builds, the capture pair, leaves; firmware use is unknown.
+CAPTURE = json.loads((ROOT/'audit/capture-build.json').read_text())
+BUDGET = str(json.loads((ROOT/'audit/memory-hardware.json').read_text())['free_heap_bytes'] - 16384 -
+             CAPTURE['module_residency']['resident'] - CAPTURE['core']['added_occupied'])
 
 
 def digest(path):

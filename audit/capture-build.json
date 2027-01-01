@@ -3,13 +3,13 @@
   "artifacts": {
     "core": {
       "path": "build/chdk-capture/bin/DISKBOOT.BIN",
-      "bytes": 131169,
-      "sha256": "a4e8a4fcefedde82464678ec4bd5fa9bd5e5d55ff8b88a4a7913e526b73198c7"
+      "bytes": 131665,
+      "sha256": "c03d059dc407cba82d7b22f6de489a39ba5e0c9373ca8b8d8172f987cd6bde1a"
     },
     "module": {
       "path": "build/capture-module/mfilmcap.flt",
-      "bytes": 256372,
-      "sha256": "1de084a260341336528fe0597d0d75f2e9320f0472bd4057784b256ea728c167"
+      "bytes": 256592,
+      "sha256": "6ac005db16f28d8fb79021a7820d9ccf4134ca4cba4d9ceb24d0252dee7189ad"
     }
   },
   "core": {
@@ -23,37 +23,37 @@
       "occupied": 131144
     },
     "capture": {
-      "text": 88716,
-      "data": 41620,
-      "bss": 9272,
-      "total": 139608,
+      "text": 89196,
+      "data": 41640,
+      "bss": 9300,
+      "total": 140136,
       "start": 3106200,
-      "end": 3245808,
-      "occupied": 139608
+      "end": 3246336,
+      "occupied": 140136
     },
-    "added_occupied": 8464
+    "added_occupied": 8992
   },
   "interface": {
     "export": "mf_capture",
     "words": [
       "0x4341464d",
-      "0x2",
+      "0x3",
       "0x18",
-      "0x302491",
-      "0x302895",
+      "0x30287d",
+      "0x302c9d",
       "0x301c41"
     ]
   },
   "module_residency": {
     "header": 36,
-    "text": 219260,
-    "data": 23696,
-    "bss": 44616,
-    "resident": 287608,
-    "relocations": 11820,
-    "imports": 1560,
-    "loader_scratch": 11820,
-    "load_peak_requests": 299428
+    "text": 219400,
+    "data": 23760,
+    "bss": 44624,
+    "resident": 287820,
+    "relocations": 11832,
+    "imports": 1564,
+    "loader_scratch": 11832,
+    "load_peak_requests": 299652
   },
   "stack": {
     "unit": "bytes, compiler-reported frames of this project's functions",
@@ -74,7 +74,7 @@
         "mf_capture_boot": 308
       },
       "module task": {
-        "mf_collector_arm": 424,
+        "mf_collector_arm": 488,
         "mf_collector_status": 104
       }
     },

@@ -87,7 +87,7 @@ int main(void)
             if (n && !mf_state_decode(&state, bytes, n, fos_nfilms)) return 3;
             if (mf_capture_resume(&state)) result = save();
         }
-        else if (!strcmp(command, "opened")) set_opened = 1;
+        else if (!strcmp(command, "opened")) set_opened = a;
         else if (!strcmp(command, "setting")) { state.settings[a] = b; mf_capture_settings(&state); result = save(); }
         else if (!strcmp(command, "reapply")) { iso = 0; mf_capture_reapply(&state); }
         else if (!strcmp(command, "load")) result = mf_capture_load(&state, a, b, save);
@@ -109,9 +109,9 @@ int main(void)
         struct mf_capture_view v;
         mf_collector_status(&s);
         mf_collector_view(&v);
-        printf("%s result=%d loaded=%d number=%d film=%d exposures=%d shot=%d recent=%d ended=%d armed=%d roll=%d pending=%d iso=%d options=%d\n",
+        printf("%s result=%d loaded=%d number=%d film=%d exposures=%d shot=%d recent=%d ended=%d armed=%d roll=%d pending=%d iso=%d options=%d opening=%d\n",
                command, result, state.roll.loaded, state.roll.number, state.roll.film, state.roll.exposures,
-               state.roll.shot, state.roll.recent[0].no, mf_capture_roll_ended, s.armed, s.roll, s.pending, iso, v.options);
+               state.roll.shot, state.roll.recent[0].no, mf_capture_roll_ended, s.armed, s.roll, s.pending, iso, v.options, mf_capture_opening);
     }
     return 0;
 }

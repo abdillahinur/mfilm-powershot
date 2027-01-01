@@ -311,36 +311,39 @@
     "category": "roll",
     "requirement": "Reapply film settings after manual changes",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:1460"
+      "ml-dev/fork/src/filmroll.c:1460",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: module sets Canon's ISO again",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_settings_and_end_page",
+    "limitations": "ISO only; no CHDK accessor for white balance or picture style"
   },
   {
     "id": "ROLL-010",
     "category": "roll",
     "requirement": "Playback interception hides undeveloped frames",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:83"
+      "ml-dev/fork/src/filmroll.c:83",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: core opens the prints on PLAY unless PLAY is CHDK's ALT button",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_power_on_and_play_button; test_power_on_and_play_settings_outlive_the_roll",
+    "limitations": "PLAY is the ALT button by default, and then Canon's playback stays reachable; key handling compiled only"
   },
   {
     "id": "ROLL-011",
     "category": "roll",
     "requirement": "Startup selection, boot animation and Canon menu handoff",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:84"
+      "ml-dev/fork/src/filmroll.c:84",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: core opens shelf or boot animation at power-on, with a crash guard",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_power_on_and_play_button; test_power_on_and_play_settings_outlive_the_roll",
+    "limitations": "Crash guard, ALT entry and module start compiled only"
   },
   {
     "id": "HUD-001",

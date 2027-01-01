@@ -15,9 +15,14 @@
 #include "module_load.h"
 #include "mf_collector.h"
 #include "mf_prompt.h"
+#include "mf_store.h"
 
 static struct mf_prompt prompt;
 static volatile int announced;
+
+#define STARTING "A/" MF_CAPTURE_ROOT "/START.DAT"
+static int starting;
+static uint32_t started_at;
 
 /* The module asks once, as it starts. */
 static int page_opened(void)
@@ -37,6 +42,12 @@ static uint32_t opened, opened_tick;
 void mf_capture_boot(void)
 {
     mf_collector_boot("A/");
+    /* The last opening at power-on never got going: leave it out once, so
+     * that a fault there cannot lock the camera in it. */
+    if (mf_store_size(STARTING) >= 0) {
+        prompt.start = -1;
+        mf_store_remove(STARTING);
+    }
 }
 
 void mf_capture_begin(void)
@@ -95,22 +106,32 @@ static int shooting_screen(void)
 }
 
 /* As CHDK's script_autostart() and its start-up module_run(), from the same task. */
-static void end_page(int last, uint32_t now)
+static void open_page(int last, uint32_t now)
 {
     struct mf_capture_view v;
     mf_collector_view(&v);
     int quiet = shooting_screen() && !camera_info.state.is_shutter_half_press && !shooting_in_progress() &&
                 !camera_info.state.state_kbd_script_run && !beeps &&
-                !prompt.held && !kbd_is_key_pressed(KEY_SET);   /* or the page would take the press as an answer */
+                !prompt.held && !kbd_is_key_pressed(KEY_SET) && prompt.play <= 0;   /* or the page would take the press as an answer */
     int mode = camera_info.state.gui_mode;
     int screen = camera_info.state.gui_mode_none ? MF_SCREEN_SHOOTING :
                  mode == GUI_MODE_MODULE || mode == GUI_MODE_MBOX ? MF_SCREEN_PAGE : MF_SCREEN_LEFT;
     int what = mf_prompt_step(&prompt, &v, last, quiet, screen, now);
     if (what == MF_PAGE_CLOSE) exit_alt();      /* back to shooting, not to <ALT> */
-    if (what != MF_PAGE_OPEN) return;
+    if (starting && (screen != MF_SCREEN_PAGE || now - started_at > 3000)) {
+        mf_store_remove(STARTING);
+        starting = 0;
+    }
+    if (what != MF_PAGE_OPEN) {
+        if (!mf_prompt_start(&prompt, &v, quiet, !camera_info.state.gui_mode_none ||
+                             camera_info.state.is_shutter_half_press, now)) return;
+        if (!mf_store_write(STARTING, "1", 1)) { prompt.open = 0; return; }
+        starting = 1;
+        started_at = now;
+    }
     enter_alt();
     gui_activate_alt_mode();
-    announced = 1;
+    announced = prompt.open;
     module_run("mfilmcap.flt");
 }
 
@@ -118,11 +139,14 @@ int mf_capture_key(void)
 {
     struct mf_capture_view v;
     mf_collector_view(&v);
-    int what = mf_prompt_set(&prompt, &v, kbd_is_key_pressed(KEY_SET) != 0,
-                             shooting_screen() && !camera_info.state.is_shutter_half_press &&
-                             !camera_info.state.state_kbd_script_run, get_tick_count());
+    uint32_t now = get_tick_count();
+    int free = shooting_screen() && !camera_info.state.is_shutter_half_press && !camera_info.state.state_kbd_script_run;
+    int what = mf_prompt_set(&prompt, &v, kbd_is_key_pressed(KEY_SET) != 0, free, now);
     if (what == MF_SET_WIND) mf_collector_wind();
-    return what != MF_SET_PASS;
+    /* Not when PLAY is the button that enters <ALT>, as it is by default. */
+    int play = conf.alt_mode_button != KEY_PLAYBACK &&
+               mf_prompt_play(&prompt, &v, kbd_is_key_pressed(KEY_PLAYBACK) != 0, free, now);
+    return what != MF_SET_PASS || play;
 }
 
 void mf_capture_service(void)
@@ -143,7 +167,7 @@ void mf_capture_service(void)
         beeps--;
         beep_at = now + 200;
     }
-    end_page(ended, now);
+    open_page(ended, now);
 }
 
 /* A plain count in CHDK's font. The original viewfinder needs the film OS

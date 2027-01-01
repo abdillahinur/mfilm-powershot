@@ -77,7 +77,7 @@ def measure():
         if address <= symbols['mf_capture'] < address + size:
             at = offset + symbols['mf_capture'] - address
             words = [int.from_bytes(raw[at+i:at+i+4], 'little') for i in range(0, 24, 4)]
-    expected = [0x4341464d, 2, 24, symbols['mf_collector_arm'] | 1, symbols['mf_collector_status'] | 1, symbols['page_opened'] | 1]
+    expected = [0x4341464d, 3, 24, symbols['mf_collector_arm'] | 1, symbols['mf_collector_status'] | 1, symbols['page_opened'] | 1]
     if words != expected:
         raise SystemExit(f'interface object differs: {words} != {expected}')
     module = ROOT/'build/capture-module/mfilmcap.flt'

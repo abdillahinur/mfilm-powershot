@@ -156,6 +156,7 @@ int mf_arm_encode(const struct mf_roll_id *r, uint32_t generation, uint8_t out[M
     memcpy(out, "MFA1", 4);
     put(out + 4, MF_RECEIPT_VERSION);
     put(out + 8, generation);
+    put(out + 72, (uint32_t)r->options);
     if (r->loaded) {
         if (!mf_roll_valid(r)) return 0;
         put(out + 12, 1);
@@ -164,7 +165,6 @@ int mf_arm_encode(const struct mf_roll_id *r, uint32_t generation, uint8_t out[M
         put(out + 24, (uint32_t)r->exposures);
         put_text(out + 28, r->key, MF_KEY_BYTES);
         put_text(out + 52, r->loaded_at, MF_LOADED_BYTES);
-        put(out + 72, (uint32_t)r->options);
     }
     put(out + MF_ARM_BYTES - 4, mf_receipt_hash(out, MF_ARM_BYTES - 4));
     return 1;
@@ -176,12 +176,12 @@ int mf_arm_decode(struct mf_roll_id *r, uint32_t *generation, const uint8_t *in,
         get(in + MF_ARM_BYTES - 4) != mf_receipt_hash(in, MF_ARM_BYTES - 4)) return 0;
     memset(r, 0, sizeof(*r));
     *generation = get(in + 8);
+    r->options = (int32_t)get(in + 72);
     r->loaded = (int32_t)get(in + 12);
     if (!r->loaded) return 1;
     r->number = (int32_t)get(in + 16);
     r->film = (int32_t)get(in + 20);
     r->exposures = (int32_t)get(in + 24);
-    r->options = (int32_t)get(in + 72);
     return get_text(r->key, in + 28, MF_KEY_BYTES) &&
            get_text(r->loaded_at, in + 52, MF_LOADED_BYTES) && mf_roll_valid(r);
 }

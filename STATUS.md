@@ -142,13 +142,15 @@ These limits are project policy. The heat limits are a cautious guess, not a Can
 
 ## Large prints, the gallery and the end of a roll (2027-01-01)
 
-Patch 0030 keeps one RGB row and one row of dithering errors while enlarging. All sizes, S to L, now finish in both orientations, with date stamps, in what the baseline module (795,472 bytes) and the capture pair (775,248) leave. Files are identical to those made before the patch on the small fixtures and on full-sensor random content. This replaces the statement above that size L does not fit.
+Patch 0030 keeps one RGB row and one row of dithering errors while enlarging. All sizes, S to L, now finish in both orientations, with date stamps, in what the baseline module (795,472 bytes) and the capture pair (774,508) leave. Files are identical to those made before the patch on the small fixtures and on full-sensor random content. This replaces the statement above that size L does not fit.
 
 Patch 0031 fixes a fault that no earlier test showed: at those same budgets the gallery could not load any print, contact sheet or shelf sample, and said they were not developed. The comparisons with upstream had run that screen on an empty card or without a limit. Prints are now read straight into the canvas and zoom reads sixteen rows at a time.
 
-`tests/test_session.py` is new. It develops three rolls in one go with unmodified upstream and with the port, compares every JPEG, print, sheet and zoom file, then compares gallery, zoom, darkroom, home and sample screens frame by frame with the port held to 775,000 bytes. It also deletes a roll's prints and develops them again at size L. The negatives are hashed throughout. All 29 upstream scenes now run at the loaded module's budget. Both use upstream's CR2 input, because upstream cannot read DNG.
+`tests/test_session.py` is new. It develops three rolls in one go with unmodified upstream and with the port, compares every JPEG, print, sheet and zoom file, then compares gallery, zoom, darkroom, home and sample screens frame by frame with the port held to what the capture pair leaves. It also deletes a roll's prints and develops them again at size L. The negatives are hashed throughout. All 29 upstream scenes now run at the loaded module's budget. Both use upstream's CR2 input, because upstream cannot read DNG.
 
-The capture core gained the wind reminder with SET, the end-of-roll page opening by itself, and the two settings that go with them. Their decisions are host-tested. The key, ALT and module calls are compiled only. See CAPTURE.md.
+The capture core gained the wind reminder with SET, the end-of-roll page opening by itself, the start screen at power-on with a guard against repeated crashes, PLAY opening the prints when it is not the ALT button, and the settings that go with them. Their decisions are host-tested. The key, ALT and module calls are compiled only. See CAPTURE.md.
+
+Completion was reviewed: a photo's JPEG is published first, its zoom file second and its print last, each under a temporary name. Only the print marks it as developed, so a failure at any step leaves the photo waiting and the next run repeats it (`tests/test_zoom_publication.py`).
 
 `tools/allocation_trace.py` had been broken by an earlier change to the source list. A test now links it.
 

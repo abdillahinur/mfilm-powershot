@@ -41,6 +41,8 @@ static void print(const struct mf_reconciled *r, int ok)
 int main(void)
 {
     static struct mf_reconcile_work work;
+    static struct mf_prompt p;
+    static struct mf_capture_view v;
     struct mf_roll_id roll = {0};
     char line[400], command[20];
     while (fgets(line, sizeof(line), stdin)) {
@@ -82,10 +84,16 @@ int main(void)
                    s.armed, s.roll, s.pending, s.written, s.duplicates, s.collisions, s.ignored, s.lost, s.failures);
         }
         else if (!strcmp(command, "wind")) mf_collector_wind();
+        else if (!strcmp(command, "idle")) { roll.loaded = 0; printf("%d\n", mf_collector_arm(&roll)); }
+        else if (!strcmp(command, "start") || !strcmp(command, "play")) {
+            int a, b; unsigned now;
+            if (sscanf(rest, "%d %d %d %d %d %d %u", &v.loaded, &v.known, &v.finished, &v.options, &a, &b, &now) != 7) return 2;
+            int what = command[0] == 's' ? mf_prompt_start(&p, &v, a, b, now) : mf_prompt_play(&p, &v, a, b, now);
+            printf("%d\n", what);
+        }
         else if (!strcmp(command, "step") || !strcmp(command, "set")) {
-            static struct mf_prompt p;
-            struct mf_capture_view v = {.loaded = 1, .known = 1};
             int a, b, c; unsigned now;
+            v.loaded = v.known = 1; v.options = 0;
             if (sscanf(rest, "%d %d %d %d %d %u", &v.finished, &v.need_wind, &a, &b, &c, &now) != 6) return 2;
             printf("%d\n", command[1] == 't' ? mf_prompt_step(&p, &v, a, b, c, now) : mf_prompt_set(&p, &v, a, b, now));
         }

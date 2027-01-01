@@ -64,18 +64,23 @@ int mf_collector_arm(const struct mf_roll_id *r)
 {
     static const struct mf_roll_id none;
     const struct mf_roll_id *active = &rolls[roll_switch & 1];
-    if (!r || !r->loaded) r = &none;
+    struct mf_roll_id empty = none;     /* no film: the options alone */
+    if (!r || !r->loaded) {
+        if (r) empty.options = r->options;
+        r = &empty;
+    }
     else if (!mf_roll_valid(r)) return 0;
     uint8_t bytes[MF_ARM_BYTES], saved[MF_ARM_BYTES];
     char path[40];
     arm_path(path, arm_generation);
-    if (active->loaded == r->loaded && (!r->loaded || (mf_receipt_same_roll(active, r) && active->options == r->options))) {
+    if (active->loaded == r->loaded && active->options == r->options &&
+        (!r->loaded || mf_receipt_same_roll(active, r))) {
         /* Already in force. Rewrite nothing if the newest slot agrees. */
         struct mf_roll_id on_card;
         uint32_t generation;
         if (mf_arm_decode(&on_card, &generation, saved, mf_store_read(path, saved, sizeof(saved))) &&
-            generation == arm_generation && on_card.loaded == r->loaded &&
-            (!r->loaded || (mf_receipt_same_roll(&on_card, r) && on_card.options == r->options))) return 1;
+            generation == arm_generation && on_card.loaded == r->loaded && on_card.options == r->options &&
+            (!r->loaded || mf_receipt_same_roll(&on_card, r))) return 1;
     }
     /* Attribute nothing while the durable choice is uncertain. */
     rolls[(roll_switch + 1) & 1] = none;
@@ -193,11 +198,11 @@ void mf_collector_view(struct mf_capture_view *out)
     struct mf_roll_id roll;
     current_roll(&roll);
     memset(out, 0, sizeof(*out));
+    out->options = roll.options;
     if (!roll.loaded) return;
     out->loaded = 1;
     out->roll = roll.number;
     out->exposures = roll.exposures;
-    out->options = roll.options;
     if (!frames_known || !mf_receipt_same_roll(&view_roll, &roll)) return;
     out->known = 1;
     out->taken = frames_used;

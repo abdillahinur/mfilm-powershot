@@ -11,7 +11,7 @@
 #define CARD "A/"
 #define DRAIN_MS 3000
 
-int mf_capture_roll_ended;
+int mf_capture_roll_ended, mf_capture_opening = FOS_OPEN_SHELF;
 
 static int interface_ok(void)
 {
@@ -84,9 +84,11 @@ static int reconcile(struct fos_roll *r, const char *note)
 static int arm(const struct mf_state *s)
 {
     struct mf_roll_id id;
-    if (!s->roll.loaded) return mf_capture.arm(0);
-    if (!roll_id(&s->roll, &id)) return 0;
-    id.options = (s->settings[FS_HUD] ? 0 : MF_HIDE_COUNT) | (s->settings[FS_WIND] ? 0 : MF_NO_WIND);
+    memset(&id, 0, sizeof(id));
+    if (s->roll.loaded && !roll_id(&s->roll, &id)) return 0;
+    id.options = (s->settings[FS_HUD] ? 0 : MF_HIDE_COUNT) | (s->settings[FS_WIND] ? 0 : MF_NO_WIND) |
+                 (s->settings[FS_STARTUP] & MF_START_MASK) << MF_START_SHIFT |
+                 (s->settings[FS_BOOTANIM] ? MF_BOOT_NAME : 0) | (s->settings[FS_PLAYLOCK] ? MF_PLAY_PRINTS : 0);
     return mf_capture.arm(&id);
 }
 
@@ -94,12 +96,17 @@ int mf_capture_resume(struct mf_state *s)
 {
     struct fos_roll *r = &s->roll;
     int before = r->shot;
+    static const int screens[] = { FOS_OPEN_SHELF, FOS_OPEN_SHELF, FOS_OPEN_SHELF, FOS_OPEN_BOOT, FOS_OPEN_BOOT_LV, FOS_OPEN_PRINTS };
     mf_capture_roll_ended = 0;
+    mf_capture_opening = FOS_OPEN_SHELF;
     if (!interface_ok()) { fos_port_log("capture: the core's interface differs; exposures are not counted"); return 0; }
     if (r->number > 0 && r->loaded_at[0]) reconcile(r, 0);
     if (!arm(s)) fos_port_log("capture: could not arm the collector; new exposures join no roll");
     /* Just ended, or asked for with SET at the end of the roll. */
-    mf_capture_roll_ended = (mf_capture.opened() || before < r->exposures) && r->loaded && r->shot >= r->exposures;
+    int asked = mf_capture.opened();
+    mf_capture_roll_ended = (asked == MF_OPEN_END || before < r->exposures) && r->loaded && r->shot >= r->exposures;
+    if (asked > MF_OPEN_NONE && asked <= MF_OPEN_PRINTS) mf_capture_opening = screens[asked];
+    if (mf_capture_roll_ended) mf_capture_opening = FOS_OPEN_END;
     return r->shot != before;
 }
 
@@ -155,7 +162,10 @@ int mf_capture_rewind(struct mf_state *s, int (*save)(void))
     snprintf(note, sizeof(note), "rewound %s after %d of %d frames", when, r->shot, r->exposures);
     reconcile(r, note);
     r->loaded = r->need_wind = 0;
-    if (save()) return 1;
+    if (save()) {
+        if (!arm(s)) fos_port_log("capture: settings not stored after the rewind");      /* no roll, the options */
+        return 1;
+    }
     *r = before;
     if (!arm(s)) fos_port_log("capture: collector left disarmed after a failed rewind");
     return 0;
@@ -177,7 +187,7 @@ void mf_capture_reapply(const struct mf_state *s)
 
 void mf_capture_settings(const struct mf_state *s)
 {
-    if (interface_ok() && s->roll.loaded && !arm(s)) fos_port_log("capture: viewfinder settings not stored; no roll is armed");
+    if (interface_ok() && !arm(s)) fos_port_log("capture: settings not stored; no roll is armed");
 }
 
 int mf_capture_load(struct mf_state *s, int film, int exposures, int (*save)(void))

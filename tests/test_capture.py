@@ -125,6 +125,33 @@ class Capture(unittest.TestCase):
         self.assertEqual(wind(self.note(7), 'service 0', ROLL, 'arm', self.note(8), 'service 1'), (1, 0, 8))
         self.assertEqual(len(self.receipts()), 8)
 
+    def test_power_on_and_play_button(self):
+        OFF, EMPTY, ALWAYS, NAME = 0, 4, 8, 16
+        SHELF, BOOT, BOOT_LV, PRINTS = 2, 3, 4, 5
+        start = lambda loaded, known, finished, options, quiet, touched, now: \
+            f'start {loaded} {known} {finished} {options} {quiet} {touched} {now}'
+        def power_on(loaded, finished, options):
+            out = [int(x) for x in self.run_probe(*(start(loaded, 1, finished, options, 1, 0, t) for t in (0, 299, 300, 900)))]
+            self.assertEqual(out[:2] + out[3:], [0, 0, 0])
+            return out[2]
+        for options, expected in ((OFF, (0, 0, 0)), (OFF | NAME, (0, 0, 0)), (ALWAYS, (SHELF, SHELF, SHELF)),
+                                  (ALWAYS | NAME, (BOOT, BOOT, BOOT)), (EMPTY, (SHELF, 0, SHELF)),
+                                  (EMPTY | NAME, (BOOT, BOOT_LV, BOOT))):
+            self.assertEqual(tuple(power_on(*roll, options) for roll in ((0, 0), (1, 0), (1, 1))), expected, options)
+        run = lambda *c: [int(x) for x in self.run_probe(*c)]
+        # Waits for the receipts to be counted and for the shooting screen; gives way to the photographer.
+        self.assertEqual(run(start(1, 0, 0, ALWAYS, 1, 0, 0), start(1, 0, 0, ALWAYS, 1, 0, 900), start(1, 1, 0, ALWAYS, 0, 0, 1000),
+                             start(1, 1, 0, ALWAYS, 1, 0, 1100), start(1, 1, 0, ALWAYS, 1, 0, 1300)), [0, 0, 0, 0, SHELF])
+        self.assertEqual(run(start(0, 0, 0, ALWAYS, 1, 0, 0), start(0, 0, 0, ALWAYS, 0, 1, 100), start(0, 0, 0, ALWAYS, 1, 0, 900)), [0]*3)
+        self.assertEqual(run(start(0, 0, 0, ALWAYS, 0, 0, 0), start(0, 0, 0, ALWAYS, 1, 0, 15001), start(0, 0, 0, ALWAYS, 1, 0, 16000)), [0]*3)
+        # PLAY, with or without a roll: hidden until let go, then the prints; forgotten if the camera stays busy.
+        play = lambda options, pressed, free, now=0: f'play 0 0 0 {options} {pressed} {free} {now}'
+        step = lambda quiet, screen, now: f'step 0 0 0 {quiet} {screen} {now}'
+        self.assertEqual(run(play(32, 1, 1), step(0, 0, 50), play(32, 1, 1), play(32, 0, 1), step(1, 0, 200), step(0, 1, 300), step(0, 2, 900)),
+                         [1, 0, 1, 0, 1, 0, 2])
+        self.assertEqual(run(play(32, 1, 1), play(32, 0, 1), step(0, 0, 1900), step(1, 0, 2001)), [1, 0, 0, 0])
+        self.assertEqual(run(play(0, 1, 1), step(1, 0, 50), play(32, 0, 1), play(32, 1, 0), play(32, 1, 1), step(1, 0, 60)), [0]*6)
+
     def test_end_page_and_set_button(self):
         PASS, KEEP, WIND, END = range(4)
         SHOOTING, PAGE, LEFT = range(3)
@@ -413,12 +440,26 @@ class ModuleRolls(unittest.TestCase):
         self.assertEqual([x['options'] for x in out], [0, 0, 1, 3, 2, 2])
         self.assertEqual(out[-1]['iso'], 800)
         # After a reboot the record alone carries them, and the count goes on.
-        out = self.power_cycle('shoot 1 12', 'launch', 'launch', 'opened', 'launch', 'launch')
+        out = self.power_cycle('shoot 1 12', 'launch', 'launch', 'opened 1 0', 'launch', 'launch')
         self.assertEqual([x['options'] for x in out], [2]*6)
         self.assertEqual((out[1]['shot'], out[1]['ended']), (12, 1))
         # An ordinary launch later opens the shelf; one the core asked for, the end page.
         self.assertEqual([x['ended'] for x in out[2:]], [0, 0, 1, 0])
-        self.assertEqual(self.power_cycle('opened', 'launch', 'rewind', 'opened', 'launch')[-1]['ended'], 0)
+        self.assertEqual(self.power_cycle('opened 1 0', 'launch', 'rewind', 'opened 1 0', 'launch')[-1]['ended'], 0)
+
+    def test_power_on_and_play_settings_outlive_the_roll(self):
+        STARTUP, PLAYLOCK, BOOTANIM = 7, 8, 9      # FS_*
+        SHELF, BOOT, BOOT_LV, PRINTS, END = 0, 2, 3, 4, 5       # FOS_OPEN_*
+        out = self.power_cycle('launch', f'setting {STARTUP} 2', f'setting {BOOTANIM} 1', f'setting {PLAYLOCK} 1',
+                               'load 0 12', 'rewind')
+        self.assertEqual([x['options'] for x in out], [0, 8, 24, 56, 56, 56])
+        # No film: the record keeps them for the next power-on.
+        out = self.power_cycle('opened 3 0', 'launch', 'launch', 'opened 4 0', 'launch', 'opened 5 0', 'launch', 'opened 2 0', 'launch')
+        self.assertEqual([x['options'] for x in out], [56]*9)
+        self.assertEqual([out[i]['opening'] for i in (1, 2, 4, 6, 8)], [BOOT, SHELF, BOOT_LV, PRINTS, SHELF])
+        # A roll that ended meanwhile comes first.
+        self.power_cycle('launch', 'load 0 12')
+        self.assertEqual(self.power_cycle('shoot 1 12', 'opened 3 0', 'launch')[-1]['opening'], END)
 
     def test_number_in_use_on_the_card_is_skipped(self):
         (self.card/'DCIM/100CANON').mkdir()

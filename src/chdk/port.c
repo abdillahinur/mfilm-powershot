@@ -176,7 +176,7 @@ void fos_port_set(int setting,int v)
     state.settings[setting]=v;
     if(!save_state()) fos_port_log("settings save failed; previous valid slot retained");
 #ifdef MF_CAPTURE
-    if(setting==FS_HUD||setting==FS_WIND) mf_capture_settings(&state);
+    if(setting==FS_HUD||setting==FS_WIND||setting==FS_STARTUP||setting==FS_BOOTANIM||setting==FS_PLAYLOCK) mf_capture_settings(&state);
 #endif
     if(setting>=FS_SCR_STD&&setting<=FS_SCR_BRIGHT) fos_port_palette();
 }

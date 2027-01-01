@@ -110,6 +110,12 @@ CAPTURE={
     'Wind reminder, SET advance and shutter count feedback':
         ('resident blinking WIND text cleared by SET; upstream default and setting','test_winding; test_end_page_and_set_button; test_settings_and_end_page',
          'Key handling and text compiled only; plain text, not the original viewfinder'),
+    'Reapply film settings after manual changes':
+        ("module sets Canon's ISO again", 'test_settings_and_end_page', 'ISO only; no CHDK accessor for white balance or picture style'),
+    'Playback interception hides undeveloped frames':
+        ("core opens the prints on PLAY unless PLAY is CHDK's ALT button", 'test_power_on_and_play_button; test_power_on_and_play_settings_outlive_the_roll', "PLAY is the ALT button by default, and then Canon's playback stays reachable; key handling compiled only"),
+    'Startup selection, boot animation and Canon menu handoff':
+        ('core opens shelf or boot animation at power-on, with a crash guard', 'test_power_on_and_play_button; test_power_on_and_play_settings_outlive_the_roll', 'Crash guard, ALT entry and module start compiled only'),
     'Early rewind and new roll without losing previous files':
         ('previous receipts and logs retained; used numbers skipped','test_loading_and_rewinding',
          'Camera filesystem behavior unverified'),

@@ -19,8 +19,9 @@
 enum { MF_RAW_OFF, MF_RAW_SAVED, MF_RAW_FAILED, MF_RAW_STATES };
 
 /* Options are about the camera, not the roll: kept in the arming record only.
- * Zero is upstream's default, and what an older record holds. */
-enum { MF_HIDE_COUNT = 1, MF_NO_WIND = 2 };
+ * An older record holds zero: count and wind on, PLAY is Canon's, nothing opened at power-on.
+ * MF_START_*: FS_STARTUP as it is (0 off, 1 when no film, 2 always). */
+enum { MF_HIDE_COUNT = 1, MF_NO_WIND = 2, MF_START_SHIFT = 2, MF_START_MASK = 3, MF_BOOT_NAME = 16, MF_PLAY_PRINTS = 32 };
 
 /* The roll in the camera when the shutter fired. */
 struct mf_roll_id {

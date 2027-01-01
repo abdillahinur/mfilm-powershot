@@ -35,13 +35,13 @@ Subtracting only residency and the 16,384-byte requested task stack from the ini
 | Landscape | 720,356 | 710,220 | 765,528 |
 | Portrait | 742,436 | 735,708 | 803,984 |
 
-All six give the same files at 775,248 and 795,472 bytes as without a limit. Portrait L fits below its peak because it then sums fewer rows per pass. At 765,000 bytes a landscape L is made at M instead. The peaks include a 2,048-byte trial allocation.
+All six give the same files at 774,508 and 795,472 bytes as without a limit. Portrait L fits below its peak because it then sums fewer rows per pass. At 765,000 bytes a landscape L is made at M instead. The peaks include a 2,048-byte trial allocation.
 
 The zoom file is now written one row per call. That means more and smaller card writes, whose cost on the camera is unmeasured.
 
 The gallery and the shelf's samples used to hold a second 345,600-byte picture, and zooming up to 414,720 bytes more. At the camera's budget every finished print was therefore refused and shown as not developed. The picture is now read into the canvas on each redraw (345,600 bytes, about 20 ms at the measured card rate, transfer only) and zoom reads sixteen file rows at a time.
 
-The capture core and its module together leave 775,248 bytes. All sizes fit there, stamped or not. No ARAM, EXMEM or firmware-owned RAW buffer is credited.
+The capture core and its module together leave 774,508 bytes. All sizes fit there, stamped or not. No ARAM, EXMEM or firmware-owned RAW buffer is credited.
 
 The target build emits build/module/module.map and compiler per-function stack usage files. These do not establish nested call depth or runtime high-water marks. The 1,336-byte diagnostic FLT requests 1,180 resident bytes and uses the loader's 4,096-byte minimum scratch. Physical before/after snapshots, maximum contiguous block, post-unload recovery, filesystem overhead and actual worker stack usage remain pending.
 

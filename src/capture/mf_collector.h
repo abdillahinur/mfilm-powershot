@@ -59,12 +59,15 @@ void mf_collector_wind(void);
 
 /* The object the experimental core exports to the companion module. */
 #define MF_CAPTURE_MAGIC 0x4341464d     /* "MFAC" */
-#define MF_CAPTURE_API 2
+/* The screen asked for when the core opens the module, as upstream's FOS_OPEN_*. */
+enum { MF_OPEN_NONE, MF_OPEN_END, MF_OPEN_SHELF, MF_OPEN_BOOT, MF_OPEN_BOOT_LV, MF_OPEN_PRINTS };
+
+#define MF_CAPTURE_API 3
 struct mf_capture_api {
     uint32_t magic, version, size;
     int (*arm)(const struct mf_roll_id *r);
     void (*status)(struct mf_capture_status *out);
-    int (*opened)(void);        /* 1 once after the core opened the module for the end of the roll */
+    int (*opened)(void);        /* MF_OPEN_*, once: why the core opened the module */
 };
 extern const struct mf_capture_api mf_capture;
 #endif

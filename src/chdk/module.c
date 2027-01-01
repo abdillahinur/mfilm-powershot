@@ -12,7 +12,7 @@
 
 #ifdef MF_CAPTURE
 #include "capture.h"
-#define OPENING_SCREEN (mf_capture_roll_ended ? FOS_OPEN_END : FOS_OPEN_SHELF)
+#define OPENING_SCREEN mf_capture_opening
 #else
 #define OPENING_SCREEN FOS_OPEN_SHELF
 #endif
