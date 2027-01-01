@@ -1,0 +1,112 @@
+{
+  "scope": "ARM compilation and static analysis. Never loaded, booted or executed on a camera.",
+  "artifacts": {
+    "core": {
+      "path": "build/chdk-capture/bin/DISKBOOT.BIN",
+      "bytes": 129569,
+      "sha256": "2bd48818417fc1c2857ae7c0565572df2c62e0e676b2c8f6320ae72f81fe6d44"
+    },
+    "module": {
+      "path": "build/capture-module/mfilmcap.flt",
+      "bytes": 252052,
+      "sha256": "5d007eb1768a333e931c5178a02ec464eaff760f0b3b34a326d350b5d078c9b6"
+    }
+  },
+  "core": {
+    "baseline": {
+      "text": 83140,
+      "data": 41236,
+      "bss": 6768,
+      "total": 131144,
+      "start": 3106200,
+      "end": 3237344,
+      "occupied": 131144
+    },
+    "capture": {
+      "text": 87228,
+      "data": 41508,
+      "bss": 9096,
+      "total": 137832,
+      "start": 3106200,
+      "end": 3244032,
+      "occupied": 137832
+    },
+    "added_occupied": 6688
+  },
+  "interface": {
+    "export": "mf_capture",
+    "words": [
+      "0x4341464d",
+      "0x1",
+      "0x14",
+      "0x301fc9",
+      "0x3022d5"
+    ]
+  },
+  "module_residency": {
+    "header": 36,
+    "text": 215436,
+    "data": 23432,
+    "bss": 44544,
+    "resident": 283448,
+    "relocations": 11660,
+    "imports": 1488,
+    "loader_scratch": 11660,
+    "load_peak_requests": 295108
+  },
+  "stack": {
+    "unit": "bytes, compiler-reported frames of this project's functions",
+    "spytask_allocation": 8192,
+    "deepest_path": {
+      "raw hook": {
+        "mf_capture_begin": 8,
+        "mf_capture_note": 208
+      },
+      "after hook release": {
+        "mf_capture_service": 376
+      },
+      "boot": {
+        "mf_capture_boot": 300
+      },
+      "module task": {
+        "mf_collector_arm": 424,
+        "mf_collector_status": 104
+      }
+    },
+    "unmeasured_callees": [
+      "__aeabi_idiv",
+      "__aeabi_idivmod",
+      "__indirect_call",
+      "close",
+      "get_focal_length",
+      "get_property_case",
+      "get_target_dir_name",
+      "get_target_file_num",
+      "get_tick_count",
+      "localtime",
+      "memcmp",
+      "memcpy",
+      "memset",
+      "mkdir",
+      "open",
+      "read",
+      "remove",
+      "rename",
+      "shooting_get_aperture_from_av96",
+      "shooting_get_av96",
+      "shooting_get_iso_market",
+      "shooting_get_tv96",
+      "shooting_get_zoom",
+      "sprintf",
+      "stat",
+      "strchr",
+      "strcmp",
+      "strcpy",
+      "strftime",
+      "strlen",
+      "time",
+      "write"
+    ]
+  },
+  "pairing": "The module imports mf_capture. The baseline core does not export it, so CHDK's loader refuses the pair."
+}

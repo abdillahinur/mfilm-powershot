@@ -93,6 +93,29 @@ distribution|Build matrix, camera patches, source pins and release packaging|../
 '''
 
 
+# Requirements the capture experiment covers on the host: implementation, test, remaining limit.
+CAPTURE={
+    'Raw/JPEG quality warning and raw capture log':
+        ('receipts and roll log implemented; on-screen JPEG warning absent','test_failed_and_disabled_raw_never_name_a_stale_file',
+         'Resident hook compiled only; a frame without a DNG is listed as a JPEG in the darkroom'),
+    'Single/burst frame detection and filename wrap':
+        ('one receipt per RAW hook; no file-number differencing to wrap','test_queue_overflow_is_reported_by_the_next_receipt',
+         'Burst timing, hook coverage in each mode and card contention unmeasured'),
+    'Persistent roll number, loaded film, exposures and count':
+        ('arming record, receipts and state slots reconciled','test_roll_across_launches_and_reboots',
+         'The count advances when the module is launched, not on the viewfinder'),
+    'End of roll, Basic develop, Realistic rewind':
+        ('launch opens the end-of-roll page; rewind closes the log','test_roll_end_rewind_and_next_roll',
+         'No prompt at the last shutter press; no end-of-roll sound'),
+    'Early rewind and new roll without losing previous files':
+        ('previous receipts and logs retained; used numbers skipped','test_loading_and_rewinding',
+         'Camera filesystem behavior unverified'),
+    'Append-compatible logs across DCIM folders and restart':
+        ('logs rebuilt from receipts and merged with existing lines','test_configured_raw_folders_and_new_dcim_folder; test_interrupted_log_update_recovers',
+         'Canon folder rollover unobserved'),
+}
+
+
 def source(path,token):
     p=(ROOT/'upstream-mfilm/ml-dev/filmos'/path).resolve()
     if not p.exists(): return f'ml-dev/filmos/{path}'
@@ -117,6 +140,11 @@ def generate():
             target='external blocker'; limit='Closed-source app absent; no PowerShot import evidence or EXIF golden fixtures'
         if 'whole-roll' in name:
             limit='Port protects RAW originals; whole-roll operation must retain originals and disclose that limit'
+        if name in CAPTURE:
+            host,test,limit=CAPTURE[name]
+            add(kind,name,[source(path,token),'evidence/CAPTURE.md'],host='experiment: '+host,target='ARM core and module link; physical execution pending',
+                tests='tests/test_capture.py: '+test,limit=limit)
+            continue
         add(kind,name,[source(path,token)],target=target,limit=limit)
     for p in A['profiles']:
         add('film',f"{p['index']:02} {p['parameters']['name']} ({p['key']})",p['sources'],
@@ -140,7 +168,7 @@ def generate():
     add('ingress', 'Discover DNG frames from roll logs',
         [source('fos_lab.c','open_frame_file'), 'evidence/patches/mfilm/0007-find-logged-dng.patch:1'],
         host='host DCIM lookup and JPEG fallback verified', tests='tests/test_lab.py',
-        limit='Capture logging and non-DCIM RAW locations pending')
+        limit='Logged names can come from capture receipts; camera filenames unobserved')
     hardware=json.loads((ROOT/'audit/hardware.json').read_text())
     source_files={
         'CHDK autoboot':'chdk-base/loader/ixus285_elph360hs/main.c:1',

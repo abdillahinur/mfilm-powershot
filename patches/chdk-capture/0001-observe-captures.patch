@@ -1,0 +1,76 @@
+--- a/core/raw.c
++++ b/core/raw.c
+@@ -13,6 +13,7 @@
+ #include "remotecap_core.h"
+ #include "ptp.h" // for remotecap constants
+ #include "script_api.h" // for script hook
++#include "mf_capture_chdk.h"
+ 
+ //-------------------------------------------------------------------
+ #ifdef CAM_DATE_FOLDER_NAMING
+@@ -190,6 +191,10 @@
+ // processing done when raw hook runs available
+ void raw_process(void)
+ {
++    int mf_raw = MF_RAW_OFF;
++    int mf_local = 0;
++    mf_capture_begin();
++
+     // Get pointers to RAW buffers (will be the same on cameras that don't have two or more buffers)
+     rawadr = get_raw_image_addr();
+     char *altrawadr = get_alt_raw_image_addr();
+@@ -262,7 +267,8 @@
+         raw_br_counter=0;
+ 
+     // if any remote cap targets, skip local raw
+-    if (remotecap_get_target())
++    mf_local = !remotecap_get_target();
++    if (!mf_local)
+     {
+         camera_info.state.state_shooting_progress = SHOOTING_PROGRESS_PROCESSING;
+         remotecap_raw_available(rawadr);
+@@ -273,10 +279,14 @@
+ 
+         if (conf.save_raw && is_raw_enabled())
+         {
+-            raw_savefile(rawadr,altrawadr);
++            mf_raw = raw_savefile(rawadr,altrawadr) ? MF_RAW_SAVED : MF_RAW_FAILED;
+         }
+     }
+ 
++    // fn names this exposure only when the writer got as far as creating it
++    if (mf_local)
++        mf_capture_note(mf_raw, fn);
++
+ #ifdef OPT_CURVES
+     if (conf.curve_enable)
+         libcurves->curve_apply();
+--- a/core/main.c
++++ b/core/main.c
+@@ -11,6 +11,7 @@
+ 
+ #include "edgeoverlay.h"
+ #include "module_load.h"
++#include "mf_capture_chdk.h"
+ 
+ #ifdef CAM_HAS_GPS
+   #include "gps.h"
+@@ -191,6 +192,8 @@
+     };
+     for (i = 0; i < sizeof(chdk_dirs) / sizeof(char*); i++)
+         mkdir_if_not_exist(chdk_dirs[i]);
++
++    mf_capture_boot();
+ 
+     no_modules_flag = stat("A/CHDK/MODULES/FSELECT.FLT",0) ? 1 : 0 ;
+ 
+@@ -315,6 +318,9 @@
+             continue;
+         }
+ 
++        // The capture hook is released: receipts may use the card now
++        mf_capture_service();
++
+         if ((camera_info.state.state_shooting_progress != SHOOTING_PROGRESS_PROCESSING) || recreview_hold)
+         {
+ #ifdef CAM_DETECT_BITMAP_UPDATE

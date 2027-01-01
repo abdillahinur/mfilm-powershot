@@ -1,0 +1,67 @@
+# Resident capture experiment
+
+Counts exposures on a virtual roll while the M-Film module is not loaded. It is a separate CHDK core and a separate module. The baseline core, the baseline module and the diagnostic build do not contain it, and their hashes are unchanged by it. Nothing here has run on a camera.
+
+Build both with `make capture PYTHON=build/venv/bin/python`. Outputs:
+
+- `build/chdk-capture/bin/DISKBOOT.BIN`: pinned CHDK plus `patches/chdk`, `patches/chdk-capture` and the collector.
+- `build/capture-module/mfilmcap.flt`: the film OS with receipt reconciliation. It imports `mf_capture`, which only that core exports. CHDK's loader stops on a missing import, so this module does not load on the baseline core.
+
+`audit/capture-build.json` records hashes, sizes, the linked interface object and compiler-reported stack depth.
+
+## What was read in the pinned source
+
+| Claim | Where |
+|---|---|
+| Canon's capture task sets `raw_save_stage`, then sleeps until CHDK calls `hook_raw_save_complete()` | `platform/generic/capt_seq.c`, `capt_seq_hook_raw_here` |
+| `raw_process()` runs in CHDK's spytask inside that wait | `core/main.c`, `core_spytask` |
+| `fn` holds the RAW path. `raw_createfile()` writes it, `raw_prepare_develop()` also writes it | `core/raw.c` |
+| `write_dng()` can return 0 before `raw_createfile()` runs, leaving the previous shot's path in `fn` | `modules/dng.c`, failed header allocation |
+| `write_dng()` ignores the result of every `write()`, so success does not mean a complete file | `modules/dng.c` |
+| `capture_data_for_exif()` clears the shutter time | `modules/dng.c` |
+| CHDK already does card I/O right after releasing the hook (`gps_waypoint()`) | `core/main.c` |
+| The RAW directory option chooses Canon's current folder (the default), a fixed `A/DCIM/101___01`, or `A/RAW/<Canon folder>`. Only the first always matches the JPEG's folder | `core/raw.c`, `raw_get_path` |
+
+These are source readings. Whether the hook runs in every shooting mode of this camera is a physical question.
+
+## Collection
+
+1. At the start of `raw_process()` the collector copies the shutter time and tick.
+2. After the RAW save it copies the writer's result, the DNG path (only after a reported success), the expected JPEG path, exposure values, file number, orientation and the armed roll into a six-entry queue. This step does no file I/O and keeps no pointer to camera memory. USB remote capture, bad-pixel calibration and CHDK's RAW develop are not exposures on a roll.
+3. After the hook is released, spytask writes one receipt per loop. Failed writes are retried after 0.5 s, doubling to 16 s, in order.
+
+A receipt is 256 bytes, little-endian, versioned, with a CRC-32. It is written as `NN.TMP`, read back, then renamed to `A/ML/CAPTURE/RnnnHHHH/NN.MFR`. `nnn` is the roll number and `HHHH` is derived from the time the roll was loaded, which separates rolls that reuse a number. `NN` is the exposure number. A receipt is never rewritten. If an attempt landed but looked like a failure, the retry recognises its own event and does not write a second one. A damaged or foreign file keeps its number, and the next exposure takes the next one.
+
+## When capture is armed
+
+Loading a roll in the module stores the roll in the state slots, then arms the collector. Arming writes one of two CRC-checked slots, `A/ML/CAPTURE/ARM0.DAT` and `ARM1.DAT`.
+
+- **After a reboot, before the module is launched:** the core reads the newest valid slot during startup and stamps exposures with that roll. No launch is needed. Exposures taken before spytask reaches that point, or before CHDK starts, are not recorded.
+- **No roll armed, or no valid slot:** exposures are counted as ignored until reboot and get no receipt.
+- **While a roll is being changed:** the collector is stopped first. If that cannot be stored, the change is refused. If power fails after the new roll is stored and before it is armed, exposures join no roll until the next launch, which arms the stored roll. They are never given to the wrong roll.
+- **If an arming write fails:** nothing is stamped for the rest of the session. An older valid slot can still be used after a reboot, until the module is launched.
+
+## Reconciliation
+
+The module waits up to three seconds for pending receipts, reads them, and brings each `DCIM/<folder>/ROLL_nnn.TXT` into agreement. The original darkroom reads those logs unchanged. Running it again adds nothing. An interrupted log update is completed on the next launch, comments are kept, and a line that disagrees with its receipt is left alone and reported.
+
+- The exposure count is the highest receipt number, up to the length of the roll. It never goes down. Later frames keep their receipts and are not logged, as upstream does.
+- A frame whose DNG failed or was disabled still uses an exposure. The darkroom lists it as shot in JPEG when Canon's file exists.
+- The JPEG path in a receipt is a prediction. Each launch checks new frames for files that are missing, too short, without the right signature, or claimed by two receipts. These results go to `A/ML/FILMROLL.LOG` and are not stored, so a late JPEG is found next time. Full DNG validation stays in the developer.
+
+## Known losses
+
+- Power lost between the hook and the receipt loses that receipt. The DNG remains on the card. Nothing reports this gap.
+- A seventh unsaved exposure is dropped. The next receipt carries the number dropped.
+- Receipts stop at 99 per roll.
+
+## Evidence
+
+| Kind | Evidence |
+|---|---|
+| Source inspection | Table above |
+| Host execution | `tests/test_capture.py`. The collector, store, reconciler and module roll code under address and undefined-behavior sanitizers, with process exits and failures at each storage step. The simulator then develops a reconciled roll from `A/RAW` |
+| ARM compilation | `audit/capture-build.json`. The core grows by 6,688 bytes of RAM and the module by 11,376. The collector's own frames are at most 208 bytes inside the hook and 376 after it, on spytask's 8 KiB stack. CHDK and firmware callees are not included |
+| Physical measurement | None |
+
+Not implemented: a viewfinder exposure counter, the end-of-roll prompt at the last shutter press, the wind reminder, film capture settings and the JPEG-only warning.

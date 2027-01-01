@@ -220,36 +220,39 @@
     "category": "roll",
     "requirement": "Raw/JPEG quality warning and raw capture log",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:131"
+      "ml-dev/fork/src/filmroll.c:131",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: receipts and roll log implemented; on-screen JPEG warning absent",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_failed_and_disabled_raw_never_name_a_stale_file",
+    "limitations": "Resident hook compiled only; a frame without a DNG is listed as a JPEG in the darkroom"
   },
   {
     "id": "ROLL-003",
     "category": "roll",
     "requirement": "Single/burst frame detection and filename wrap",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:131"
+      "ml-dev/fork/src/filmroll.c:131",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: one receipt per RAW hook; no file-number differencing to wrap",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_queue_overflow_is_reported_by_the_next_receipt",
+    "limitations": "Burst timing, hook coverage in each mode and card contention unmeasured"
   },
   {
     "id": "ROLL-004",
     "category": "roll",
     "requirement": "Persistent roll number, loaded film, exposures and count",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:106"
+      "ml-dev/fork/src/filmroll.c:106",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: arming record, receipts and state slots reconciled",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_roll_across_launches_and_reboots",
+    "limitations": "The count advances when the module is launched, not on the viewfinder"
   },
   {
     "id": "ROLL-005",
@@ -268,36 +271,39 @@
     "category": "roll",
     "requirement": "End of roll, Basic develop, Realistic rewind",
     "sources": [
-      "ml-dev/filmos/fos_pages.c:1143"
+      "ml-dev/filmos/fos_pages.c:1143",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: launch opens the end-of-roll page; rewind closes the log",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_roll_end_rewind_and_next_roll",
+    "limitations": "No prompt at the last shutter press; no end-of-roll sound"
   },
   {
     "id": "ROLL-007",
     "category": "roll",
     "requirement": "Early rewind and new roll without losing previous files",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:516"
+      "ml-dev/fork/src/filmroll.c:516",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: previous receipts and logs retained; used numbers skipped",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_loading_and_rewinding",
+    "limitations": "Camera filesystem behavior unverified"
   },
   {
     "id": "ROLL-008",
     "category": "roll",
     "requirement": "Append-compatible logs across DCIM folders and restart",
     "sources": [
-      "ml-dev/fork/src/filmroll.c:238"
+      "ml-dev/fork/src/filmroll.c:238",
+      "evidence/CAPTURE.md"
     ],
-    "implementation": "reused; integration pending",
-    "target": "pending",
-    "tests": "planned",
-    "limitations": "Camera behavior unverified"
+    "implementation": "experiment: logs rebuilt from receipts and merged with existing lines",
+    "target": "ARM core and module link; physical execution pending",
+    "tests": "tests/test_capture.py: test_configured_raw_folders_and_new_dcim_folder; test_interrupted_log_update_recovers",
+    "limitations": "Canon folder rollover unobserved"
   },
   {
     "id": "ROLL-009",
@@ -2830,7 +2836,7 @@
     "implementation": "host DCIM lookup and JPEG fallback verified",
     "target": "pending",
     "tests": "tests/test_lab.py",
-    "limitations": "Capture logging and non-DCIM RAW locations pending"
+    "limitations": "Logged names can come from capture receipts; camera filenames unobserved"
   },
   {
     "id": "HARDWARE-001",

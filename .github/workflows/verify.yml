@@ -34,6 +34,8 @@ jobs:
       - run: python tools/stage.py --fetch
       - run: python tools/build_module.py --skip-baseline
       - run: python tools/build_module.py --skip-baseline --diagnostic
+      - run: python tools/build_module.py --capture
+      - run: python tools/capture_audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -41,3 +43,6 @@ jobs:
           path: |
             build/target-build.log
             build/target-report.json
+            build/capture-target-build.log
+            build/capture-module/report.json
+            audit/capture-build.json

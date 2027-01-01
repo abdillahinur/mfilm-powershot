@@ -15,6 +15,9 @@
 #include "runtime.h"
 #include "display.h"
 #include "fos_dev.h"
+#ifdef MF_CAPTURE
+#include "capture.h"
+#endif
 
 extern volatile int mf_abort_requested;
 static struct mf_state state;
@@ -173,6 +176,14 @@ void fos_port_set(int setting,int v)
 }
 void fos_port_action(int action,int a,int b)
 {
+#ifdef MF_CAPTURE
+    if(action==FA_LOAD) {
+        if(a<0||a>=fos_nfilms||b<0||b>=FOS_NEXP||!mf_capture_load(&state,a,fos_exposure_choices[b],save_state))
+            fos_port_log("roll load refused");
+        return;
+    }
+    if(action==FA_REWIND) { if(!mf_capture_rewind(&state,save_state)) fos_port_log("rewind refused"); return; }
+#endif
     if(action==FA_LOAD) {
         if(a<0||a>=fos_nfilms||b<0||b>=FOS_NEXP||state.roll.number>=999) { fos_port_log("invalid roll load"); return; }
         state.roll.loaded=1; state.roll.number++; state.roll.film=a; state.roll.exposures=fos_exposure_choices[b];
@@ -224,6 +235,9 @@ int mf_chdk_init(void)
     if(mf_state_choose(bytes[0],ns[0],bytes[1],ns[1],&state,fos_nfilms)<0&&exists) {
         fos_port_log("both state slots invalid: refusing to reset roll"); return 0;
     }
+#ifdef MF_CAPTURE
+    if(mf_capture_resume(&state)&&!save_state()) fos_port_log("exposure count not saved; receipts are kept");
+#endif
     fos_ui_init(); return 1;
 }
 void mf_chdk_shutdown(void)

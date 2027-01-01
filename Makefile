@@ -23,6 +23,11 @@ target:
 	$(PYTHON) tools/build_target.py
 module:
 	$(PYTHON) tools/build_module.py
+# Separate core and companion module; the baseline artifacts are not touched.
+.PHONY: capture
+capture:
+	$(PYTHON) tools/build_module.py --capture
+	$(PYTHON) tools/capture_audit.py
 clean:
 	rm -rf build/mfilm build/assets build/test build/prototype
 

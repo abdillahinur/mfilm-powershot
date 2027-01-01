@@ -1,0 +1,94 @@
+/* Drives the same collector, store and reconciler the ARM builds compile.
+ * Commands on stdin; the card is the directory "A" below the working directory. */
+#include "mf_collector.h"
+#include "mf_reconcile.h"
+#include "mf_store.h"
+#include "mf_libc.h"
+#include <time.h>
+#include <unistd.h>
+
+static char fault_operation[16];
+static int fault_after, fault_exit;
+
+int mf_store_fault(const char *operation, const char *path)
+{
+    (void)path;
+    if (!fault_operation[0] || strcmp(operation, fault_operation) || fault_after-- > 0) return 0;
+    if (fault_exit) _exit(9);       /* power lost: nothing after this line runs */
+    fault_operation[0] = 0;
+    return 1;
+}
+
+static void format(char out[MF_LOADED_BYTES], uint32_t when)
+{
+    time_t t = (time_t)when;
+    memset(out, 0, MF_LOADED_BYTES);
+    strftime(out, MF_LOADED_BYTES, "%Y-%m-%d %H:%M:%S", gmtime(&t));
+}
+
+static void print(const struct mf_reconciled *r, int ok)
+{
+    printf("ok=%d shot=%d receipts=%d damaged=%d duplicates=%d extra=%d lost=%d added=%d conflicts=%d",
+           ok, r->shot, r->receipts, r->damaged, r->duplicates, r->extra, r->lost, r->added, r->conflicts);
+    const char *names[] = {"unchecked", "none", "missing", "bad", "shared", "present"};
+    for (int i = 0; i <= MF_FILE_PRESENT; i++) printf(" dng_%s=%d jpeg_%s=%d", names[i], r->dng[i], names[i], r->jpeg[i]);
+    printf(" recent=");
+    for (int i = 0; i < r->nrecent; i++) printf("%d/%s/%s,", r->recent[i].no, r->recent[i].time, r->recent[i].fstop);
+    puts("");
+}
+
+int main(void)
+{
+    static struct mf_reconcile_work work;
+    struct mf_roll_id roll = {0};
+    char line[400], command[20];
+    while (fgets(line, sizeof(line), stdin)) {
+        line[strcspn(line, "\n")] = 0;
+        if (sscanf(line, "%19s", command) != 1) continue;
+        const char *rest = line + strlen(command) + (line[strlen(command)] == ' ');
+        if (!strcmp(command, "boot")) mf_collector_boot("A/");
+        else if (!strcmp(command, "roll")) {
+            memset(&roll, 0, sizeof(roll));
+            roll.loaded = 1;
+            char day[11], hour[6];
+            if (sscanf(rest, "%d %d %d %23s %10s %5s", &roll.number, &roll.film, &roll.exposures, roll.key, day, hour) != 6) return 2;
+            snprintf(roll.loaded_at, sizeof(roll.loaded_at), "%s %s", day, hour);
+        }
+        else if (!strcmp(command, "arm")) printf("%d\n", mf_collector_arm(&roll));
+        else if (!strcmp(command, "disarm")) printf("%d\n", mf_collector_arm(0));
+        else if (!strcmp(command, "fault")) {
+            if (sscanf(rest, "%15s %d %d", fault_operation, &fault_after, &fault_exit) != 3) return 2;
+        }
+        else if (!strcmp(command, "note")) {
+            /* The strings live in a buffer that is overwritten at once. */
+            char dng[200], jpeg[200];
+            struct mf_exposure e = {0};
+            if (sscanf(rest, "%d %u %u %d %199s %199s", &e.raw, &e.tick, &e.time, &e.file_number, dng, jpeg) != 6) return 2;
+            e.raw_bytes = 1000;
+            e.fnumber100 = 351;
+            e.av96 = 348;
+            e.dng = dng;
+            e.jpeg = jpeg;
+            mf_collector_note(&e);
+            memset(dng, 'x', sizeof(dng));
+            memset(jpeg, 'x', sizeof(jpeg));
+        }
+        else if (!strcmp(command, "service")) printf("%d\n", mf_collector_service((uint32_t)strtoul(rest, 0, 10), format));
+        else if (!strcmp(command, "status")) {
+            struct mf_capture_status s;
+            mf_collector_status(&s);
+            printf("armed=%d roll=%d pending=%d written=%d duplicates=%d collisions=%d ignored=%d lost=%d failures=%d\n",
+                   s.armed, s.roll, s.pending, s.written, s.duplicates, s.collisions, s.ignored, s.lost, s.failures);
+        }
+        else if (!strcmp(command, "reconcile")) {
+            struct mf_reconciled result;
+            int checked = atoi(rest);
+            const char *note = strchr(rest, ' ');
+            int ok = mf_reconcile("A/", &roll, "101___12", checked, note ? note + 1 : 0, &result, &work);
+            print(&result, ok);
+        }
+        else return 2;
+        fflush(stdout);
+    }
+    return 0;
+}

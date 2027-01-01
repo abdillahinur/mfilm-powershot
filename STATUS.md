@@ -1,6 +1,6 @@
 # Living status
 
-Updated 2026-12-23. Experimental FLT conversion and export resolution passed locally. Full parity, memory fit, and camera application validation remain pending.
+Updated 2027-01-01. Experimental FLT conversion and export resolution passed locally. Full parity, memory fit, and camera application validation remain pending.
 
 ## Completed evidence
 
@@ -85,3 +85,9 @@ The standalone host job worker now uses the production film core in a persistent
 The production encoder now stages JPEGs beside their destination and checks row completion, flush/close, file length and JPEG boundary markers before publishing. The enlargement and preview workers propagate write failures. In the host interruption regression, process exit midway, cancellation and a short write each preserved the prior JPEG or left the destination absent. A retry produced a decodable replacement. A hard process exit can leave a temporary sibling for cleanup. Camera filesystem behavior still needs measurement.
 
 The enlargement worker now treats zoom open, header, row and publication failures as frame errors. A complete zoom is checked for FOZ1 dimensions and exact indexed-pixel length before rename. The host regression obstructs the temporary destination, confirms that the prior zoom and negative survive and that no print is marked complete, then retries and decodes the resulting JPEG.
+
+## Resident capture experiment (2027-01-01)
+
+A separate CHDK core now records exposures on the armed roll while the module is not loaded, and a separate companion module turns those records into the original roll logs and exposure count. Source findings, file formats, arming rules, known losses and evidence classes are in CAPTURE.md. `make capture PYTHON=build/venv/bin/python` builds both. The baseline core (`7a214d3c…`) and module (`d03835c0…`) rebuild to the same hashes as before.
+
+Host tests: `tests/test_capture.py`, 20 tests. They found one defect during development: duplicate detection hashed each receipt including its own CRC, which gives the same value for every receipt and made every second exposure a duplicate. The core grows by 6,688 bytes of RAM, which comes out of the same heap the module needs. No capture code has run on a camera.

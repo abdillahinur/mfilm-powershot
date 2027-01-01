@@ -10,6 +10,13 @@
 #include "meminfo.h"
 #include "runtime.h"
 
+#ifdef MF_CAPTURE
+#include "capture.h"
+#define OPENING_SCREEN (mf_capture_roll_ended ? FOS_OPEN_END : FOS_OPEN_SHELF)
+#else
+#define OPENING_SCREEN FOS_OPEN_SHELF
+#endif
+
 int mf_chdk_init(void);
 void mf_chdk_shutdown(void);
 volatile int mf_abort_requested;
@@ -36,7 +43,7 @@ static int admit_worker(void)
 
 static void worker(void)
 {
-    if(admit_worker() && mf_chdk_init()) fos_ui_run(FOS_OPEN_SHELF);
+    if(admit_worker() && mf_chdk_init()) fos_ui_run(OPENING_SCREEN);
     else fos_port_log("M-Film initialization failed (assets, state, geometry or memory)");
     mf_chdk_shutdown(); finished_at=(unsigned)get_tick_count(); finished=1;
     ExitTask();
