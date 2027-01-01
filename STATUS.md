@@ -104,7 +104,7 @@ CI for bf0b533 passed on macOS and for both ARM builds, and failed on Ubuntu in 
 
 ## Darkroom working set (2027-01-01)
 
-Patches 0023 and 0024 bring the populated medium darkroom from 936,562 to 769,766 bytes, with identical output files. Landscape and portrait rolls at S and M complete within the 797,616 bytes the loaded module and its stack leave of the measured heap. `test_integrated` enforces this for M in both orientations. Size L is refused there and the frame fails. Upstream would fall back to a smaller size.
+Patches 0023 and 0024 bring the populated medium darkroom from 936,562 to 769,766 bytes, with identical output files. Landscape and portrait rolls at S and M complete within the 797,584 bytes the loaded module and its stack leave of the measured heap. `test_integrated` enforces this for M in both orientations. Size L does not fit there. Patch 0025 restores upstream's rule for that case, the next size down, which the port had lost when it deferred the allocation.
 
 Sanitized S, M and L runs in all four orientations, and for a CR2, match the plain build. Frames of one colour, which overflow the 16-bit palette counters, match the previous 32-bit version.
 

@@ -1,0 +1,18 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -3963,8 +3963,13 @@ static int dev_step(struct fos_dev *d, int budget_ms)
+             case ST_BIG:
+                 if (d->row < 0) {
+                     if (d->stream_preview) preview_free(d);
+-                    if (d->reread_big && !big_setup(d, d->bsize, 0))
+-                        return fail(d, "cannot allocate requested enlargement workspace");
++                    if (d->reread_big)
++                    {
++                        /* as setup_maps: the size asked for, or the next one down there is memory for */
++                        int size = d->bsize;
++                        while (size > FOS_SIZE_S && !big_setup(d, size, 0)) { big_free(d); size--; }
++                        if (size <= FOS_SIZE_S) return fail(d, "cannot allocate an enlargement workspace");
++                    }
+                     big_begin(d);
+                     if (d->err) return -1;
+                     if (d->bfail) return fail(d, "cannot open enlargement JPEG");

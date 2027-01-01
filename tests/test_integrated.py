@@ -1,8 +1,10 @@
 """Populated production darkroom admission and output regression."""
 import json
+import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +35,11 @@ class Integrated(unittest.TestCase):
                 self.assertEqual(set(capped['outputs']), {'IMG_0001.JPG', 'F01.BMP', 'F01.ZOM', 'SHEET.BMP'})
                 self.assertEqual(capped['outputs']['IMG_0001.JPG']['dimensions'], size)
                 self.assertEqual(capped['outputs'], unrestricted['outputs'])
+                # Size L does not fit: upstream's rule is the next size down, not a failed frame.
+                with mock.patch.dict(os.environ, FOS_SIZE='2'):
+                    larger, stepped = trial(0, raw), trial(budget, raw)
+                self.assertEqual(larger['outputs']['IMG_0001.JPG']['dimensions'], [n*3//2 for n in size])
+                self.assertEqual((stepped['exit'], stepped['outputs']), (0, unrestricted['outputs']))
 
     def test_two_frame_production_grain_against_upstream(self):
         import subprocess

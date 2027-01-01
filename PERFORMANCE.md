@@ -26,16 +26,16 @@ For each allocation, audit/allocation-baseline.json and audit/allocation-current
 
 The same workload failed the zero-denial criterion one byte below each measured boundary. See audit/phase-admission.json. These bounds depend on the input and phase sequence. Camera allocation metadata, alignment, filesystem buffers, stack and fragmentation change admission.
 
-The application FLT is 241,684 bytes on disk. The revision-10 header contributes 36 bytes, text 206,660, data and rodata 22,472 and BSS 44,536. The loader requires one 273,704-byte resident allocation. Relocations occupy 11,372 bytes and imports 1,144 bytes on disk. CHDK module_load.c retains a shared uncached loader buffer sized to the largest table or 4,096 bytes. Its pool and any preexisting buffer matter when estimating incremental cost.
+The application FLT is 241,708 bytes on disk. The revision-10 header contributes 36 bytes, text 206,692, data and rodata 22,464 and BSS 44,544. The loader requires one 273,736-byte resident allocation. Relocations occupy 11,372 bytes and imports 1,144 bytes on disk. CHDK module_load.c retains a shared uncached loader buffer sized to the largest table or 4,096 bytes. Its pool and any preexisting buffer matter when estimating incremental cost.
 
-Subtracting only residency and the 16,384-byte requested task stack from the initial free heap leaves 797,616 bytes, before firmware activity or fragmentation. A further 11,372 bytes would be consumed if the loader scratch also came from that heap and were newly allocated. The application samples GetMemInfo in the worker after task creation and retains its provisional 256 KiB reserve. Navigation and the darkroom at sizes S and M now fit that bound in both orientations. Size L does not. None of them fits under the 256 KiB reserve, so the module as built still refuses to open until a physical measurement justifies a smaller one.
+Subtracting only residency and the 16,384-byte requested task stack from the initial free heap leaves 797,584 bytes, before firmware activity or fragmentation. A further 11,372 bytes would be consumed if the loader scratch also came from that heap and were newly allocated. The application samples GetMemInfo in the worker after task creation and retains its provisional 256 KiB reserve. Navigation and the darkroom at sizes S and M now fit that bound in both orientations. Size L does not. None of them fits under the 256 KiB reserve, so the module as built still refuses to open until a physical measurement justifies a smaller one.
 
-| Full darkroom, 797,616-byte limit | S | M | L |
+| Full darkroom, 797,584-byte limit | S | M | L |
 |---|---:|---:|---|
-| Landscape | 737,898 | 769,766 | refused at the enlargement |
-| Portrait | 776,622 | 779,270 | refused at the enlargement |
+| Landscape | 737,898 | 769,766 | no; M is made instead |
+| Portrait | 776,622 | 779,270 | no; M is made instead |
 
-The capture core and its module together leave 779,468 bytes, only 198 above the portrait M peak. No ARAM, EXMEM or firmware-owned RAW buffer is credited.
+The capture core and its module together leave 779,436 bytes, only 166 above the portrait M peak. No ARAM, EXMEM or firmware-owned RAW buffer is credited.
 
 The target build emits build/module/module.map and compiler per-function stack usage files. These do not establish nested call depth or runtime high-water marks. The 1,336-byte diagnostic FLT requests 1,180 resident bytes and uses the loader's 4,096-byte minimum scratch. Physical before/after snapshots, maximum contiguous block, post-unload recovery, filesystem overhead and actual worker stack usage remain pending.
 
