@@ -8,8 +8,8 @@
     },
     "module": {
       "path": "build/capture-module/mfilmcap.flt",
-      "bytes": 253124,
-      "sha256": "c3c09d498bebd8e9e1b9d92895a666adbca447fe2267ea50386d6c862fe799a6"
+      "bytes": 253840,
+      "sha256": "1d679e5cacc35e3a2d63aec7173f5b399f236abde495376dc89bf5fc48921b3f"
     }
   },
   "core": {
@@ -45,14 +45,14 @@
   },
   "module_residency": {
     "header": 36,
-    "text": 216416,
-    "data": 23480,
+    "text": 217112,
+    "data": 23472,
     "bss": 44544,
-    "resident": 284476,
-    "relocations": 11692,
-    "imports": 1500,
-    "loader_scratch": 11692,
-    "load_peak_requests": 296168
+    "resident": 285164,
+    "relocations": 11716,
+    "imports": 1504,
+    "loader_scratch": 11716,
+    "load_peak_requests": 296880
   },
   "stack": {
     "unit": "bytes, compiler-reported frames of this project's functions",

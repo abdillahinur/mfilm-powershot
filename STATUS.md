@@ -62,7 +62,7 @@ The user subsequently authorized ongoing pushes as their GitHub account and sele
 
 ## Integrated darkroom checkpoint
 
-The populated landscape medium workflow peaks at 936,562 charged bytes (1,026,149 before the packed background). It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. At 896 KiB development is refused. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
+The populated landscape medium workflow peaks at 769,766 charged bytes (1,026,149 before patches 0022 to 0024). It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. It completes at 768 KiB and is refused at 640 KiB. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
 
 Standalone orientations 6 and 8 on the full-sensor synthetic crop produced identical stamped BMP/JPEG/zoom bytes to the unrestricted resident implementation for each requested size. Portrait JPEG dimensions are 360×480, 1296×1728 and 1944×2592. These test the adapter against its earlier implementation. Scene and stock regressions retain their separate upstream references.
 
@@ -94,10 +94,18 @@ Host tests: `tests/test_capture.py`, 20 tests. They found one defect during deve
 
 ## Packed screen background (2027-01-01)
 
-Patch 0022 removes the second full canvas. Navigation peaks fall by about 288 KB or more, to 711,402 bytes for film loading. That is the first time the UI fits what the loaded module leaves of the measured heap (798,220 bytes), although not with the provisional 256 KiB reserve. Medium development peaks at 936,562 bytes and still does not fit. Output files are identical to those before the change.
+Patch 0022 removes the second full canvas. Navigation peaks fall by about 288 KB or more, to 711,402 bytes for film loading. That is the first time the UI fits what the loaded module leaves of the measured heap (798,220 bytes), although not with the provisional 256 KiB reserve. Output files are identical to those before the change.
 
 `test_regression` now runs six UI scenes under the post-load budget. `test_background` compares shelf and page navigation with unmodified upstream while the clock changes, and checks that rows Canon draws over are painted again. Decoding cost on the camera is unmeasured.
 
 `git apply` exits successfully after skipping a git-format patch below another repository's root. The first version of 0022 was skipped this way and its tests passed without it. Staging now stops if a patch changes nothing.
 
-CI for bf0b533 passed on macOS and for both ARM builds, and failed on Ubuntu in the host tests. The cause is not known yet. CI now publishes the failing output as an annotation.
+CI for bf0b533 passed on macOS and for both ARM builds, and failed on Ubuntu in the host tests. GCC rejected a formatting call in the reconciler that it could not prove bounded. Receipt decoding already limits the value, so no overflow was reachable. The call is now bounded locally, and CI publishes failing output as an annotation.
+
+## Darkroom working set (2027-01-01)
+
+Patches 0023 and 0024 bring the populated medium darkroom from 936,562 to 769,766 bytes, with identical output files. Landscape and portrait rolls at S and M complete within the 797,616 bytes the loaded module and its stack leave of the measured heap. `test_integrated` enforces this for M in both orientations. Size L is refused there and the frame fails. Upstream would fall back to a smaller size.
+
+Sanitized S, M and L runs in all four orientations, and for a CR2, match the plain build. Frames of one colour, which overflow the 16-bit palette counters, match the previous 32-bit version.
+
+What still prevents a launch on the camera is the provisional 256 KiB reserve in `src/chdk/module.c`. It admits about 535,000 bytes and the shelf needs 698,300. The reserve has no measurement behind it. Free heap and largest block with the module loaded (the diagnostic package, pending) decide whether it can be lowered.

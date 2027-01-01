@@ -1,4 +1,5 @@
 """Populated production darkroom admission and output regression."""
+import json
 import sys
 import tempfile
 import unittest
@@ -13,22 +14,25 @@ from darkroom_budget import trial
 
 
 class Integrated(unittest.TestCase):
-    def test_populated_medium_matches_unrestricted(self):
-        with tempfile.TemporaryDirectory(dir=ROOT/'build') as temp:
-            raw = Path(temp)/'sensor.DNG'
-            x = np.arange(5344, dtype=np.uint16)[None, :]
-            y = np.arange(3950, dtype=np.uint16)[:, None]
-            write_dng(raw, 127 + (3*(x//2) + 5*(y//2)) % 3500,
-                      crop=(128, 40, 5184, 3888))
-            unrestricted = trial(0, raw)
-            capped = trial(1087704, raw)
-            self.assertEqual(capped['exit'], 0)
-            self.assertEqual(capped['failures'], 0)
-            self.assertTrue(capped['source_preserved'])
-            self.assertEqual(set(capped['outputs']), {'IMG_0001.JPG', 'F01.BMP', 'F01.ZOM', 'SHEET.BMP'})
-            self.assertEqual(capped['outputs']['IMG_0001.JPG']['dimensions'], [1728, 1296])
-            self.assertEqual(capped['outputs'], unrestricted['outputs'])
-
+    def test_populated_medium_fits_what_the_loaded_module_leaves(self):
+        heap = json.loads((ROOT/'audit/memory-hardware.json').read_text())['free_heap_bytes']
+        module = json.loads((ROOT/'audit/module-build.json').read_text())['runtime_bytes']['resident']
+        budget = heap - module - 16384      # its task stack; firmware use is unknown
+        for orientation, size in ((1, [1728, 1296]), (6, [1296, 1728])):
+            with self.subTest(orientation), tempfile.TemporaryDirectory(dir=ROOT/'build') as temp:
+                raw = Path(temp)/'sensor.DNG'
+                x = np.arange(5344, dtype=np.uint16)[None, :]
+                y = np.arange(3950, dtype=np.uint16)[:, None]
+                write_dng(raw, 127 + (3*(x//2) + 5*(y//2)) % 3500,
+                          crop=(128, 40, 5184, 3888), orientation=orientation)
+                unrestricted = trial(0, raw)
+                capped = trial(budget, raw)
+                self.assertEqual(capped['exit'], 0)
+                self.assertEqual(capped['failures'], 0)
+                self.assertTrue(capped['source_preserved'])
+                self.assertEqual(set(capped['outputs']), {'IMG_0001.JPG', 'F01.BMP', 'F01.ZOM', 'SHEET.BMP'})
+                self.assertEqual(capped['outputs']['IMG_0001.JPG']['dimensions'], size)
+                self.assertEqual(capped['outputs'], unrestricted['outputs'])
 
     def test_two_frame_production_grain_against_upstream(self):
         import subprocess

@@ -54,11 +54,11 @@ Synthetic 5344×3950 12-bit input, source-derived 5184×3888 crop, original film
 | ui-darkroom | 619,428 | 345,600 | 0 | yes; allocation evidence only |
 | ui-prints | 619,428 | 345,600 | 0 | yes; allocation evidence only |
 | ui-shelf-heap | 698,300 | 345,600 | 0 | yes; allocation evidence only |
-| develop-0 | 596,730 | 131,072 | 0 | yes; allocation evidence only |
-| develop-1 | 728,857 | 214,740 | 0 | yes; allocation evidence only |
-| develop-2 | 851,374 | 312,804 | 0 | yes; allocation evidence only |
-| develop-heap | 583,526 | 131,072 | 0 | yes; allocation evidence only |
-| populated-darkroom-unrestricted | 936,562 | 345,600 | 0 | yes; allocation evidence only |
-| populated-darkroom-heap | 936,562 | 345,600 | 0 | yes; allocation evidence only |
+| develop-0 | 496,594 | 123,686 | 0 | yes; allocation evidence only |
+| develop-1 | 562,061 | 187,092 | 0 | yes; allocation evidence only |
+| develop-2 | 670,754 | 271,332 | 0 | yes; allocation evidence only |
+| develop-heap | 450,990 | 123,686 | 0 | yes; allocation evidence only |
+| populated-darkroom-unrestricted | 769,766 | 345,600 | 0 | yes; allocation evidence only |
+| populated-darkroom-heap | 769,766 | 345,600 | 0 | yes; allocation evidence only |
 
 The standalone landscape DNG developer passes the measured ceiling for S/M/L. The populated darkroom completes the medium print and sheet with zero denials at the measured ceiling. Smaller integrated budgets and target residency are recorded in PERFORMANCE.md. These runs exclude module and firmware overhead. See audit/memory-profile.json for per-stage measurements.

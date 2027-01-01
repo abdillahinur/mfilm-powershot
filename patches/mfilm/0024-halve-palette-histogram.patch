@@ -1,0 +1,112 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -347,6 +347,11 @@ struct huff
+ 
+ struct box { int lo[3], hi[3]; long count; };
+ 
++/* Pixels per 5-5-5 colour. A print has 345600, so 16-bit counts wrap at most
++ * five times altogether: the cells that did are listed, once for each time. */
++#define HIST_WRAPS (FOS_PRINT_W * FOS_PRINT_H / 65536)
++struct hist { uint16_t n[32768], wrapped[HIST_WRAPS]; int wraps; };
++
+ struct fos_dev
+ {
+     char cr2[128], print[128], when[20], fstop[8];
+@@ -428,7 +433,7 @@ struct fos_dev
+     uint16_t pos[3 * FOS_PRINT_W];      /* a row's positions on the film's grid */
+ 
+     /* palette */
+-    uint32_t *hist;
++    struct hist *hist;
+     uint8_t *inv;
+     uint8_t pal[FOS_PRINT_COLOURS][3];
+     int npal;
+@@ -1957,7 +1962,20 @@ FOS_INLINE int draw(unsigned seed, int i, int j, int c)
+ 
+ /* median cut over a 5-5-5 histogram (struct box: with struct fos_dev) */
+ 
+-static void box_shrink(const uint32_t *hist, struct box *b)
++FOS_INLINE void hist_add(struct hist *h, const uint8_t *p)
++{
++    int cell = (p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3;
++    if (!++h->n[cell]) h->wrapped[h->wraps++] = (uint16_t) cell;
++}
++
++FOS_INLINE uint32_t hist_at(const struct hist *h, int cell)
++{
++    uint32_t n = h->n[cell];
++    for (int i = 0; i < h->wraps; i++) if (h->wrapped[i] == cell) n += 65536;
++    return n;
++}
++
++static void box_shrink(const struct hist *hist, struct box *b)
+ {
+     int lo[3] = { 31, 31, 31 }, hi[3] = { 0, 0, 0 };
+     long count = 0;
+@@ -1965,7 +1983,7 @@ static void box_shrink(const uint32_t *hist, struct box *b)
+         for (int g = b->lo[1]; g <= b->hi[1]; g++)
+             for (int bl = b->lo[2]; bl <= b->hi[2]; bl++)
+             {
+-                uint32_t n = hist[r << 10 | g << 5 | bl];
++                uint32_t n = hist_at(hist, r << 10 | g << 5 | bl);
+                 if (!n) continue;
+                 count += n;
+                 if (r < lo[0]) lo[0] = r;
+@@ -2015,7 +2033,7 @@ static void median_cut(struct fos_dev *d)
+             for (int r = lo[0]; r <= hi[0]; r++)
+                 for (int g = lo[1]; g <= hi[1]; g++)
+                     for (int bl = lo[2]; bl <= hi[2]; bl++)
+-                        acc += d->hist[r << 10 | g << 5 | bl];
++                        acc += hist_at(d->hist, r << 10 | g << 5 | bl);
+             cut = v;
+             if (acc >= half) break;
+         }
+@@ -2036,7 +2054,7 @@ static void median_cut(struct fos_dev *d)
+             for (int g = b->lo[1]; g <= b->hi[1]; g++)
+                 for (int bl = b->lo[2]; bl <= b->hi[2]; bl++)
+                 {
+-                    uint32_t k = d->hist[r << 10 | g << 5 | bl];
++                    uint32_t k = hist_at(d->hist, r << 10 | g << 5 | bl);
+                     s[0] += (int64_t) k * (r * 8 + 4); s[1] += (int64_t) k * (g * 8 + 4); s[2] += (int64_t) k * (bl * 8 + 4);
+                     cnt += k;
+                 }
+@@ -2246,14 +2264,14 @@ static int quant_alloc(struct fos_dev *d)
+ {
+     if (!d->stream_preview)
+     {
+-        d->hist = fos_port_alloc(32768 * 4);
++        d->hist = fos_port_alloc(sizeof(*d->hist));
+         if (!d->hist) return 0;
+-        memset(d->hist, 0, 32768 * 4);
++        memset(d->hist, 0, sizeof(*d->hist));
+         for (int y = 0; y < FOS_PRINT_H; y++) {
+             if (d->sheet_count && !sheet_row(d, y)) return 0;
+             const uint8_t *p = d->rgb + (d->sheet_count ? 0 : 3 * y * FOS_PRINT_W);
+             for (int x = 0; x < FOS_PRINT_W; x++, p += 3)
+-                d->hist[(p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3]++;
++                hist_add(d->hist, p);
+         }
+     }
+     median_cut(d);
+@@ -3444,9 +3462,9 @@ static int preview_statistics(struct fos_dev *d, int y)
+     if (!y)
+     {
+         if (preview_rows(d, 1) < 0) return -1;
+-        d->hist = fos_port_alloc(32768 * 4);
+-        if (!d->hist) return fail_mem(d, 32768 * 4);
+-        memset(d->hist, 0, 32768 * 4);
++        d->hist = fos_port_alloc(sizeof(*d->hist));
++        if (!d->hist) return fail_mem(d, sizeof(*d->hist));
++        memset(d->hist, 0, sizeof(*d->hist));
+         if (d->stamp)
+         {
+             d->smask[0] = stamp_mask(d->when, stamp_scale(d->rows_axis_x ? d->ow : FOS_PRINT_W, FOS_PRINT_H), &d->sm_w[0], &d->sm_h[0]);
+@@ -3458,7 +3476,7 @@ static int preview_statistics(struct fos_dev *d, int y)
+     if (!(y % 6)) memset(d->thumb_acc, 0, sizeof(d->thumb_acc));
+     for (int x = 0; x < FOS_PRINT_W; x++, p += 3)
+     {
+-        d->hist[(p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3]++;
++        hist_add(d->hist, p);
+         for (int c = 0; c < 3; c++) d->thumb_acc[3 * (x / 6) + c] += p[c];
+     }
+     if (y % 6 == 5)

@@ -1,6 +1,6 @@
 {
   "0": {
-    "peak_charged": 936562,
+    "peak_charged": 769766,
     "peak_ids": [
       0,
       1,
@@ -14,25 +14,11 @@
       15,
       17,
       18,
-      19,
-      20,
-      21,
-      22,
-      23,
-      24,
-      25,
-      26,
-      27,
-      28,
-      29,
-      30,
-      31,
       32,
-      33,
       34,
-      36,
       37,
-      38
+      40,
+      41
     ],
     "allocations": [
       {
@@ -93,7 +79,7 @@
         "expression": "sizeof(*dm)",
         "allocated": true,
         "begin": 2,
-        "end": 12
+        "end": 13
       },
       {
         "id": 6,
@@ -143,7 +129,7 @@
         "expression": "GHOST_W * GHOST_H",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 11,
@@ -153,7 +139,7 @@
         "expression": "IMG_W * IMG_H",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 12,
@@ -163,7 +149,7 @@
         "expression": "DRY_N * DRY_W * DRY_H",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 13,
@@ -183,7 +169,7 @@
         "expression": "FOS_W * BAND_HEIGHT",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 15,
@@ -193,7 +179,7 @@
         "expression": "FOS_W * BAND_HEIGHT",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 16,
@@ -207,13 +193,13 @@
       },
       {
         "id": 17,
-        "bytes": 77432,
+        "bytes": 55112,
         "owner": "fos_dev.c",
-        "line": 2322,
+        "line": 2348,
         "expression": "sizeof(struct fos_dev)",
         "allocated": true,
         "begin": 4,
-        "end": 10
+        "end": 11
       },
       {
         "id": 18,
@@ -223,13 +209,13 @@
         "expression": "sizeof(*tab)",
         "allocated": true,
         "begin": 5,
-        "end": 12
+        "end": 13
       },
       {
         "id": 19,
         "bytes": 15800,
         "owner": "fos_dev.c",
-        "line": 924,
+        "line": 936,
         "expression": "d->raw_h * 4",
         "allocated": true,
         "begin": 5,
@@ -239,7 +225,7 @@
         "id": 20,
         "bytes": 10688,
         "owner": "fos_dev.c",
-        "line": 925,
+        "line": 937,
         "expression": "d->raw_w * 2",
         "allocated": true,
         "begin": 5,
@@ -249,7 +235,7 @@
         "id": 21,
         "bytes": 1442,
         "owner": "fos_dev.c",
-        "line": 926,
+        "line": 938,
         "expression": "(FOS_PRINT_W + 1) * 2",
         "allocated": true,
         "begin": 5,
@@ -259,7 +245,7 @@
         "id": 22,
         "bytes": 2880,
         "owner": "fos_dev.c",
-        "line": 927,
+        "line": 939,
         "expression": "FOS_PRINT_W * 4",
         "allocated": true,
         "begin": 5,
@@ -269,7 +255,7 @@
         "id": 23,
         "bytes": 3950,
         "owner": "fos_dev.c",
-        "line": 928,
+        "line": 940,
         "expression": "d->raw_h",
         "allocated": true,
         "begin": 5,
@@ -279,7 +265,7 @@
         "id": 24,
         "bytes": 5344,
         "owner": "fos_dev.c",
-        "line": 929,
+        "line": 941,
         "expression": "d->raw_w",
         "allocated": true,
         "begin": 5,
@@ -289,7 +275,7 @@
         "id": 25,
         "bytes": 2880,
         "owner": "fos_dev.c",
-        "line": 930,
+        "line": 942,
         "expression": "FOS_PRINT_W * 2 * 2",
         "allocated": true,
         "begin": 5,
@@ -299,7 +285,7 @@
         "id": 26,
         "bytes": 2880,
         "owner": "fos_dev.c",
-        "line": 931,
+        "line": 943,
         "expression": "FOS_PRINT_W * 2 * 2",
         "allocated": true,
         "begin": 5,
@@ -309,7 +295,7 @@
         "id": 27,
         "bytes": 2560,
         "owner": "fos_dev.c",
-        "line": 973,
+        "line": 985,
         "expression": "4 * clen",
         "allocated": true,
         "begin": 5,
@@ -319,7 +305,7 @@
         "id": 28,
         "bytes": 10240,
         "owner": "fos_dev.c",
-        "line": 974,
+        "line": 986,
         "expression": "4 * clen * 4",
         "allocated": true,
         "begin": 5,
@@ -329,7 +315,7 @@
         "id": 29,
         "bytes": 2564,
         "owner": "fos_dev.c",
-        "line": 975,
+        "line": 987,
         "expression": "(clen + 1) * 4",
         "allocated": true,
         "begin": 5,
@@ -339,7 +325,7 @@
         "id": 30,
         "bytes": 8640,
         "owner": "fos_dev.c",
-        "line": 1008,
+        "line": 1020,
         "expression": "sum_bytes",
         "allocated": true,
         "begin": 5,
@@ -349,181 +335,191 @@
         "id": 31,
         "bytes": 12288,
         "owner": "fos_dev.c",
-        "line": 1019,
+        "line": 1031,
         "expression": "3 * WBINS * 4",
         "allocated": true,
         "begin": 5,
-        "end": 10
+        "end": 7
       },
       {
         "id": 32,
         "bytes": 5376,
         "owner": "fos_dev.c",
-        "line": 3760,
+        "line": 3807,
         "expression": "buffer_size",
         "allocated": true,
         "begin": 5,
-        "end": 10
+        "end": 11
       },
       {
         "id": 33,
         "bytes": 34560,
         "owner": "fos_dev.c",
-        "line": 3790,
+        "line": 3838,
         "expression": "rgb_bytes",
         "allocated": true,
         "begin": 6,
-        "end": 10
+        "end": 8
       },
       {
         "id": 34,
         "bytes": 86400,
         "owner": "fos_dev.c",
-        "line": 3810,
+        "line": 3858,
         "expression": "GW * GH * 4",
         "allocated": true,
         "begin": 6,
-        "end": 10
+        "end": 11
       },
       {
         "id": 35,
-        "bytes": 131072,
+        "bytes": 2160,
         "owner": "fos_dev.c",
-        "line": 3432,
-        "expression": "32768 * 4",
-        "allocated": true,
-        "begin": 7,
-        "end": 8
-      },
-      {
-        "id": 36,
-        "bytes": 32768,
-        "owner": "fos_dev.c",
-        "line": 2254,
-        "expression": "32768",
+        "line": 3455,
+        "expression": "FOS_PRINT_W * 3 * rows",
         "allocated": true,
         "begin": 8,
         "end": 10
       },
       {
-        "id": 37,
-        "bytes": 214740,
+        "id": 36,
+        "bytes": 65552,
         "owner": "fos_dev.c",
-        "line": 1093,
-        "expression": "total",
+        "line": 3465,
+        "expression": "sizeof(*d->hist)",
+        "allocated": true,
+        "begin": 8,
+        "end": 9
+      },
+      {
+        "id": 37,
+        "bytes": 32768,
+        "owner": "fos_dev.c",
+        "line": 2280,
+        "expression": "32768",
         "allocated": true,
         "begin": 9,
-        "end": 9
+        "end": 11
       },
       {
         "id": 38,
-        "bytes": 10680,
-        "owner": "fos_jpeg.c",
-        "line": 299,
-        "expression": "sizeof(struct fos_jpeg)",
+        "bytes": 8664,
+        "owner": "fos_dev.c",
+        "line": 2199,
+        "expression": "error_bytes",
         "allocated": true,
         "begin": 9,
-        "end": 9
+        "end": 10
       },
       {
         "id": 39,
-        "bytes": 8664,
+        "bytes": 720,
         "owner": "fos_dev.c",
-        "line": 2173,
-        "expression": "error_bytes",
+        "line": 2220,
+        "expression": "FOS_PRINT_W * rows",
         "allocated": true,
         "begin": 9,
         "end": 10
       },
       {
         "id": 40,
-        "bytes": 720,
+        "bytes": 187092,
         "owner": "fos_dev.c",
-        "line": 2194,
-        "expression": "FOS_PRINT_W * rows",
+        "line": 1105,
+        "expression": "total",
         "allocated": true,
-        "begin": 9,
+        "begin": 10,
         "end": 10
       },
       {
         "id": 41,
-        "bytes": 345600,
-        "owner": "fos_print.c",
-        "line": 55,
-        "expression": "FOS_PRINT_W * FOS_PRINT_H",
+        "bytes": 10680,
+        "owner": "fos_jpeg.c",
+        "line": 299,
+        "expression": "sizeof(struct fos_jpeg)",
         "allocated": true,
         "begin": 10,
         "end": 10
       },
       {
         "id": 42,
-        "bytes": 77432,
-        "owner": "fos_dev.c",
-        "line": 2322,
-        "expression": "sizeof(struct fos_dev)",
+        "bytes": 345600,
+        "owner": "fos_print.c",
+        "line": 55,
+        "expression": "FOS_PRINT_W * FOS_PRINT_H",
         "allocated": true,
         "begin": 11,
-        "end": 12
+        "end": 11
       },
       {
         "id": 43,
-        "bytes": 2160,
+        "bytes": 55112,
         "owner": "fos_dev.c",
-        "line": 3970,
-        "expression": "W * 3",
+        "line": 2348,
+        "expression": "sizeof(struct fos_dev)",
         "allocated": true,
         "begin": 12,
-        "end": 12
+        "end": 13
       },
       {
         "id": 44,
-        "bytes": 28800,
+        "bytes": 2160,
         "owner": "fos_dev.c",
-        "line": 3971,
-        "expression": "FOS_THUMB_SIZE",
+        "line": 4014,
+        "expression": "W * 3",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       },
       {
         "id": 45,
-        "bytes": 131072,
+        "bytes": 28800,
         "owner": "fos_dev.c",
-        "line": 2241,
-        "expression": "32768 * 4",
+        "line": 4015,
+        "expression": "FOS_THUMB_SIZE",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       },
       {
         "id": 46,
-        "bytes": 32768,
+        "bytes": 65552,
         "owner": "fos_dev.c",
-        "line": 2254,
-        "expression": "32768",
+        "line": 2267,
+        "expression": "sizeof(*d->hist)",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       },
       {
         "id": 47,
-        "bytes": 8664,
+        "bytes": 32768,
         "owner": "fos_dev.c",
-        "line": 2173,
-        "expression": "error_bytes",
+        "line": 2280,
+        "expression": "32768",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       },
       {
         "id": 48,
+        "bytes": 8664,
+        "owner": "fos_dev.c",
+        "line": 2199,
+        "expression": "error_bytes",
+        "allocated": true,
+        "begin": 13,
+        "end": 13
+      },
+      {
+        "id": 49,
         "bytes": 720,
         "owner": "fos_dev.c",
-        "line": 2194,
+        "line": 2220,
         "expression": "FOS_PRINT_W * rows",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       }
     ],
     "phases": [
@@ -654,6 +650,38 @@
         ]
       },
       {
+        "phase": "dev:key",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          10,
+          11,
+          12,
+          14,
+          15,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34
+        ]
+      },
+      {
         "phase": "dev:finish",
         "live_after": [
           0,
@@ -680,11 +708,10 @@
           28,
           29,
           30,
-          31,
           32,
-          33,
           34,
-          35
+          35,
+          36
         ]
       },
       {
@@ -714,11 +741,12 @@
           28,
           29,
           30,
-          31,
           32,
-          33,
           34,
-          36
+          35,
+          37,
+          38,
+          39
         ]
       },
       {
@@ -736,25 +764,9 @@
           15,
           17,
           18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          28,
-          29,
-          30,
-          31,
           32,
-          33,
           34,
-          36,
-          39,
-          40
+          37
         ]
       },
       {
@@ -787,7 +799,7 @@
           14,
           15,
           18,
-          42
+          43
         ]
       },
       {
@@ -804,7 +816,7 @@
     "sheet": true
   },
   "1087704": {
-    "peak_charged": 936562,
+    "peak_charged": 769766,
     "peak_ids": [
       0,
       1,
@@ -818,25 +830,11 @@
       15,
       17,
       18,
-      19,
-      20,
-      21,
-      22,
-      23,
-      24,
-      25,
-      26,
-      27,
-      28,
-      29,
-      30,
-      31,
       32,
-      33,
       34,
-      36,
       37,
-      38
+      40,
+      41
     ],
     "allocations": [
       {
@@ -897,7 +895,7 @@
         "expression": "sizeof(*dm)",
         "allocated": true,
         "begin": 2,
-        "end": 12
+        "end": 13
       },
       {
         "id": 6,
@@ -947,7 +945,7 @@
         "expression": "GHOST_W * GHOST_H",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 11,
@@ -957,7 +955,7 @@
         "expression": "IMG_W * IMG_H",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 12,
@@ -967,7 +965,7 @@
         "expression": "DRY_N * DRY_W * DRY_H",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 13,
@@ -987,7 +985,7 @@
         "expression": "FOS_W * BAND_HEIGHT",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 15,
@@ -997,7 +995,7 @@
         "expression": "FOS_W * BAND_HEIGHT",
         "allocated": true,
         "begin": 3,
-        "end": 12
+        "end": 13
       },
       {
         "id": 16,
@@ -1011,13 +1009,13 @@
       },
       {
         "id": 17,
-        "bytes": 77432,
+        "bytes": 55112,
         "owner": "fos_dev.c",
-        "line": 2322,
+        "line": 2348,
         "expression": "sizeof(struct fos_dev)",
         "allocated": true,
         "begin": 4,
-        "end": 10
+        "end": 11
       },
       {
         "id": 18,
@@ -1027,13 +1025,13 @@
         "expression": "sizeof(*tab)",
         "allocated": true,
         "begin": 5,
-        "end": 12
+        "end": 13
       },
       {
         "id": 19,
         "bytes": 15800,
         "owner": "fos_dev.c",
-        "line": 924,
+        "line": 936,
         "expression": "d->raw_h * 4",
         "allocated": true,
         "begin": 5,
@@ -1043,7 +1041,7 @@
         "id": 20,
         "bytes": 10688,
         "owner": "fos_dev.c",
-        "line": 925,
+        "line": 937,
         "expression": "d->raw_w * 2",
         "allocated": true,
         "begin": 5,
@@ -1053,7 +1051,7 @@
         "id": 21,
         "bytes": 1442,
         "owner": "fos_dev.c",
-        "line": 926,
+        "line": 938,
         "expression": "(FOS_PRINT_W + 1) * 2",
         "allocated": true,
         "begin": 5,
@@ -1063,7 +1061,7 @@
         "id": 22,
         "bytes": 2880,
         "owner": "fos_dev.c",
-        "line": 927,
+        "line": 939,
         "expression": "FOS_PRINT_W * 4",
         "allocated": true,
         "begin": 5,
@@ -1073,7 +1071,7 @@
         "id": 23,
         "bytes": 3950,
         "owner": "fos_dev.c",
-        "line": 928,
+        "line": 940,
         "expression": "d->raw_h",
         "allocated": true,
         "begin": 5,
@@ -1083,7 +1081,7 @@
         "id": 24,
         "bytes": 5344,
         "owner": "fos_dev.c",
-        "line": 929,
+        "line": 941,
         "expression": "d->raw_w",
         "allocated": true,
         "begin": 5,
@@ -1093,7 +1091,7 @@
         "id": 25,
         "bytes": 2880,
         "owner": "fos_dev.c",
-        "line": 930,
+        "line": 942,
         "expression": "FOS_PRINT_W * 2 * 2",
         "allocated": true,
         "begin": 5,
@@ -1103,7 +1101,7 @@
         "id": 26,
         "bytes": 2880,
         "owner": "fos_dev.c",
-        "line": 931,
+        "line": 943,
         "expression": "FOS_PRINT_W * 2 * 2",
         "allocated": true,
         "begin": 5,
@@ -1113,7 +1111,7 @@
         "id": 27,
         "bytes": 2560,
         "owner": "fos_dev.c",
-        "line": 973,
+        "line": 985,
         "expression": "4 * clen",
         "allocated": true,
         "begin": 5,
@@ -1123,7 +1121,7 @@
         "id": 28,
         "bytes": 10240,
         "owner": "fos_dev.c",
-        "line": 974,
+        "line": 986,
         "expression": "4 * clen * 4",
         "allocated": true,
         "begin": 5,
@@ -1133,7 +1131,7 @@
         "id": 29,
         "bytes": 2564,
         "owner": "fos_dev.c",
-        "line": 975,
+        "line": 987,
         "expression": "(clen + 1) * 4",
         "allocated": true,
         "begin": 5,
@@ -1143,7 +1141,7 @@
         "id": 30,
         "bytes": 8640,
         "owner": "fos_dev.c",
-        "line": 1008,
+        "line": 1020,
         "expression": "sum_bytes",
         "allocated": true,
         "begin": 5,
@@ -1153,181 +1151,191 @@
         "id": 31,
         "bytes": 12288,
         "owner": "fos_dev.c",
-        "line": 1019,
+        "line": 1031,
         "expression": "3 * WBINS * 4",
         "allocated": true,
         "begin": 5,
-        "end": 10
+        "end": 7
       },
       {
         "id": 32,
         "bytes": 5376,
         "owner": "fos_dev.c",
-        "line": 3760,
+        "line": 3807,
         "expression": "buffer_size",
         "allocated": true,
         "begin": 5,
-        "end": 10
+        "end": 11
       },
       {
         "id": 33,
         "bytes": 34560,
         "owner": "fos_dev.c",
-        "line": 3790,
+        "line": 3838,
         "expression": "rgb_bytes",
         "allocated": true,
         "begin": 6,
-        "end": 10
+        "end": 8
       },
       {
         "id": 34,
         "bytes": 86400,
         "owner": "fos_dev.c",
-        "line": 3810,
+        "line": 3858,
         "expression": "GW * GH * 4",
         "allocated": true,
         "begin": 6,
-        "end": 10
+        "end": 11
       },
       {
         "id": 35,
-        "bytes": 131072,
+        "bytes": 2160,
         "owner": "fos_dev.c",
-        "line": 3432,
-        "expression": "32768 * 4",
-        "allocated": true,
-        "begin": 7,
-        "end": 8
-      },
-      {
-        "id": 36,
-        "bytes": 32768,
-        "owner": "fos_dev.c",
-        "line": 2254,
-        "expression": "32768",
+        "line": 3455,
+        "expression": "FOS_PRINT_W * 3 * rows",
         "allocated": true,
         "begin": 8,
         "end": 10
       },
       {
-        "id": 37,
-        "bytes": 214740,
+        "id": 36,
+        "bytes": 65552,
         "owner": "fos_dev.c",
-        "line": 1093,
-        "expression": "total",
+        "line": 3465,
+        "expression": "sizeof(*d->hist)",
+        "allocated": true,
+        "begin": 8,
+        "end": 9
+      },
+      {
+        "id": 37,
+        "bytes": 32768,
+        "owner": "fos_dev.c",
+        "line": 2280,
+        "expression": "32768",
         "allocated": true,
         "begin": 9,
-        "end": 9
+        "end": 11
       },
       {
         "id": 38,
-        "bytes": 10680,
-        "owner": "fos_jpeg.c",
-        "line": 299,
-        "expression": "sizeof(struct fos_jpeg)",
+        "bytes": 8664,
+        "owner": "fos_dev.c",
+        "line": 2199,
+        "expression": "error_bytes",
         "allocated": true,
         "begin": 9,
-        "end": 9
+        "end": 10
       },
       {
         "id": 39,
-        "bytes": 8664,
+        "bytes": 720,
         "owner": "fos_dev.c",
-        "line": 2173,
-        "expression": "error_bytes",
+        "line": 2220,
+        "expression": "FOS_PRINT_W * rows",
         "allocated": true,
         "begin": 9,
         "end": 10
       },
       {
         "id": 40,
-        "bytes": 720,
+        "bytes": 187092,
         "owner": "fos_dev.c",
-        "line": 2194,
-        "expression": "FOS_PRINT_W * rows",
+        "line": 1105,
+        "expression": "total",
         "allocated": true,
-        "begin": 9,
+        "begin": 10,
         "end": 10
       },
       {
         "id": 41,
-        "bytes": 345600,
-        "owner": "fos_print.c",
-        "line": 55,
-        "expression": "FOS_PRINT_W * FOS_PRINT_H",
+        "bytes": 10680,
+        "owner": "fos_jpeg.c",
+        "line": 299,
+        "expression": "sizeof(struct fos_jpeg)",
         "allocated": true,
         "begin": 10,
         "end": 10
       },
       {
         "id": 42,
-        "bytes": 77432,
-        "owner": "fos_dev.c",
-        "line": 2322,
-        "expression": "sizeof(struct fos_dev)",
+        "bytes": 345600,
+        "owner": "fos_print.c",
+        "line": 55,
+        "expression": "FOS_PRINT_W * FOS_PRINT_H",
         "allocated": true,
         "begin": 11,
-        "end": 12
+        "end": 11
       },
       {
         "id": 43,
-        "bytes": 2160,
+        "bytes": 55112,
         "owner": "fos_dev.c",
-        "line": 3970,
-        "expression": "W * 3",
+        "line": 2348,
+        "expression": "sizeof(struct fos_dev)",
         "allocated": true,
         "begin": 12,
-        "end": 12
+        "end": 13
       },
       {
         "id": 44,
-        "bytes": 28800,
+        "bytes": 2160,
         "owner": "fos_dev.c",
-        "line": 3971,
-        "expression": "FOS_THUMB_SIZE",
+        "line": 4014,
+        "expression": "W * 3",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       },
       {
         "id": 45,
-        "bytes": 131072,
+        "bytes": 28800,
         "owner": "fos_dev.c",
-        "line": 2241,
-        "expression": "32768 * 4",
+        "line": 4015,
+        "expression": "FOS_THUMB_SIZE",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       },
       {
         "id": 46,
-        "bytes": 32768,
+        "bytes": 65552,
         "owner": "fos_dev.c",
-        "line": 2254,
-        "expression": "32768",
+        "line": 2267,
+        "expression": "sizeof(*d->hist)",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       },
       {
         "id": 47,
-        "bytes": 8664,
+        "bytes": 32768,
         "owner": "fos_dev.c",
-        "line": 2173,
-        "expression": "error_bytes",
+        "line": 2280,
+        "expression": "32768",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       },
       {
         "id": 48,
+        "bytes": 8664,
+        "owner": "fos_dev.c",
+        "line": 2199,
+        "expression": "error_bytes",
+        "allocated": true,
+        "begin": 13,
+        "end": 13
+      },
+      {
+        "id": 49,
         "bytes": 720,
         "owner": "fos_dev.c",
-        "line": 2194,
+        "line": 2220,
         "expression": "FOS_PRINT_W * rows",
         "allocated": true,
-        "begin": 12,
-        "end": 12
+        "begin": 13,
+        "end": 13
       }
     ],
     "phases": [
@@ -1458,6 +1466,38 @@
         ]
       },
       {
+        "phase": "dev:key",
+        "live_after": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          10,
+          11,
+          12,
+          14,
+          15,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34
+        ]
+      },
+      {
         "phase": "dev:finish",
         "live_after": [
           0,
@@ -1484,11 +1524,10 @@
           28,
           29,
           30,
-          31,
           32,
-          33,
           34,
-          35
+          35,
+          36
         ]
       },
       {
@@ -1518,11 +1557,12 @@
           28,
           29,
           30,
-          31,
           32,
-          33,
           34,
-          36
+          35,
+          37,
+          38,
+          39
         ]
       },
       {
@@ -1540,25 +1580,9 @@
           15,
           17,
           18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          28,
-          29,
-          30,
-          31,
           32,
-          33,
           34,
-          36,
-          39,
-          40
+          37
         ]
       },
       {
@@ -1591,7 +1615,7 @@
           14,
           15,
           18,
-          42
+          43
         ]
       },
       {

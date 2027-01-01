@@ -1,6 +1,6 @@
 # Integrated development and target memory
 
-The medium CineStill 800T roll test uses a synthetic 5344×3950 DNG with a 5184×3888 crop. The populated production simulator peaked at 4,195,582 bytes at b578777. It now peaks at 936,562 bytes with an eight-byte host allocation header. The four output hashes match the earlier unrestricted adapter. The source hash is checked before and after. The 512, 640, 768 and 896 KiB runs produced no completed photo. Only the full measured ceiling admitted this integrated workload.
+The medium CineStill 800T roll test uses a synthetic 5344×3950 DNG with a 5184×3888 crop. The populated production simulator peaked at 4,195,582 bytes at b578777. It now peaks at 769,766 bytes with an eight-byte host allocation header. The four output hashes match the earlier unrestricted adapter. The source hash is checked before and after. The 768 KiB, 896 KiB and full-ceiling runs complete with identical files. The 512 and 640 KiB runs refuse the photo and keep the negative.
 
 | Allocation | Owner and lifetime | Effect on the peak |
 |---|---|---|
@@ -21,15 +21,22 @@ For each allocation, audit/allocation-baseline.json and audit/allocation-current
 | Pages / screen | 603,812 / 604,582 |
 | Film loading | 711,402 |
 | Darkroom browsing / prints | 619,428 |
-| Landscape developer S / M / L | 596,730 / 728,857 / 851,374 |
-| Populated medium darkroom through restoration | 936,562 |
+| Landscape developer S / M / L | 496,594 / 562,061 / 670,754 |
+| Populated medium darkroom through restoration | 769,766 |
 
 The same workload failed the zero-denial criterion one byte below each measured boundary. See audit/phase-admission.json. These bounds depend on the input and phase sequence. Camera allocation metadata, alignment, filesystem buffers, stack and fragmentation change admission.
 
-The application FLT is 241,060 bytes on disk. The revision-10 header contributes 36 bytes, text 206,048, data and rodata 22,480 and BSS 44,536. The loader requires one 273,100-byte resident allocation. Relocations occupy 11,348 bytes and imports 1,148 bytes on disk. CHDK module_load.c retains a shared uncached loader buffer sized to the largest table or 4,096 bytes. Its pool and any preexisting buffer matter when estimating incremental cost.
+The application FLT is 241,684 bytes on disk. The revision-10 header contributes 36 bytes, text 206,660, data and rodata 22,472 and BSS 44,536. The loader requires one 273,704-byte resident allocation. Relocations occupy 11,372 bytes and imports 1,144 bytes on disk. CHDK module_load.c retains a shared uncached loader buffer sized to the largest table or 4,096 bytes. Its pool and any preexisting buffer matter when estimating incremental cost.
 
-Subtracting only residency and the 16,384-byte requested task stack from the initial free heap leaves 798,220 bytes, before firmware activity or fragmentation. A further 11,348 bytes would be consumed if the loader scratch also came from that heap and were newly allocated. The application samples GetMemInfo in the worker after task creation and retains its provisional 256 KiB reserve. Every navigation workload now fits that bound: film loading, the largest, leaves 86,818 bytes. None fits under the 256 KiB reserve, which admits 536,076 bytes. Medium development exceeds the bound by 138,342 bytes, so the darkroom is still refused after module loading. Further work must reduce the concurrent LUT, enlargement and progress-view storage. No ARAM, EXMEM or firmware-owned RAW buffer is credited.
+Subtracting only residency and the 16,384-byte requested task stack from the initial free heap leaves 797,616 bytes, before firmware activity or fragmentation. A further 11,372 bytes would be consumed if the loader scratch also came from that heap and were newly allocated. The application samples GetMemInfo in the worker after task creation and retains its provisional 256 KiB reserve. Navigation and the darkroom at sizes S and M now fit that bound in both orientations. Size L does not. None of them fits under the 256 KiB reserve, so the module as built still refuses to open until a physical measurement justifies a smaller one.
+
+| Full darkroom, 797,616-byte limit | S | M | L |
+|---|---:|---:|---|
+| Landscape | 737,898 | 769,766 | refused at the enlargement |
+| Portrait | 776,622 | 779,270 | refused at the enlargement |
+
+The capture core and its module together leave 779,468 bytes, only 198 above the portrait M peak. No ARAM, EXMEM or firmware-owned RAW buffer is credited.
 
 The target build emits build/module/module.map and compiler per-function stack usage files. These do not establish nested call depth or runtime high-water marks. The 1,336-byte diagnostic FLT requests 1,180 resident bytes and uses the loader's 4,096-byte minimum scratch. Physical before/after snapshots, maximum contiguous block, post-unload recovery, filesystem overhead and actual worker stack usage remain pending.
 
-The production roll peaks at 936,562 bytes, in the enlargement stage. Navigating back no longer sets the peak. The active DNG developer defers enlargement scratch until the histogram has been released. During dither the indexed row is 720 bytes. An interrupted BMP write leaves the previously published print intact. Physical rename and flush semantics remain unmeasured.
+The production roll peaks at 769,766 bytes, in the enlargement stage. The screen print is dithered first, as upstream does, and its tables are freed before the enlargement workspace is allocated. Navigating back no longer sets the peak. The active DNG developer defers enlargement scratch until the histogram has been released. During dither the indexed row is 720 bytes. An interrupted BMP write leaves the previously published print intact. Physical rename and flush semantics remain unmeasured.

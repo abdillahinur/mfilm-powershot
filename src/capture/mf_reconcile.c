@@ -19,9 +19,12 @@ static int folder_of(const struct mf_receipt *r, char out[9])
 
 static void format_fstop(char out[6], int f100)
 {
-    if (!f100) strcpy(out, "?");
-    else if (f100 >= 1000) sprintf(out, "%d", f100 / 100);
-    else sprintf(out, "%d.%d", f100 / 100, f100 / 10 % 10);
+    char text[32] = "";     /* a valid receipt needs at most three characters */
+    if (!f100) strcpy(text, "?");
+    else if (f100 >= 1000) sprintf(text, "%d", f100 / 100);
+    else sprintf(text, "%d.%d", f100 / 100, f100 / 10 % 10);
+    text[5] = 0;
+    memcpy(out, text, 6);
 }
 
 static int event_hash(const struct mf_receipt *r, uint32_t *out)

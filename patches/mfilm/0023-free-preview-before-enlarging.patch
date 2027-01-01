@@ -1,0 +1,210 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -375,6 +375,7 @@ struct fos_dev
+     void **sheet_files; /* six handles, owned by synchronous sheet construction */
+     int thumb_acc[FOS_THUMB_W * 3];
+     int stream_preview, cached_row;
++    int rgb_rows;                       /* a streamed print's rows in rgb: 16 for the JPEG, else 1 */
+     long cached_samples;
+     int reread_big; /* reconstruct enlargements from the DNG strip */
+     /* the raw */
+@@ -384,7 +385,7 @@ struct fos_dev
+     int slices[3];
+     int clrs, wide, high, bits, psv;
+     struct huff *huff[4];
+-    struct huff tables[4];
++    struct huff *tables;                /* four, for a CR2 only */
+ 
+     /* decoding */
+     int jcol, comp, vpred[4];
+@@ -795,6 +796,12 @@ static int parse_ljpeg_in(struct fos_dev *d, uint8_t *hdr, int size)
+         }
+         else if (tag == 0xC4)
+         {
++            if (!d->tables)
++            {
++                d->tables = fos_port_alloc(4 * sizeof(*d->tables));
++                if (!d->tables) return fail_mem(d, 4 * sizeof(*d->tables));
++                memset(d->tables, 0, 4 * sizeof(*d->tables));
++            }
+             /* tables: each its number, 16 counts and the values they count */
+             for (const uint8_t *q = s; q < end;)
+             {
+@@ -1088,8 +1095,8 @@ static int big_setup(struct fos_dev *d, int size, int geometry_only)
+     const int n_row = d->reread_big ? 0 : bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4 * (portrait && d->stream_preview ? PORTRAIT_BIG_ROWS : 1), n_err = (bw + 2) * 3 * 2 * 2;
+     const int n_cmap = (d->raw_w * 2 + 3) & ~3, n_rmap = (d->raw_h * 2 + 3) & ~3, n_cnt = line * 2 * 4;
+     const int n_cam = bw * 3 * 2 * 2, n_vig = ((bw + bh) * 2 + 3) & ~3;
+-    const int n_rgb = (BIG_ROWS * bw * 3 + 3) & ~3, n_idx = (BIG_ROWS * bw + 3) & ~3, n_g = bw * 2;
+-    const int total = n_row + n_32 + n_err + n_cmap + n_rmap + n_cnt + n_cam + n_vig + n_rgb + n_idx + n_g;
++    const int n_rgb = (BIG_ROWS * bw * 3 + 3) & ~3, n_g = bw * 2;
++    const int total = n_row + n_32 + n_err + n_cmap + n_rmap + n_cnt + n_cam + n_vig + n_rgb + n_g;
+     uint8_t *a = d->barena = fos_port_alloc(total);
+     int ok = a != 0;
+     if (ok)
+@@ -1102,8 +1109,9 @@ static int big_setup(struct fos_dev *d, int size, int geometry_only)
+         d->bne_r = (uint16_t *) a; a += n_cnt;
+         d->bcam = (uint16_t *) a; a += n_cam;
+         d->bvig_x = (int16_t *) a; a += n_vig;
+-        d->brgb = a; a += n_rgb;
+-        d->bidx = a; a += n_idx;
++        /* The JPEG has the rows before they are dithered, and an index lands
++         * on a pixel already read: the two share their memory. */
++        d->brgb = d->bidx = a; a += n_rgb;
+         d->bgx = a;
+     }
+ #ifdef MF_DNG
+@@ -2254,7 +2262,7 @@ static int quant_alloc(struct fos_dev *d)
+     d->inv = fos_port_alloc(32768);
+     if (!d->inv) return 0;
+     memset(d->inv, 0, 32768);
+-    if (!(d->stream_preview && d->big) && !preview_dither_alloc(d)) return 0;
++    if (!preview_dither_alloc(d)) return 0;
+     return 1;
+ }
+ 
+@@ -2375,6 +2383,7 @@ void fos_dev_free(struct fos_dev *d)
+     fos_port_free(d->seg_x0); fos_port_free(d->seg_off); fos_port_free(d->seg_desc); fos_port_free(d->desc_off); fos_port_free(d->seg_piece);
+     fos_port_free(d->rowob); fos_port_free(d->colob); fos_port_free(d->ne_r); fos_port_free(d->ne_c);
+     fos_port_free(d->sums); fos_port_free(d->glow); fos_port_free(d->rgb); fos_port_free(d->whist);
++    fos_port_free(d->tables);
+     fos_port_free(d->hist); fos_port_free(d->inv); fos_port_free(d->err_rows); fos_port_free(d->idx);
+     /* stopped in the middle of the big print: what there is of its files is closed */
+     if (d->bjpeg) fos_jpeg_end(d->bjpeg);
+@@ -2423,9 +2432,6 @@ static int progress(const struct fos_dev *d)
+ {
+     /* with a bigger print to make, that is about a third of the work */
+     if (!d->big) return progress_small(d);
+-    if (d->stream_preview && d->stage == ST_BIG)
+-        return 625 + (int)((int64_t)(d->row < 0 ? 0 : d->row) * 325 / d->bh);
+-    if (d->stream_preview && d->stage == ST_DITHER) return progress_small(d);
+     if (d->stage == ST_BIG) return 660 + (int) ((int64_t) d->row * 335 / d->bh);
+     if (d->stage == ST_WRITE || d->stage == ST_DONE || d->stage == ST_FAIL) return progress_small(d);
+     return progress_small(d) * 660 / 1000;
+@@ -3307,7 +3313,7 @@ static __attribute__((noinline)) void stage_finish(struct fos_dev *d, int y)
+         const int32_t *g0 = d->glow + gy * GW, *g1 = g0 + GW;
+         for (int j = 0; j < GW; j++) grow[j] = g0[j] * (8 - fy) + g1[j] * fy;
+     }
+-    uint8_t *o = d->rgb + 3 * (d->stream_preview ? y % 16 : y) * W;
++    uint8_t *o = d->rgb + 3 * (d->stream_preview ? y % d->rgb_rows : y) * W;
+     memset(o, 0, 3 * px0);
+     memset(o + 3 * (px0 + pw), 0, 3 * (W - px0 - pw));
+     const uint16_t *linear;
+@@ -3419,16 +3425,25 @@ static uint8_t *render_preview_row(struct fos_dev *d, int y)
+ {
+     stage_finish(d, y);
+     if (d->err) return 0;
+-    uint8_t *row = d->rgb + 3 * FOS_PRINT_W * (y % 16);
++    uint8_t *row = d->rgb + 3 * FOS_PRINT_W * (y % d->rgb_rows);
+     stamp_row(d->smask[0], d->sm_w[0], d->sm_h[0], row + (d->rows_axis_x ? 3 * d->ox0 : 0),
+               d->rows_axis_x ? d->ow : FOS_PRINT_W, FOS_PRINT_H, y);
+     return row;
+ }
+ 
++static int preview_rows(struct fos_dev *d, int rows)
++{
++    fos_port_free(d->rgb);
++    d->rgb = fos_port_alloc(FOS_PRINT_W * 3 * rows);
++    d->rgb_rows = rows;
++    return d->rgb ? 1 : fail_mem(d, FOS_PRINT_W * 3 * rows);
++}
++
+ static int preview_statistics(struct fos_dev *d, int y)
+ {
+     if (!y)
+     {
++        if (preview_rows(d, 1) < 0) return -1;
+         d->hist = fos_port_alloc(32768 * 4);
+         if (!d->hist) return fail_mem(d, 32768 * 4);
+         memset(d->hist, 0, 32768 * 4);
+@@ -3453,6 +3468,20 @@ static int preview_statistics(struct fos_dev *d, int y)
+ }
+ 
+ 
++/* The screen's print is on the card: nothing of a streamed one is read again. */
++static void preview_free(struct fos_dev *d)
++{
++    void *parts[] = { d->rowoff, d->seg_of, d->seg_x0, d->seg_off, d->seg_desc, d->desc_off, d->seg_piece,
++                      d->rowob, d->colob, d->ne_r, d->ne_c, d->sums, d->rgb, d->err_rows, d->idx };
++    for (unsigned i = 0; i < sizeof(parts) / sizeof(parts[0]); i++) fos_port_free(parts[i]);
++    d->rowoff = d->seg_off = d->desc_off = d->seg_piece = 0;
++    d->seg_of = d->seg_x0 = d->ne_r = d->no_r = d->ne_c = d->no_c = 0;
++    d->seg_desc = d->rowob = d->colob = d->rgb = d->idx = 0;
++    d->sums = 0;
++    d->err_rows = 0;
++    d->cached_row = -1;
++}
++
+ /* ---- the bigger print */
+ 
+ /* glow_pos for a place between print lines (p may be a fraction) */
+@@ -3787,6 +3816,7 @@ static int dev_step(struct fos_dev *d, int budget_ms)
+                         fos_port_free(d->buf); d->buf = 0;
+                     }
+                     int rgb_bytes = d->stream_preview ? W * 16 * 3 : N * 3;
++                    d->rgb_rows = d->stream_preview ? 16 : H;
+                     d->rgb = fos_port_alloc(rgb_bytes);
+                     if (!d->rgb) return fail_mem(d, rgb_bytes);
+ #ifdef FOS_DEV_TEST
+@@ -3819,6 +3849,7 @@ static int dev_step(struct fos_dev *d, int budget_ms)
+             case ST_KEY:
+                 stage_key(d);
+                 if (d->err) return -1;
++                fos_port_free(d->whist); d->whist = 0;
+                 d->stage = ST_EXPOSE;
+                 d->row = 0;
+                 break;
+@@ -3874,6 +3905,7 @@ static int dev_step(struct fos_dev *d, int budget_ms)
+                 {
+                     if (!d->row)
+                     {
++                        if (preview_rows(d, 16) < 0) return -1;
+                         d->bjpeg = fos_jpeg_begin(d->jpeg, w, H, 92, &m);
+                         if (!d->bjpeg) return fail(d, "cannot open preview JPEG");
+                     }
+@@ -3885,6 +3917,7 @@ static int dev_step(struct fos_dev *d, int budget_ms)
+                     int ok = fos_jpeg_end(d->bjpeg);
+                     d->bjpeg = 0;
+                     if (!ok) return fail(d, "cannot finish preview JPEG");
++                    if (preview_rows(d, 1) < 0) return -1;
+                     d->stage = ST_QUANT;
+                     break;
+                 }
+@@ -3900,19 +3933,18 @@ static int dev_step(struct fos_dev *d, int budget_ms)
+             }
+             case ST_QUANT:
+                 if (!quant_alloc(d)) return d->err ? -1 : fail_mem(d, 32768 * 5 + FOS_PRINT_W * FOS_PRINT_H);
+-                /* The zoom and print use the same palette. Finish the zoom
+-                 * before allocating a full indexed preview. */
+-                if (d->stream_preview && d->big) { d->stage = ST_BIG; d->row = -1; }
+-                else { d->stage = ST_DITHER; d->row = 0; }
++                d->stage = ST_DITHER;
++                d->row = 0;
+                 break;
+             case ST_DITHER:
+                 dither_rows(d, d->row, d->row + 8);
+                 if (d->err) return -1;
+                 d->row += 8;
+-                if (d->row >= H) d->stage = d->big && !d->stream_preview ? ST_BIG : ST_WRITE, d->row = -1;
++                if (d->row >= H) d->stage = d->big ? ST_BIG : ST_WRITE, d->row = -1;
+                 break;
+             case ST_BIG:
+                 if (d->row < 0) {
++                    if (d->stream_preview) preview_free(d);
+                     if (d->reread_big && !big_setup(d, d->bsize, 0))
+                         return fail(d, "cannot allocate requested enlargement workspace");
+                     big_begin(d);
+@@ -3927,13 +3959,7 @@ static int dev_step(struct fos_dev *d, int budget_ms)
+                     big_end(d);
+                     if (d->err) return -1;
+                     if (d->bfail) return fail(d, "cannot finish enlargement JPEG");
+-                    if (d->stream_preview)
+-                    {
+-                        if (!preview_dither_alloc(d)) return d->err ? -1 : fail_mem(d, W);
+-                        d->stage = ST_DITHER;
+-                        d->row = 0;
+-                    }
+-                    else d->stage = ST_WRITE;
++                    d->stage = ST_WRITE;
+                 }
+                 break;
+             case ST_WRITE:
