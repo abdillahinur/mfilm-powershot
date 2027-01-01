@@ -2826,6 +2826,19 @@
     "limitations": "All-zero neighbourhoods fail. Camera image quality unverified."
   },
   {
+    "id": "DARKROOM-012",
+    "category": "darkroom",
+    "requirement": "Wait for battery, heat and card space; continue at the unfinished photograph",
+    "sources": [
+      "evidence/patches/mfilm/0029-wait-for-the-camera.patch:1",
+      "evidence/src/common/hold.c:1"
+    ],
+    "implementation": "injected readings: outputs unchanged, restart completes only missing photographs",
+    "target": "ARM module link; physical readings pending",
+    "tests": "tests/test_hold.py",
+    "limitations": "Port addition. Limits are policy, not measured; backlight dimming unavailable in the pinned CHDK"
+  },
+  {
     "id": "INGRESS-002",
     "category": "ingress",
     "requirement": "Discover DNG frames from roll logs",

@@ -14,6 +14,9 @@
 #include "meminfo.h"
 #include "runtime.h"
 #include "display.h"
+#include "hold.h"
+#include "temperature.h"
+#include "sd_card.h"
 #include "fos_dev.h"
 #ifdef MF_CAPTURE
 #include "capture.h"
@@ -194,11 +197,23 @@ void fos_port_action(int action,int a,int b)
     else if(action==FA_REWIND) state.roll.loaded=0;
     else if(action==FA_CANON_MENU) mf_abort_requested=1;
     else if(action==FA_REAPPLY) fos_port_log("film capture-setting overrides pending");
-    else if(action==FA_BUSY||action==FA_DIM) fos_port_log("power/backlight integration pending");
+    /* FA_BUSY: CHDK itself keeps the power on in <ALT> (alt_prevent_shutdown, the default).
+     * FA_DIM: its backlight calls are empty stubs for this firmware. */
+    else if(action==FA_DIM&&a) fos_port_log("the backlight cannot be dimmed on this firmware");
     if((action==FA_LOAD||action==FA_REWIND)&&!save_state()) fos_port_log("roll save failed");
 }
 void fos_port_clock(char *p,int n) { if(n>0) strftime(p,(unsigned)n,"%H:%M",get_localtime()); }
 int fos_port_battery(int *exact) { if(exact) *exact=0; return (int)get_batt_perc(); }
+int fos_port_hold(int between)
+{
+    static int current,was_between; static unsigned looked; unsigned now=(unsigned)get_tick_count();
+    /* Once a second, and before each photograph. */
+    if(now-looked<1000&&between<=was_between) return current;
+    looked=now; was_between=between;
+    struct mf_vitals v={.battery=(int)get_batt_perc(),.card_kb=GetFreeCardSpaceKb(),.card_known=1};
+    mf_vitals_heat(&v,get_battery_temp()); mf_vitals_heat(&v,get_ccd_temp()); mf_vitals_heat(&v,get_optical_temp());
+    return current=mf_hold(current,&v,between);
+}
 int fos_port_lens_manual(void) { return 0; }
 const char *fos_port_lens_name(void) { return "Canon 4.5-54mm"; }
 const char *fos_port_model(void) { return "Canon PowerShot ELPH 360 HS"; }

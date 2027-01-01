@@ -1,0 +1,76 @@
+--- a/ml-dev/filmos/fos.h
++++ b/ml-dev/filmos/fos.h
+@@ -209,6 +209,9 @@ const char *fos_port_model();               /* "Canon EOS M": the camera it runs
+  * Mark II and III); elsewhere Canon knows three levels only, given here as
+  * 100, 30 and 5, and the film OS shows the icon without a number */
+ int  fos_port_battery(int *exact);
++/* whether developing has to wait: 0, or FOS_HOLD_*. between: no frame is under way */
++enum { FOS_HOLD_BATTERY = 1, FOS_HOLD_HEAT, FOS_HOLD_CARD };
++int  fos_port_hold(int between);
+ /* photographs: palette entries 1..n become pal's colours at k/256 of
+  * their brightness, FOS_FIXED_BASE.. the fixed overlay colours (fos_dev.h);
+  * fos_port_palette() goes back to the film OS's own */
+--- a/ml-dev/filmos/fos_dark.c
++++ b/ml-dev/filmos/fos_dark.c
+@@ -512,6 +512,7 @@ static int frame_t0;
+ static int total_frames, done_frames, failed_frames, rolls_done;
+ static int jpeg_frames;                 /* of the failed ones, shot as JPEG */
+ static int finished, asking_stop;
++static int hold;                        /* FOS_HOLD_*: the work waits until the camera can go on */
+ static struct spring stop_sheet;
+ static int dv_size;                     /* FOS_SIZE_* asked for */
+ static int dv_made, dv_w, dv_h;         /* what the frame in the tray comes to (-1: not known yet) */
+@@ -831,6 +832,7 @@ void develop_enter(int arg)
+     last_error[0] = 0;
+     finished = nqueue == 0;
+     asking_stop = 0;
++    hold = 0;
+     stop_sheet.x = stop_sheet.v = 0;
+     cur_frame = 0;
+     dv_size = fos_clamp(fos_port_get(FS_SIZE), 0, FOS_SIZES - 1);
+@@ -926,8 +928,24 @@ int develop_update(int dt)
+     panel_t += dt;
+     batt_t += dt;
+     if (batt_t > 30000) { batt_t = battery_valid = 0; dv_dirty |= DV_BATT; }
++#ifdef MF_DNG
++    if (!finished)
++    {
++        int h = fos_port_hold(!dev);
++        if (h != hold)
++        {
++            static const char *const why[] = { "going on", "the battery is low", "the camera is hot", "the card is almost full" };
++            char msg[80];
++            snprintf(msg, sizeof(msg), "darkroom: %s%s", h ? "waiting, " : "", why[fos_clamp(h, 0, 3)]);
++            fos_port_log(msg);
++            hold = h;
++            dv_dirty |= DV_PANEL;
++        }
++        if (hold) frame_t0 += dt;           /* not part of what a frame takes */
++    }
++#endif
+     /* the work: only once the screen has settled, and not while asking */
+-    if (!finished && !asking_stop && ui_settled() && stop_sheet.x < 0.002f)
++    if (!finished && !hold && !asking_stop && ui_settled() && stop_sheet.x < 0.002f)
+     {
+         if (!ui_develop_bands()) return 0;
+         if (!dev) next_job();
+@@ -1112,6 +1130,7 @@ static void draw_bar()
+ 
+ static void draw_panel()
+ {
++    static const char *const held[] = { "", "Battery low", "Too warm", "Card almost full" };
+     char b[96];
+     ui_bg_restore(PANEL_X, 64, PANEL_W, BAR_Y - 68);
+     ui_bg_restore(PANEL_X, BAR_Y + 14, PANEL_W, DRY_Y - 8 - BAR_Y - 14);
+@@ -1142,9 +1161,9 @@ static void draw_panel()
+         if (dv_made >= 0) snprintf(b, sizeof(b), "%s " T_DOT " %d " T_TIMES " %d", names[fos_clamp(dv_made, 0, FOS_SIZES - 1)], dv_w, dv_h);
+         else snprintf(b, sizeof(b), "%s", names[dv_size]);
+         fos_text_c(cv, &fos_font_xs, PANEL_CX, 204, b, SL_TEXT3, OPAQUE, 40);
+-        fos_text_c(cv, &fos_font_md, PANEL_CX, BAR_Y + 44, dev ? stage_name() : "", SL_TEXT, OPAQUE, 0);
++        fos_text_c(cv, &fos_font_md, PANEL_CX, BAR_Y + 44, hold ? held[fos_clamp(hold, 1, 3)] : dev ? stage_name() : "", hold ? SL_ACCENT : SL_TEXT, OPAQUE, 0);
+         develop_eta(eta_drawn, sizeof(eta_drawn));
+-        fos_text_c(cv, &fos_font_sm, PANEL_CX, BAR_Y + 68, eta_drawn, SL_TEXT3, OPAQUE, 0);
++        fos_text_c(cv, &fos_font_sm, PANEL_CX, BAR_Y + 68, hold ? "Waiting. The prints so far are kept" : eta_drawn, SL_TEXT3, OPAQUE, 0);
+     }
+     ui_damage(64, DRY_Y - 8);
+ }

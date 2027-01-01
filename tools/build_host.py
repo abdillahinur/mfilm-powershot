@@ -15,7 +15,7 @@ def build(sanitize=False, interactive=False):
     flags=['-O2','-g','-Wall','-Wextra','-Wno-unused-parameter','-std=gnu99','-DMFILM_VERSION="0.2.5"','-DMF_DNG','-DMF_PROFILE',
            '-I'+str(src),'-I'+str(src/'sim'),'-I'+str(ROOT/'src/common')]
     if sanitize: flags+=['-fsanitize=address,undefined','-fno-sanitize-recover=all','-fno-omit-frame-pointer']
-    sources=[ROOT/'src/host/simulator.c',ROOT/'src/host/files.c',ROOT/'src/common/memory.c',ROOT/'src/common/state.c',
+    sources=[ROOT/'src/host/simulator.c',ROOT/'src/host/files.c',ROOT/'src/common/memory.c',ROOT/'src/common/state.c',ROOT/'src/common/hold.c',
              ROOT/'src/host/assets.c',ROOT/'src/common/dng.c',ROOT/'src/common/finish_print.c',ROOT/'src/common/jpeg_output.c',ROOT/'src/common/profile.c',ROOT/'src/host/profile.c']+[src/x for x in CORE]
     path=out/('sim-san' if sanitize else 'sim')
     if interactive:

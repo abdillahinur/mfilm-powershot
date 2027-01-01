@@ -14,6 +14,7 @@
 #undef fos_port_set
 #include "runtime.h"
 #include "mf_profile.h"
+#include "hold.h"
 #include <unistd.h>
 
 static const char *state_dir;
@@ -21,6 +22,21 @@ static uint32_t generation;
 
 void *fos_port_alloc(int n) { return mf_alloc(n); }
 void fos_port_free(void *p) { mf_free(p); }
+
+/* MF_VITALS: "ms:battery,heat,card_kb;..." stands in for the camera's sensors. */
+int fos_port_hold(int between)
+{
+    static int current;
+    const char *p = getenv("MF_VITALS");
+    struct mf_vitals v = {.battery = -1};
+    for (; p && *p; p = strchr(p, ';') ? strchr(p, ';') + 1 : "") {
+        int ms, battery, heat; unsigned card;
+        if (sscanf(p, "%d:%d,%d,%u", &ms, &battery, &heat, &card) != 4 || ms > now_ms) break;
+        v = (struct mf_vitals){.battery = battery, .card_kb = card, .card_known = 1};
+        mf_vitals_heat(&v, heat);
+    }
+    return current = mf_hold(current, &v, between);
+}
 
 static void save_state(void)
 {

@@ -20,7 +20,7 @@
     {
       "name": "ui-shelf",
       "returncode": 0,
-      "host_wall_seconds": 0.0269,
+      "host_wall_seconds": 0.0272,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -71,7 +71,7 @@
     {
       "name": "ui-pages",
       "returncode": 0,
-      "host_wall_seconds": 0.0183,
+      "host_wall_seconds": 0.0169,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -131,7 +131,7 @@
     {
       "name": "ui-load",
       "returncode": 0,
-      "host_wall_seconds": 0.0294,
+      "host_wall_seconds": 0.0281,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -191,7 +191,7 @@
     {
       "name": "ui-screen",
       "returncode": 0,
-      "host_wall_seconds": 0.0182,
+      "host_wall_seconds": 0.0165,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -251,7 +251,7 @@
     {
       "name": "ui-darkroom",
       "returncode": 0,
-      "host_wall_seconds": 0.0316,
+      "host_wall_seconds": 0.0292,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -311,7 +311,7 @@
     {
       "name": "ui-prints",
       "returncode": 0,
-      "host_wall_seconds": 0.0188,
+      "host_wall_seconds": 0.0172,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -380,7 +380,7 @@
     {
       "name": "ui-shelf-heap",
       "returncode": 0,
-      "host_wall_seconds": 0.0262,
+      "host_wall_seconds": 0.0243,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 1087704,
@@ -431,7 +431,7 @@
     {
       "name": "develop-0",
       "returncode": 0,
-      "host_wall_seconds": 0.1648,
+      "host_wall_seconds": 0.2358,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -563,7 +563,7 @@
     {
       "name": "develop-1",
       "returncode": 0,
-      "host_wall_seconds": 0.2689,
+      "host_wall_seconds": 0.253,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -695,7 +695,7 @@
     {
       "name": "develop-2",
       "returncode": 0,
-      "host_wall_seconds": 0.4267,
+      "host_wall_seconds": 0.4076,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -827,7 +827,7 @@
     {
       "name": "develop-heap",
       "returncode": 0,
-      "host_wall_seconds": 0.1267,
+      "host_wall_seconds": 0.1283,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 1087704,
@@ -950,7 +950,7 @@
     {
       "name": "populated-darkroom-unrestricted",
       "returncode": 0,
-      "host_wall_seconds": 0.4037,
+      "host_wall_seconds": 0.3712,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 0,
@@ -1119,7 +1119,7 @@
     {
       "name": "populated-darkroom-heap",
       "returncode": 0,
-      "host_wall_seconds": 0.4064,
+      "host_wall_seconds": 0.3691,
       "allocation_profile": {
         "scope": "host allocation telemetry; camera peaks and allocator overhead unverified",
         "limit_bytes": 1087704,

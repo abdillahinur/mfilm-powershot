@@ -120,4 +120,22 @@ The capture core now shows a plain exposure count on the shooting screen, beeps 
 
 Patch 0027 first made a fault worse: a size L workspace could be accepted with no room left for the encoder, and the frame was lost. `test_integrated` caught it. Checking the same limits with the date stamp on then showed an older fault. A stamp mask that did not fit at print size was ignored, so the print would have had no date. It is now an error, and the trial allocation makes the next size down instead.
 
-All sizes and orientations give the same files as before, and match under the sanitizers. Both the baseline module (797,088 bytes left) and the capture pair (777,852) develop S and M in both orientations. Size L still needs about 856,000 bytes for landscape, and becomes M.
+All sizes and orientations give the same files as before, and match under the sanitizers. Both the baseline module (796,176 bytes left) and the capture pair (776,924) develop S and M in both orientations. Size L still needs about 856,000 bytes for landscape, and becomes M.
+
+## Waiting for battery, heat and card space (2027-01-01)
+
+The original darkroom already pauses and stops with MENU, and continues a roll at its first undeveloped photograph. Patch 0029 adds waiting by itself. The panel says "Battery low", "Too warm" or "Card almost full", finished prints are kept, and the work goes on once the reading has recovered. `src/common/hold.c` holds the rules.
+
+| Reason | Waits | Goes on | Source of the reading |
+|---|---|---|---|
+| Battery | 10% or less | 20% | CHDK's voltage scale, 3,250 to 4,050 mV for this camera |
+| Heat | 60 °C or more | 50 °C | Hottest of CHDK's battery, sensor and lens temperatures |
+| Card | under 32 MB free, before a photograph starts | 32 MB | `GetFreeCardSpaceKb` |
+
+These limits are project policy. The heat limits are a cautious guess, not a Canon figure, and need the owner's measurements. Canon's own protections are untouched.
+
+`tests/test_hold.py` injects the readings in the simulator. Waiting part way through a photograph changes no output. Ending the program while waiting leaves finished prints and negatives as they were, a restart with the battery still low begins nothing, and the next one makes only the missing photographs. The tests also pass under the sanitizers.
+
+- Power: CHDK prevents automatic shutdown while the module is open, with its default `alt_prevent_shutdown` setting. The port adds nothing. A user who changed that setting loses it.
+- Dimming: CHDK's backlight calls are empty stubs for GM1.00C, so INFO cannot dim the screen. The module logs this.
+- Not implemented: development with the lens retracted or the screen off. No reading has been taken from the camera by this code.

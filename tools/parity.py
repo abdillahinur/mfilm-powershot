@@ -165,6 +165,11 @@ def generate():
         ['chdk-base/core/raw.c:367', 'evidence/src/common/dng.c:1'],
         host='synthetic corrected samples match the reference mosaic',
         tests='tests/test_dng.py', limit='All-zero neighbourhoods fail. Camera image quality unverified.')
+    add('darkroom', 'Wait for battery, heat and card space; continue at the unfinished photograph',
+        ['evidence/patches/mfilm/0029-wait-for-the-camera.patch:1', 'evidence/src/common/hold.c:1'],
+        host='injected readings: outputs unchanged, restart completes only missing photographs',
+        target='ARM module link; physical readings pending', tests='tests/test_hold.py',
+        limit='Port addition. Limits are policy, not measured; backlight dimming unavailable in the pinned CHDK')
     add('ingress', 'Discover DNG frames from roll logs',
         [source('fos_lab.c','open_frame_file'), 'evidence/patches/mfilm/0007-find-logged-dng.patch:1'],
         host='host DCIM lookup and JPEG fallback verified', tests='tests/test_lab.py',

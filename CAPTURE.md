@@ -61,7 +61,7 @@ The module waits up to three seconds for pending receipts, reads them, and bring
 |---|---|
 | Source inspection | Table above |
 | Host execution | `tests/test_capture.py`. The collector, store, reconciler and module roll code under address and undefined-behavior sanitizers, with process exits and failures at each storage step. The simulator then develops a reconciled roll from `A/RAW` |
-| ARM compilation | `audit/capture-build.json`. The core grows by 7,744 bytes of RAM and the module by 11,492. The project's own frames are at most 208 bytes inside the hook and 408 after it, on spytask's 8 KiB stack. CHDK and firmware callees are not included |
+| ARM compilation | `audit/capture-build.json`. The core grows by 7,744 bytes of RAM and the module by 11,508. The project's own frames are at most 208 bytes inside the hook and 408 after it, on spytask's 8 KiB stack. CHDK and firmware callees are not included |
 | Physical measurement | None |
 
 ## While shooting
