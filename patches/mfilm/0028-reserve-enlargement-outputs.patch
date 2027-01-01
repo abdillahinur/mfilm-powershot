@@ -1,0 +1,115 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -1068,6 +1068,9 @@ static int big_print_w(int crop_w, int crop_h, int portrait, int f)
+     return (portrait ? crop_h : crop_w) / f;
+ }
+ 
++static int stamp_scale(int pw, int ph);
++static int stamp_stride(int w);
++
+ static int big_setup(struct fos_dev *d, int size, int geometry_only)
+ {
+     const int f = big_bin(size);
+@@ -1143,6 +1146,15 @@ static int big_setup(struct fos_dev *d, int size, int geometry_only)
+         ok = spare != 0;
+         fos_port_free(spare);
+     }
++    /* a second pass opens the JPEG and cuts the date's mask once it has its
++     * workspace: the same trial, so that it steps down here instead */
++    if (ok && d->reread_big)
++    {
++        const int s = d->stamp ? stamp_scale(bw, bh) : 0;
++        void *spare = fos_port_alloc((d->jpeg[0] ? fos_jpeg_size() : 0) + stamp_stride(57 * s) * 11 * s + 2048);
++        ok = spare != 0;
++        fos_port_free(spare);
++    }
+     if (!ok)
+     {
+         snprintf(msg, sizeof(msg), "dev: no memory for a %d x %d print (%d KB in %d pieces, and %d KB), trying smaller", bw, bh,
+@@ -3392,7 +3404,15 @@ static void make_thumb(struct fos_dev *d)
+ 
+ /* The date as a compact camera's data back burns it into the corner of the
+  * frame: '26 10 22 in orange seven-segment figures. Its mask at scale s (a
+- * figure is 6 s wide and 11 s high), w x h, or NULL without a date. */
++ * figure is 6 s wide and 11 s high), w x h, a bit a pixel, or NULL without
++ * a date. */
++static int stamp_stride(int w) { return (w + 7) / 8; }
++
++static void stamp_bar(uint8_t *row, int x, int w)
++{
++    for (; w > 0; x++, w--) row[x >> 3] |= 0x80 >> (x & 7);
++}
++
+ static uint8_t *stamp_mask(const char *when, int s, int *w, int *h)
+ {
+     static const uint8_t digits[10] = { 0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F };
+@@ -3402,16 +3422,16 @@ static uint8_t *stamp_mask(const char *when, int s, int *w, int *h)
+     int total = 0;
+     for (const char *c = text; *c; c++) total += *c == ' ' ? 4 * s : *c == '\'' ? 3 * s : dw + 2 * s;
+     total -= 2 * s;
+-    uint8_t *m = fos_port_alloc(total * dh);
++    uint8_t *m = fos_port_alloc(stamp_stride(total) * dh);
+     if (!m) return 0;
+-    memset(m, 0, total * dh);
++    memset(m, 0, stamp_stride(total) * dh);
+     int x = 0;
+     for (const char *c = text; *c; c++)
+     {
+         if (*c == ' ') { x += 4 * s; continue; }
+         if (*c == '\'')
+         {
+-            for (int y = 0; y < 3 * s; y++) memset(m + y * total + x, 255, t);
++            for (int y = 0; y < 3 * s; y++) stamp_bar(m + y * stamp_stride(total), x, t);
+             x += 3 * s;
+             continue;
+         }
+@@ -3424,7 +3444,7 @@ static uint8_t *stamp_mask(const char *when, int s, int *w, int *h)
+         for (int k = 0; k < 7; k++)
+             if (bits >> k & 1)
+                 for (int y = seg[k][1]; y < seg[k][1] + seg[k][3] && y < dh; y++)
+-                    memset(m + y * total + x + seg[k][0], 255, seg[k][2]);
++                    stamp_bar(m + y * stamp_stride(total), x + seg[k][0], seg[k][2]);
+         x += dw + 2 * s;
+     }
+     *w = total; *h = dh;
+@@ -3438,9 +3458,9 @@ static void stamp_row(const uint8_t *mask, int mw, int mh, uint8_t *rgb, int pw,
+     int margin = (pw < ph ? pw : ph) / 20;
+     int x0 = pw - margin - mw, y0 = ph - margin - mh;
+     if (!mask || y < y0 || y >= y0 + mh || x0 < 0) return;
+-    const uint8_t *m = mask + (y - y0) * mw;
++    const uint8_t *m = mask + (y - y0) * stamp_stride(mw);
+     for (int x = 0; x < mw; x++)
+-        if (m[x]) { uint8_t *p = rgb + 3 * (x0 + x); p[0] = 255; p[1] = 142; p[2] = 44; }
++        if (m[x >> 3] & 0x80 >> (x & 7)) { uint8_t *p = rgb + 3 * (x0 + x); p[0] = 255; p[1] = 142; p[2] = 44; }
+ }
+ 
+ static int stamp_scale(int pw, int ph)
+@@ -3574,6 +3594,7 @@ static void big_begin(struct fos_dev *d)
+         }
+     }
+     if (d->stamp) d->smask[1] = stamp_mask(d->when, stamp_scale(bw, bh), &d->sm_w[1], &d->sm_h[1]);
++    if (d->stamp && !d->smask[1] && strlen(d->when) >= 10) fail(d, "cannot allocate date stamp");
+ }
+ 
+ /* a finished row to the print's palette, as dither_rows: for the zoom file */
+--- a/ml-dev/filmos/fos_jpeg.c
++++ b/ml-dev/filmos/fos_jpeg.c
+@@ -294,6 +294,8 @@ struct fos_jpeg
+     int dc[3];
+ };
+ 
++int fos_jpeg_size(void) { return sizeof(struct fos_jpeg); }
++
+ struct fos_jpeg *fos_jpeg_begin(const char *path, int width, int height, int quality, const struct fos_jpeg_meta *meta)
+ {
+     struct fos_jpeg *j = fos_port_alloc(sizeof(struct fos_jpeg));
+--- a/ml-dev/filmos/fos_jpeg.h
++++ b/ml-dev/filmos/fos_jpeg.h
+@@ -20,6 +20,7 @@ struct fos_jpeg;
+ struct fos_jpeg *fos_jpeg_begin(const char *path, int width, int height, int quality, const struct fos_jpeg_meta *meta);
+ void fos_jpeg_rows(struct fos_jpeg *j, const uint8_t *rgb, int stride, int rows);
+ int  fos_jpeg_end(struct fos_jpeg *j);
++int  fos_jpeg_size(void);              /* the memory fos_jpeg_begin takes */
+ 
+ int fos_jpeg_write(const char *path, const uint8_t *rgb, int stride, int width, int height,
+                    int quality, const struct fos_jpeg_meta *meta);

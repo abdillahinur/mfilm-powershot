@@ -223,10 +223,10 @@
       "ml-dev/fork/src/filmroll.c:131",
       "evidence/CAPTURE.md"
     ],
-    "implementation": "experiment: receipts and roll log implemented; on-screen JPEG warning absent",
+    "implementation": "experiment: receipts, roll log and a resident warning text with a beep",
     "target": "ARM core and module link; physical execution pending",
-    "tests": "tests/test_capture.py: test_failed_and_disabled_raw_never_name_a_stale_file",
-    "limitations": "Resident hook compiled only; a frame without a DNG is listed as a JPEG in the darkroom"
+    "tests": "tests/test_capture.py: test_failed_and_disabled_raw_never_name_a_stale_file; test_viewfinder_count_and_signals",
+    "limitations": "Hook, text and sound compiled only; a frame without a DNG is listed as a JPEG in the darkroom"
   },
   {
     "id": "ROLL-003",
@@ -252,7 +252,7 @@
     "implementation": "experiment: arming record, receipts and state slots reconciled",
     "target": "ARM core and module link; physical execution pending",
     "tests": "tests/test_capture.py: test_roll_across_launches_and_reboots",
-    "limitations": "The count advances when the module is launched, not on the viewfinder"
+    "limitations": "The resident count is a plain text line, not the original viewfinder; physical display unverified"
   },
   {
     "id": "ROLL-005",
@@ -274,10 +274,10 @@
       "ml-dev/filmos/fos_pages.c:1143",
       "evidence/CAPTURE.md"
     ],
-    "implementation": "experiment: launch opens the end-of-roll page; rewind closes the log",
+    "implementation": "experiment: two beeps and END at the last frame; launch opens the end-of-roll page; rewind closes the log",
     "target": "ARM core and module link; physical execution pending",
-    "tests": "tests/test_capture.py: test_roll_end_rewind_and_next_roll",
-    "limitations": "No prompt at the last shutter press; no end-of-roll sound"
+    "tests": "tests/test_capture.py: test_roll_end_rewind_and_next_roll; test_viewfinder_count_and_signals",
+    "limitations": "The page does not open by itself; sound compiled only"
   },
   {
     "id": "ROLL-007",
@@ -3343,7 +3343,7 @@
   {
     "id": "MEMORY-018",
     "category": "memory",
-    "requirement": "dev:jpeg: host peak 496,594 charged bytes; largest request 34,560 bytes",
+    "requirement": "dev:jpeg: host peak 494,416 charged bytes; largest request 34,560 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"
@@ -3395,7 +3395,7 @@
   {
     "id": "MEMORY-022",
     "category": "memory",
-    "requirement": "dev:big: host peak 769,766 charged bytes; largest request 271,332 bytes",
+    "requirement": "dev:big: host peak 771,814 charged bytes; largest request 271,332 bytes",
     "sources": [
       "ml-dev/filmos/fos_dev.c:3184",
       "evidence/audit/memory-profile.json:1"

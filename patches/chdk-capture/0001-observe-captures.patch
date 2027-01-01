@@ -74,3 +74,14 @@
          if ((camera_info.state.state_shooting_progress != SHOOTING_PROGRESS_PROCESSING) || recreview_hold)
          {
  #ifdef CAM_DETECT_BITMAP_UPDATE
+@@ -324,7 +330,10 @@
+             int gui_force_redraw = 0;
+ #endif
+             if (gui_force_redraw || (((cnt++) & 3) == 0))
++            {
+                 gui_redraw(gui_force_redraw);
++                mf_capture_draw();
++            }
+         }
+ 
+         if (camera_info.state.state_shooting_progress != SHOOTING_PROGRESS_PROCESSING)

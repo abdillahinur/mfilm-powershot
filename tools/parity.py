@@ -96,17 +96,17 @@ distribution|Build matrix, camera patches, source pins and release packaging|../
 # Requirements the capture experiment covers on the host: implementation, test, remaining limit.
 CAPTURE={
     'Raw/JPEG quality warning and raw capture log':
-        ('receipts and roll log implemented; on-screen JPEG warning absent','test_failed_and_disabled_raw_never_name_a_stale_file',
-         'Resident hook compiled only; a frame without a DNG is listed as a JPEG in the darkroom'),
+        ('receipts, roll log and a resident warning text with a beep','test_failed_and_disabled_raw_never_name_a_stale_file; test_viewfinder_count_and_signals',
+         'Hook, text and sound compiled only; a frame without a DNG is listed as a JPEG in the darkroom'),
     'Single/burst frame detection and filename wrap':
         ('one receipt per RAW hook; no file-number differencing to wrap','test_queue_overflow_is_reported_by_the_next_receipt',
          'Burst timing, hook coverage in each mode and card contention unmeasured'),
     'Persistent roll number, loaded film, exposures and count':
         ('arming record, receipts and state slots reconciled','test_roll_across_launches_and_reboots',
-         'The count advances when the module is launched, not on the viewfinder'),
+         'The resident count is a plain text line, not the original viewfinder; physical display unverified'),
     'End of roll, Basic develop, Realistic rewind':
-        ('launch opens the end-of-roll page; rewind closes the log','test_roll_end_rewind_and_next_roll',
-         'No prompt at the last shutter press; no end-of-roll sound'),
+        ('two beeps and END at the last frame; launch opens the end-of-roll page; rewind closes the log','test_roll_end_rewind_and_next_roll; test_viewfinder_count_and_signals',
+         'The page does not open by itself; sound compiled only'),
     'Early rewind and new roll without losing previous files':
         ('previous receipts and logs retained; used numbers skipped','test_loading_and_rewinding',
          'Camera filesystem behavior unverified'),

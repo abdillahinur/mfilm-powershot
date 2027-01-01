@@ -7,4 +7,5 @@ void mf_capture_begin(void);            /* RAW hook: before EXIF capture clears 
 /* RAW hook: path is raw.c's file name, valid only when raw is SAVED */
 void mf_capture_note(int raw, const char *path);
 void mf_capture_service(void);          /* spytask, hook released */
+void mf_capture_draw(void);             /* spytask, after gui_redraw() */
 #endif

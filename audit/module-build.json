@@ -4,12 +4,12 @@
   "hardware": "pending; never loaded",
   "artifacts": {
     "mfilm.elf": {
-      "bytes": 1199944,
-      "sha256": "dfbb89dbe42454cc83beeaa0facf24541ed5cdab525defc16fcffded833434fd"
+      "bytes": 1202712,
+      "sha256": "c42b7367683a325e4af8772458167f255e8374f4d232601b5050b3c2377afc03"
     },
     "mfilm.flt": {
-      "bytes": 241708,
-      "sha256": "848adb12867b88966d65bd9610a43643ea9676a470cf971397143c3e57e4e69e"
+      "bytes": 242208,
+      "sha256": "d7803a099cc6d31d54dccf908f82bb15c2c51967fbffc665f7d1311f423c8dc3"
     }
   },
   "source_files": [
@@ -47,10 +47,10 @@
     "build/mfilm/ml-dev/filmos/fos_hud.c": "33430be6737f8b17a5c64ff2a43f67a844c292f7395f40c36b299ea6bc9097d6",
     "build/mfilm/ml-dev/filmos/fos_print.c": "43df3a12d83a30ac13a2b6cf3641abd255f0545d4a0ab18e12a412011a18a14f",
     "build/mfilm/ml-dev/filmos/fos_dark.c": "893d1261ed8403c9003130c4ce8617d2e0e97391ab4b0dfcd4cffac9f033c295",
-    "build/mfilm/ml-dev/filmos/fos_dev.c": "e7ff4e3462d63dc3eac7ea5301b47e18a9fc0cea3b20e9ede404b2430be02c92",
+    "build/mfilm/ml-dev/filmos/fos_dev.c": "af1d04cc4f7b1fb4dc913fb609323cb8b177bf0ffa2a152701ee618dc87825e9",
     "build/mfilm/ml-dev/filmos/fos_lab.c": "991f438f6e201b082f43eee9140397ebe50630f465ee27ee7b1dc8cb57625b01",
     "build/mfilm/ml-dev/filmos/fos_looks.c": "41ba6f2bfde0ed4ee56969c1e8e884b81a32c8b73da5f5cee674049698db2a03",
-    "build/mfilm/ml-dev/filmos/fos_jpeg.c": "406136d3191420beaf0a10eea7ac7a45ab725c264083ca89e7349e05e96aa2eb",
+    "build/mfilm/ml-dev/filmos/fos_jpeg.c": "5798f7b8f0b04470abc4e836bb31f5da0f8af225feb3c1fb5f8c1c1d9014b3a8",
     "src/common/memory.c": "92de25a3d06bb2606fe1c4e1fce947910243d2775345ed017d764077e037c8ba",
     "src/common/state.c": "38fdc3e6b236f811c6052a29d22df76062efb82efb1637ffe2d5a7f4b2dbd8ad",
     "src/common/dng.c": "a4ccdb34c862259f7a8aedc4146e8c991700378536f01aceea77c25c541ca489",
@@ -64,13 +64,13 @@
   },
   "runtime_bytes": {
     "header": 36,
-    "text": 206692,
-    "data": 22464,
+    "text": 207180,
+    "data": 22472,
     "bss": 44544,
-    "resident": 273736,
-    "relocations": 11372,
+    "resident": 274232,
+    "relocations": 11376,
     "imports": 1144,
-    "loader_scratch": 11372,
-    "load_peak_requests": 285108
+    "loader_scratch": 11376,
+    "load_peak_requests": 285608
   }
 }

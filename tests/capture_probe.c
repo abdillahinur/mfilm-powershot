@@ -80,6 +80,14 @@ int main(void)
             printf("armed=%d roll=%d pending=%d written=%d duplicates=%d collisions=%d ignored=%d lost=%d failures=%d\n",
                    s.armed, s.roll, s.pending, s.written, s.duplicates, s.collisions, s.ignored, s.lost, s.failures);
         }
+        else if (!strcmp(command, "view")) {
+            struct mf_capture_view v;
+            struct mf_capture_event e;
+            mf_collector_view(&v);
+            mf_collector_event(&e);
+            printf("loaded=%d known=%d taken=%d of=%d finished=%d frame=%d beeps=%d no_raw=%d past_end=%d\n",
+                   v.loaded, v.known, v.taken, v.exposures, v.finished, e.frame, e.beeps, e.no_raw, e.past_end);
+        }
         else if (!strcmp(command, "reconcile")) {
             struct mf_reconciled result;
             int checked = atoi(rest);

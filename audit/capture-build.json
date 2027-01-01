@@ -3,13 +3,13 @@
   "artifacts": {
     "core": {
       "path": "build/chdk-capture/bin/DISKBOOT.BIN",
-      "bytes": 129569,
-      "sha256": "2bd48818417fc1c2857ae7c0565572df2c62e0e676b2c8f6320ae72f81fe6d44"
+      "bytes": 130513,
+      "sha256": "05b24eb401c38ef582ceb209f6c8c7fbd27a280e4e543159c958b66818d550eb"
     },
     "module": {
       "path": "build/capture-module/mfilmcap.flt",
-      "bytes": 253864,
-      "sha256": "f26b5b97e593104d42a8a3753e74899e39da729258217c843576735decd7ef18"
+      "bytes": 254416,
+      "sha256": "e145c586f233b7f14772c7389921bda66acbee722d233fd3d3dd79c6b26b3a3f"
     }
   },
   "core": {
@@ -23,15 +23,15 @@
       "occupied": 131144
     },
     "capture": {
-      "text": 87228,
-      "data": 41508,
-      "bss": 9096,
-      "total": 137832,
+      "text": 88092,
+      "data": 41588,
+      "bss": 9208,
+      "total": 138888,
       "start": 3106200,
-      "end": 3244032,
-      "occupied": 137832
+      "end": 3245088,
+      "occupied": 138888
     },
-    "added_occupied": 6688
+    "added_occupied": 7744
   },
   "interface": {
     "export": "mf_capture",
@@ -39,20 +39,20 @@
       "0x4341464d",
       "0x1",
       "0x14",
-      "0x301fc9",
-      "0x3022d5"
+      "0x302265",
+      "0x302639"
     ]
   },
   "module_residency": {
     "header": 36,
-    "text": 217144,
-    "data": 23464,
-    "bss": 44552,
-    "resident": 285196,
-    "relocations": 11716,
-    "imports": 1504,
-    "loader_scratch": 11716,
-    "load_peak_requests": 296912
+    "text": 217672,
+    "data": 23472,
+    "bss": 44544,
+    "resident": 285724,
+    "relocations": 11724,
+    "imports": 1512,
+    "loader_scratch": 11724,
+    "load_peak_requests": 297448
   },
   "stack": {
     "unit": "bytes, compiler-reported frames of this project's functions",
@@ -63,7 +63,8 @@
         "mf_capture_note": 208
       },
       "after hook release": {
-        "mf_capture_service": 376
+        "mf_capture_service": 408,
+        "mf_capture_draw": 200
       },
       "boot": {
         "mf_capture_boot": 300
@@ -78,17 +79,20 @@
       "__aeabi_idivmod",
       "__indirect_call",
       "close",
+      "draw_string",
       "get_focal_length",
       "get_property_case",
       "get_target_dir_name",
       "get_target_file_num",
       "get_tick_count",
+      "gui_set_need_restore",
       "localtime",
       "memcmp",
       "memcpy",
       "memset",
       "mkdir",
       "open",
+      "play_sound",
       "read",
       "remove",
       "rename",

@@ -23,7 +23,7 @@ SUB = 'platform/ixus285_elph360hs/sub/100c'
 # core flags from the staged arm_rules.inc and build_rules.inc
 FLAGS = ['-fno-inline', '-Os', '-fno-strict-aliasing', '-fno-schedule-insns2', '-march=armv5te',
          '-mtune=arm946e-s', '-fcommon', '-fno-tree-loop-distribute-patterns', '-mthumb', '-nostdinc', '-DVER_CHDK']
-ENTRIES = {'raw hook': ['mf_capture_begin', 'mf_capture_note'], 'after hook release': ['mf_capture_service'],
+ENTRIES = {'raw hook': ['mf_capture_begin', 'mf_capture_note'], 'after hook release': ['mf_capture_service', 'mf_capture_draw'],
            'boot': ['mf_capture_boot'], 'module task': ['mf_collector_arm', 'mf_collector_status']}
 
 

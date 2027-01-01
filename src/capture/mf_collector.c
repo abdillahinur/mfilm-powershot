@@ -22,6 +22,9 @@ static int lost_since_receipt, next_sequence, retrying;
 static uint32_t retry_at, retry_ms;
 static struct mf_roll_id folder_roll;   /* next_sequence belongs to this roll */
 static char card_root[8];
+static struct mf_roll_id view_roll;     /* the roll frames_used counts */
+static int frames_used, frames_known;
+static struct mf_capture_event event;
 
 static void arm_path(char out[40], uint32_t generation)
 {
@@ -33,6 +36,9 @@ void mf_collector_boot(const char *card)
     memset(&totals, 0, sizeof(totals));
     memset(rolls, 0, sizeof(rolls));
     memset(&folder_roll, 0, sizeof(folder_roll));
+    memset(&view_roll, 0, sizeof(view_roll));
+    memset(&event, 0, sizeof(event));
+    frames_used = frames_known = 0;
     head = count = lost_since_receipt = next_sequence = retrying = 0;
     roll_switch = arm_generation = retry_ms = 0;
     card_root[0] = 0;
@@ -144,6 +150,66 @@ void mf_collector_note(const struct mf_exposure *e)
     count++;
 }
 
+/* After a boot or a new roll: one file looked for per call, so that the
+ * screen and the buttons never wait for a whole folder. */
+static void find_frames(void)
+{
+    struct mf_roll_id roll;
+    char folder[40], path[48];
+    current_roll(&roll);
+    if (!roll.loaded) return;
+    if (!view_roll.loaded || !mf_receipt_same_roll(&view_roll, &roll)) {
+        view_roll = roll;
+        frames_used = frames_known = 0;
+    }
+    if (frames_known) return;
+    if (frames_used < MF_ROLL_RECEIPTS && mf_receipt_folder(folder, sizeof(folder), card_root, &roll) &&
+        mf_receipt_path(path, sizeof(path), folder, frames_used + 1, "MFR") &&
+        mf_store_size(path) >= 0) frames_used++;
+    else frames_known = 1;
+}
+
+/* Upstream's record_frame(): one beep past the end and no more about that
+ * frame, one without a RAW, two for the roll's last frame. */
+static void frame_used(const struct mf_receipt *r)
+{
+    struct mf_roll_id roll;
+    current_roll(&roll);
+    if (!roll.loaded || !mf_receipt_same_roll(&roll, &r->roll)) return;
+    view_roll = roll;
+    frames_used = r->sequence;
+    frames_known = 1;
+    memset(&event, 0, sizeof(event));
+    event.frame = r->sequence;
+    if (r->sequence > roll.exposures) { event.past_end = event.beeps = 1; return; }
+    if (r->raw != MF_RAW_SAVED) event.no_raw = event.beeps = 1;
+    if (r->sequence == roll.exposures) event.beeps += 2;
+}
+
+void mf_collector_view(struct mf_capture_view *out)
+{
+    struct mf_roll_id roll;
+    current_roll(&roll);
+    memset(out, 0, sizeof(*out));
+    if (!roll.loaded) return;
+    out->loaded = 1;
+    out->roll = roll.number;
+    out->exposures = roll.exposures;
+    if (!frames_known || !mf_receipt_same_roll(&view_roll, &roll)) return;
+    out->known = 1;
+    out->taken = frames_used;
+    for (int i = 0; i < count; i++)
+        if (mf_receipt_same_roll(&queue[(head + i) % MF_PENDING].receipt.roll, &roll)) out->taken++;
+    out->finished = out->taken >= roll.exposures;
+}
+
+int mf_collector_event(struct mf_capture_event *out)
+{
+    *out = event;
+    memset(&event, 0, sizeof(event));
+    return out->frame != 0;
+}
+
 enum { RETRY, WRITTEN, DUPLICATE, FULL };
 
 static int write_receipt(struct mf_receipt *r)
@@ -188,7 +254,8 @@ static int write_receipt(struct mf_receipt *r)
 
 int mf_collector_service(uint32_t now_ms, void (*format)(char out[MF_LOADED_BYTES], uint32_t time))
 {
-    if (!count || (retrying && (int32_t)(now_ms - retry_at) < 0)) return count;
+    if (!count) { find_frames(); return 0; }
+    if ((retrying && (int32_t)(now_ms - retry_at) < 0)) return count;
     struct pending *p = &queue[head];
     if (!p->receipt.taken[0]) format(p->receipt.taken, p->time);
     int result = write_receipt(&p->receipt);
@@ -199,7 +266,7 @@ int mf_collector_service(uint32_t now_ms, void (*format)(char out[MF_LOADED_BYTE
         retrying = 1;
         return count;
     }
-    if (result == WRITTEN) totals.written++;
+    if (result == WRITTEN) { totals.written++; frame_used(&p->receipt); }
     else if (result == DUPLICATE) totals.duplicates++;
     else totals.lost++;
     retrying = 0;

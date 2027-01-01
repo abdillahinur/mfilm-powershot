@@ -62,7 +62,7 @@ The user subsequently authorized ongoing pushes as their GitHub account and sele
 
 ## Integrated darkroom checkpoint
 
-The populated landscape medium workflow peaks at 769,766 charged bytes (1,026,149 before patches 0022 to 0024). It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. It completes at 768 KiB and is refused at 640 KiB. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
+The populated landscape medium workflow peaks at 771,814 charged bytes (1,026,149 before patches 0022 to 0024). It decodes a 1728×1296 JPEG and a 720×480 indexed print and sheet, creates the zoom file, preserves the negative and returns to browsing. It completes at 768 KiB and is refused at 640 KiB. See PERFORMANCE.md for phase boundaries, allocation lifetimes and loaded module accounting.
 
 Standalone orientations 6 and 8 on the full-sensor synthetic crop produced identical stamped BMP/JPEG/zoom bytes to the unrestricted resident implementation for each requested size. Portrait JPEG dimensions are 360×480, 1296×1728 and 1944×2592. These test the adapter against its earlier implementation. Scene and stock regressions retain their separate upstream references.
 
@@ -90,7 +90,7 @@ The enlargement worker now treats zoom open, header, row and publication failure
 
 A separate CHDK core now records exposures on the armed roll while the module is not loaded, and a separate companion module turns those records into the original roll logs and exposure count. Source findings, file formats, arming rules, known losses and evidence classes are in CAPTURE.md. `make capture PYTHON=build/venv/bin/python` builds both. Adding it left the baseline core (`7a214d3c…`) and module (`d03835c0…`) hashes unchanged.
 
-Host tests: `tests/test_capture.py`, 20 tests. They found one defect during development: duplicate detection hashed each receipt including its own CRC, which gives the same value for every receipt and made every second exposure a duplicate. The core grows by 6,688 bytes of RAM, which comes out of the same heap the module needs. No capture code has run on a camera.
+Host tests: `tests/test_capture.py`, 22 tests. They found one defect during development: duplicate detection hashed each receipt including its own CRC, which gives the same value for every receipt and made every second exposure a duplicate. The core grows by 7,744 bytes of RAM, which comes out of the same heap the module needs. No capture code has run on a camera.
 
 ## Packed screen background (2027-01-01)
 
@@ -109,3 +109,15 @@ Patches 0023 and 0024 bring the populated medium darkroom from 936,562 to 769,76
 Sanitized S, M and L runs in all four orientations, and for a CR2, match the plain build. Frames of one colour, which overflow the 16-bit palette counters, match the previous 32-bit version.
 
 What still prevents a launch on the camera is the provisional 256 KiB reserve in `src/chdk/module.c`. It admits about 535,000 bytes and the shelf needs 698,300. The reserve has no measurement behind it. Free heap and largest block with the module loaded (the diagnostic package, pending) decide whether it can be lowered.
+
+## Shooting feedback and portrait memory (2027-01-01)
+
+The capture core now shows a plain exposure count on the shooting screen, beeps at the last frame, and warns when a frame has no RAW or the roll is full. Loading a film sets the camera's ISO. Counting, signals and the ISO choice are host-tested. Drawing, sound and the ISO property are compiled only, and the original viewfinder artwork is not reproduced. CAPTURE.md lists the differences.
+
+- Patch 0026 stores only the picture's own columns of a portrait preview. The portrait roll at S falls from 776,622 to 742,062 bytes.
+- Patch 0027 lets a portrait enlargement sum fewer rows per pass when memory is short. This costs extra passes over the negative, whose time on the camera is unmeasured.
+- Patch 0028 tries the memory for the JPEG encoder and the date stamp before accepting a print size, and packs the stamp's mask to one bit a pixel.
+
+Patch 0027 first made a fault worse: a size L workspace could be accepted with no room left for the encoder, and the frame was lost. `test_integrated` caught it. Checking the same limits with the date stamp on then showed an older fault. A stamp mask that did not fit at print size was ignored, so the print would have had no date. It is now an error, and the trial allocation makes the next size down instead.
+
+All sizes and orientations give the same files as before, and match under the sanitizers. Both the baseline module (797,088 bytes left) and the capture pair (777,852) develop S and M in both orientations. Size L still needs about 856,000 bytes for landscape, and becomes M.

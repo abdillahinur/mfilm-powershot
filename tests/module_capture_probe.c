@@ -8,14 +8,14 @@
 #include "capture.h"
 #include "mf_collector.h"
 
-static const struct fos_film films[] = {{.key = "cinestill800t"}, {.key = "portra400"}};
+static const struct fos_film films[] = {{.key = "cinestill800t", .iso = 800}, {.key = "portra400", .iso = 400}};
 const struct fos_film *fos_films = films;
 int fos_nfilms = 2;
 const int fos_nfstops = 40;
 const struct mf_capture_api mf_capture = {MF_CAPTURE_MAGIC, MF_CAPTURE_API, sizeof(mf_capture),
                                           mf_collector_arm, mf_collector_status};
 static struct mf_state state;
-static int ticks, fail_save, no_memory, stuck;
+static int ticks, fail_save, no_memory, stuck, iso;
 
 int get_tick_count(void) { return ticks; }
 static void format(char out[MF_LOADED_BYTES], uint32_t when)
@@ -34,6 +34,7 @@ struct tm *module_localtime(void)
     time_t t = 1796833315 + ticks / 1000;
     return gmtime(&t);
 }
+void shooting_set_iso_mode(int v) { iso = v; }
 void get_target_dir_name(char *out) { strcpy(out, "A/DCIM/101___12"); }
 void *fos_port_alloc(int n) { return no_memory ? 0 : malloc((size_t)n); }
 void fos_port_free(void *p) { free(p); }
@@ -100,9 +101,9 @@ int main(void)
         else return 2;
         struct mf_capture_status s;
         mf_collector_status(&s);
-        printf("%s result=%d loaded=%d number=%d film=%d exposures=%d shot=%d recent=%d ended=%d armed=%d roll=%d pending=%d\n",
+        printf("%s result=%d loaded=%d number=%d film=%d exposures=%d shot=%d recent=%d ended=%d armed=%d roll=%d pending=%d iso=%d\n",
                command, result, state.roll.loaded, state.roll.number, state.roll.film, state.roll.exposures,
-               state.roll.shot, state.roll.recent[0].no, mf_capture_roll_ended, s.armed, s.roll, s.pending);
+               state.roll.shot, state.roll.recent[0].no, mf_capture_roll_ended, s.armed, s.roll, s.pending, iso);
     }
     return 0;
 }

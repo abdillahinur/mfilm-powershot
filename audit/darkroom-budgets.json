@@ -2,7 +2,7 @@
   {
     "budget": 0,
     "exit": 0,
-    "peak": 769766,
+    "peak": 771814,
     "failures": 0,
     "source_preserved": true,
     "outputs": {
@@ -34,7 +34,7 @@
     "live_at_exit": 129940,
     "messages": [
       "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
-      "memory: live=129908 peak=769630 largest=345600 limit=0 allocations=56 failures=0"
+      "memory: live=129908 peak=771678 largest=345600 limit=0 allocations=57 failures=0"
     ]
   },
   {
@@ -64,7 +64,7 @@
   {
     "budget": 786432,
     "exit": 0,
-    "peak": 769766,
+    "peak": 771814,
     "failures": 0,
     "source_preserved": true,
     "outputs": {
@@ -96,13 +96,13 @@
     "live_at_exit": 129940,
     "messages": [
       "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
-      "memory: live=129908 peak=769630 largest=345600 limit=786432 allocations=56 failures=0"
+      "memory: live=129908 peak=771678 largest=345600 limit=786432 allocations=57 failures=0"
     ]
   },
   {
     "budget": 917504,
     "exit": 0,
-    "peak": 769766,
+    "peak": 771814,
     "failures": 0,
     "source_preserved": true,
     "outputs": {
@@ -134,13 +134,13 @@
     "live_at_exit": 129940,
     "messages": [
       "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
-      "memory: live=129908 peak=769630 largest=345600 limit=917504 allocations=56 failures=0"
+      "memory: live=129908 peak=771678 largest=345600 limit=917504 allocations=57 failures=0"
     ]
   },
   {
     "budget": 1087704,
     "exit": 0,
-    "peak": 769766,
+    "peak": 771814,
     "failures": 0,
     "source_preserved": true,
     "outputs": {
@@ -172,7 +172,7 @@
     "live_at_exit": 129940,
     "messages": [
       "[  7592 ms] darkroom: roll 001 frame 1 developed in 4864 ms, 1728 x 1296",
-      "memory: live=129908 peak=769630 largest=345600 limit=1087704 allocations=56 failures=0"
+      "memory: live=129908 peak=771678 largest=345600 limit=1087704 allocations=57 failures=0"
     ]
   }
 ]

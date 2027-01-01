@@ -1,0 +1,90 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -1016,7 +1016,8 @@ static int setup_maps(struct fos_dev *d)
+ #endif
+     d->cached_row = -1;
+     int sum_rows = d->stream_preview ? (portrait ? PORTRAIT_PREVIEW_ROWS : 1) : FOS_PRINT_H;
+-    int sum_bytes = FOS_PRINT_W * 3 * 4 * sum_rows;
++    /* a streamed portrait keeps the picture's columns only, from ox0 on */
++    int sum_bytes = (d->stream_preview && portrait ? d->ow : FOS_PRINT_W) * 3 * 4 * sum_rows;
+     d->sums = fos_port_alloc(sum_bytes);
+     if (!d->sums) return fail_mem(d, sum_bytes);
+     memset(d->sums, 0, sum_bytes);
+@@ -1722,7 +1723,7 @@ static void decode(struct fos_dev *d, long n)
+ static int portrait_sums(struct fos_dev *d, int y, int big, uint32_t *sums)
+ {
+     int height = big ? d->bh : d->oh;
+-    int width = big ? d->bw : FOS_PRINT_W;
++    int width = big ? d->bw : d->ow;
+     int rows = big ? PORTRAIT_BIG_ROWS : PORTRAIT_PREVIEW_ROWS;
+     if (rows > height - y) rows = height - y;
+     int start = d->orient == 8 ? height - y - rows : y;
+@@ -1732,7 +1733,7 @@ static int portrait_sums(struct fos_dev *d, int y, int big, uint32_t *sums)
+     memset(sums, 0, rows * width * 3 * sizeof(*sums));
+     for (int sy = d->crop_t; sy < d->crop_t + d->crop_h; sy++)
+     {
+-        int col = big ? d->brmap[sy] : d->rowoff[sy] / 3;
++        int col = big ? d->brmap[sy] : d->rowoff[sy] / 3 - d->ox0;
+         if (big && col == 0xffff) continue;
+         int phase = (sy ^ d->rphase) & 1;
+         for (int x = left & ~1; x < right;)
+@@ -1765,6 +1766,14 @@ static int portrait_sums(struct fos_dev *d, int y, int big, uint32_t *sums)
+ 
+ /* Reconstruct one landscape preview row using the same column map as
+  * scatter. During latent-image display only samples already decoded count. */
++static const uint32_t *preview_sums(const struct fos_dev *state, int y);
++
++/* where print column x is in a row preview_sums gives */
++FOS_INLINE int sums_x(const struct fos_dev *d, int x)
++{
++    return d->stream_preview && d->rows_axis_x ? x - d->ox0 : x;
++}
++
+ static const uint32_t *preview_sums(const struct fos_dev *state, int y)
+ {
+     if (!state->stream_preview) return state->sums + 3 * FOS_PRINT_W * y;
+@@ -1781,7 +1790,7 @@ static const uint32_t *preview_sums(const struct fos_dev *state, int y)
+             d->cached_row = first;
+             d->cached_samples = d->done;
+         }
+-        return d->sums + 3 * FOS_PRINT_W * (y - first);
++        return d->sums + 3 * d->ow * (y - first);
+     }
+     if (d->cached_row == y && d->cached_samples == d->done) return d->sums;
+     memset(d->sums, 0, 3 * FOS_PRINT_W * sizeof(*d->sums));
+@@ -1848,7 +1857,7 @@ FOS_INLINE void pixel_linear(const struct fos_dev *d, int x, int y, int lin[3])
+     for (int c = 0; c < 3; c++)
+     {
+         /* the mean (sums <= 65535 n, so this fits), less black, balanced */
+-        int m = n[c] < NMAX ? (int) (row[3 * x + c] * recip[n[c]] >> 12) - d->black16 : 0;
++        int m = n[c] < NMAX ? (int) (row[3 * sums_x(d, x) + c] * recip[n[c]] >> 12) - d->black16 : 0;
+         int v = m > 0 ? (int) (((int64_t) m * d->pre[c]) >> 14) : 0;
+         cam[c] = v < 0 ? 0 : v > d->clip ? d->clip : v;
+     }
+@@ -1875,7 +1884,7 @@ static int pixel_cut(const struct fos_dev *d, int x, int y)
+     int n[3] = { er * ec, er * oc + or_ * ec, or_ * oc };
+     for (int c = 0; c < 3; c++)
+     {
+-        int m = n[c] < NMAX ? (int) (row[3 * x + c] * recip[n[c]] >> 12) - d->black16 : 0;
++        int m = n[c] < NMAX ? (int) (row[3 * sums_x(d, x) + c] * recip[n[c]] >> 12) - d->black16 : 0;
+         if (m > 0 && (int) (((int64_t) m * d->pre[c]) >> 14) >= d->clip) return 1;
+     }
+     return 0;
+@@ -2646,7 +2655,7 @@ static int stream_linear_row(struct fos_dev *d, int y, int32_t *glow)
+     if (!sums) return 0;
+     if (d->rows_axis_x)
+     {
+-        expose_cam(d, sums + 3 * d->ox0, d->pos, d->ow, d->ne_c[y], d->no_c[y], d->ne_r, d->no_r);
++        expose_cam(d, sums, d->pos, d->ow, d->ne_c[y], d->no_c[y], d->ne_r, d->no_r);
+         expose_lin(d, d->pos, d->pos, d->ow, glow, d->ox0);
+         return 1;
+     }
+@@ -4075,7 +4084,7 @@ int fos_dev_preview(const struct fos_dev *d, uint8_t *lum, int w, int h)
+             if (!n) continue;
+             const uint32_t *sums = preview_sums(d, py);
+             if (!sums) return 0;
+-            int g = (int) (sums[3 * px + 1] / n) - 2048;
++            int g = (int) (sums[3 * sums_x(d, px) + 1] / n) - 2048;
+             int v = g <= 0 ? 0 : g >= 2900 ? 4096 : g * 4096 / 2900;
+             *o = (uint8_t) (fos_isqrt((unsigned) v * 16) * 255 / 256);
+         }

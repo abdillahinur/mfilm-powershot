@@ -81,11 +81,11 @@
     "workload": "develop-0",
     "boundary_checks": [
       {
-        "bytes": 496593,
+        "bytes": 494415,
         "passed": false
       },
       {
-        "bytes": 496594,
+        "bytes": 494416,
         "passed": true
       }
     ]
@@ -94,11 +94,11 @@
     "workload": "develop-1",
     "boundary_checks": [
       {
-        "bytes": 562060,
+        "bytes": 548227,
         "passed": false
       },
       {
-        "bytes": 562061,
+        "bytes": 548228,
         "passed": true
       }
     ]
@@ -107,11 +107,11 @@
     "workload": "develop-2",
     "boundary_checks": [
       {
-        "bytes": 670753,
+        "bytes": 635503,
         "passed": false
       },
       {
-        "bytes": 670754,
+        "bytes": 635504,
         "passed": true
       }
     ]
@@ -120,11 +120,11 @@
     "workload": "populated-darkroom-through-return",
     "boundary_checks": [
       {
-        "bytes": 769765,
+        "bytes": 771813,
         "passed": false
       },
       {
-        "bytes": 769766,
+        "bytes": 771814,
         "passed": true
       }
     ]

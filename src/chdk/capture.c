@@ -3,6 +3,7 @@
 #include "compat.h"
 #include "file_counter.h"
 #include "clock.h"
+#include "shooting.h"
 #include "capture.h"
 #include "mf_collector.h"
 #include "mf_reconcile.h"
@@ -157,6 +158,15 @@ int mf_capture_rewind(struct mf_state *s, int (*save)(void))
     return 0;
 }
 
+/* Upstream's apply_film() as far as pinned CHDK reaches: the ISO, at Canon's
+ * nearest full stop. CHDK has no accessor for a Kelvin white balance, contrast
+ * or saturation; those only change the JPEG Canon makes, not the negative. */
+static void apply_film(int film)
+{
+    int iso = fos_films[film].iso;
+    if (iso >= 50) shooting_set_iso_mode(iso);      /* below 50 CHDK takes it for a table id */
+}
+
 int mf_capture_load(struct mf_state *s, int film, int exposures, int (*save)(void))
 {
     if (!mf_capture_rewind(s, save)) return 0;
@@ -173,5 +183,6 @@ int mf_capture_load(struct mf_state *s, int film, int exposures, int (*save)(voi
     if (!save()) { *r = before; return 0; }
     if (!arm(r)) fos_port_log("capture: could not arm the collector; new exposures join no roll");
     reconcile(r, 0);                    /* writes the log's header */
+    apply_film(film);
     return 1;
 }

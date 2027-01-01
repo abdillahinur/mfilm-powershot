@@ -39,6 +39,21 @@ int mf_collector_service(uint32_t now_ms, void (*format)(char out[MF_LOADED_BYTE
 int mf_collector_arm(const struct mf_roll_id *r);
 void mf_collector_status(struct mf_capture_status *out);
 
+/* What the photographer should see and hear. Same task as note(). */
+struct mf_capture_view {
+    int32_t loaded, roll, exposures;
+    int32_t known;              /* 0 until the roll's folder has been read after a boot */
+    int32_t taken;              /* frames used, those still waiting for the card included */
+    int32_t finished;
+};
+/* One per exposure whose receipt reached the card; 0 when there is none. */
+struct mf_capture_event {
+    int32_t frame, beeps;       /* upstream: 1 past the end or without RAW, 2 for the last frame */
+    int32_t no_raw, past_end;
+};
+void mf_collector_view(struct mf_capture_view *out);
+int mf_collector_event(struct mf_capture_event *out);
+
 /* The object the experimental core exports to the companion module. */
 #define MF_CAPTURE_MAGIC 0x4341464d     /* "MFAC" */
 #define MF_CAPTURE_API 1

@@ -89,6 +89,28 @@ class Capture(unittest.TestCase):
         self.assertIn('2026-12-09 16:21:56  f/3.5\n', self.log())
         self.assertEqual(out[0]['recent'], '3/16:21/3.5,2/16:21/3.5,1/16:21/3.5,')
 
+    def test_viewfinder_count_and_signals(self):
+        def view(*commands):
+            return tuple(fields(self.run_probe('boot', *commands, 'view')[-1]).values())
+        # loaded known taken of finished | frame beeps no_raw past_end
+        self.assertEqual(view(), (0, 0, 0, 0, 0, 0, 0, 0, 0))
+        self.assertEqual(view(ROLL, 'arm'), (1, 0, 0, 12, 0, 0, 0, 0, 0))
+        self.assertEqual(view('service 0'), (1, 1, 0, 12, 0, 0, 0, 0, 0))
+        # Waiting for the card already counts; the signal comes with the receipt.
+        self.assertEqual(view('service 0', self.note(1)), (1, 1, 1, 12, 0, 0, 0, 0, 0))
+        self.assertEqual(view(self.note(1), 'service 0'), (1, 1, 1, 12, 0, 1, 0, 0, 0))
+        self.assertEqual(view(self.note(2, raw=0), 'service 0'), (1, 1, 2, 12, 0, 2, 1, 1, 0))
+        # After a reboot one file is looked for per call.
+        self.assertEqual(view('service 0', 'service 1'), (1, 0, 0, 12, 0, 0, 0, 0, 0))
+        self.assertEqual(view('service 0', 'service 1', 'service 2'), (1, 1, 2, 12, 0, 0, 0, 0, 0))
+        for n in range(3, 12):
+            self.run_probe('boot', self.note(n), 'service 0')
+        self.assertEqual(view(self.note(12), 'service 0'), (1, 1, 12, 12, 1, 12, 2, 0, 0))
+        self.assertEqual(view(self.note(13, raw=0), 'service 0'), (1, 1, 13, 12, 1, 13, 1, 0, 1))
+        # A new roll starts at nothing; an exposure of the old one still waiting is not its own.
+        other = ROLL.replace('12 3 12', '13 3 12')
+        self.assertEqual(view(self.note(14), other, 'arm', 'service 1', 'service 2'), (1, 1, 0, 12, 0, 0, 0, 0, 0))
+
     def test_every_interruption_keeps_or_repeats_the_receipt(self):
         """Process exit at each store step, then a retry as after a reboot."""
         for step, landed in [('create', False), ('written', False), ('verify', False), ('rename', False), ('renamed', True)]:
@@ -340,6 +362,8 @@ class ModuleRolls(unittest.TestCase):
         self.assertEqual((out[3]['number'], out[3]['film'], out[3]['shot'], out[3]['roll']), (2, 1, 0, 2))
         self.assertEqual((out[5]['loaded'], out[5]['shot'], out[5]['armed']), (0, 1, 0))
         self.assertEqual((out[7]['loaded'], out[7]['shot'], out[7]['pending']), (0, 1, 0))
+        # Each film sets the camera's ISO once, when it is loaded.
+        self.assertEqual([x['iso'] for x in out], [0, 800, 800, 400, 400, 400, 400, 400])
         logs = self.logs()
         self.assertRegex(logs['ROLL_001.TXT'], r'2  CRW_0002.DNG .*\n\n# rewound .* after 2 of 12 frames\n$')
         self.assertRegex(logs['ROLL_002.TXT'], r'film = portra400\n(.*\n)*1  CRW_0003.DNG .*\n\n# rewound .* after 1 of 24')
@@ -353,7 +377,7 @@ class ModuleRolls(unittest.TestCase):
     def test_failed_state_save_changes_nothing_durable(self):
         out = self.power_cycle('launch', 'load 0 12', 'shoot 1 1', 'set 1 0', 'rewind', 'load 1 24', 'set 0 0', 'rewind')
         for refused in (out[4], out[5]):
-            self.assertEqual((refused['result'], refused['loaded'], refused['number'], refused['roll']), (0, 1, 1, 1))
+            self.assertEqual((refused['result'], refused['loaded'], refused['number'], refused['roll'], refused['iso']), (0, 1, 1, 1, 800))
         self.assertEqual((out[7]['result'], out[7]['loaded'], out[7]['shot']), (1, 0, 1))
 
     def test_low_memory_and_slow_card_delay_the_count(self):

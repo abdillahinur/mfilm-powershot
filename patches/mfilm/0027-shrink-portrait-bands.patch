@@ -1,0 +1,55 @@
+--- a/ml-dev/filmos/fos_dev.c
++++ b/ml-dev/filmos/fos_dev.c
+@@ -380,6 +380,7 @@ struct fos_dev
+     void **sheet_files; /* six handles, owned by synchronous sheet construction */
+     int thumb_acc[FOS_THUMB_W * 3];
+     int stream_preview, cached_row;
++    int big_band;                       /* a streamed portrait enlargement's rows summed in one pass */
+     int rgb_rows;                       /* a streamed print's rows in rgb: 16 for the JPEG, else 1 */
+     long cached_samples;
+     int reread_big; /* reconstruct enlargements from the DNG strip */
+@@ -1098,7 +1099,9 @@ static int big_setup(struct fos_dev *d, int size, int geometry_only)
+     int line = bw > bh ? bw : bh;
+     /* everything else it needs in one block (word-sized things first), so
+      * the camera's small heaps, which Canon lives on too, aren't asked */
+-    const int n_row = d->reread_big ? 0 : bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4 * (portrait && d->stream_preview ? PORTRAIT_BIG_ROWS : 1), n_err = (bw + 2) * 3 * 2 * 2;
++    const int banded = portrait && d->stream_preview;
++    if (banded && !d->big_band) d->big_band = PORTRAIT_BIG_ROWS;
++    const int n_row = d->reread_big ? 0 : bh * (int) sizeof(uint16_t *), n_32 = bw * 3 * 4 * (banded ? d->big_band : 1), n_err = (bw + 2) * 3 * 2 * 2;
+     const int n_cmap = (d->raw_w * 2 + 3) & ~3, n_rmap = (d->raw_h * 2 + 3) & ~3, n_cnt = line * 2 * 4;
+     const int n_cam = bw * 3 * 2 * 2, n_vig = ((bw + bh) * 2 + 3) & ~3;
+     const int n_rgb = (BIG_ROWS * bw * 3 + 3) & ~3, n_g = bw * 2;
+@@ -1724,7 +1727,7 @@ static int portrait_sums(struct fos_dev *d, int y, int big, uint32_t *sums)
+ {
+     int height = big ? d->bh : d->oh;
+     int width = big ? d->bw : d->ow;
+-    int rows = big ? PORTRAIT_BIG_ROWS : PORTRAIT_PREVIEW_ROWS;
++    int rows = big ? d->big_band : PORTRAIT_PREVIEW_ROWS;
+     if (rows > height - y) rows = height - y;
+     int start = d->orient == 8 ? height - y - rows : y;
+     int left = d->crop_l + (big ? start * d->big : (start * d->crop_w + height - 1) / height);
+@@ -3656,7 +3659,7 @@ static __attribute__((noinline)) void big_finish(struct fos_dev *d, int y, uint8
+     {
+         if (d->rows_axis_x)
+         {
+-            int offset = y % PORTRAIT_BIG_ROWS;
++            int offset = y % d->big_band;
+             if (!offset && !portrait_sums(d, y, 1, t32)) { fail(d, "cannot reread portrait enlargement"); return; }
+             t32 += offset * bw * 3;
+             for (int i = 0; i < 3 * bw; i++) t32[i] = (uint32_t)(uint16_t)t32[i] << sh;
+@@ -3976,7 +3979,14 @@ static int dev_step(struct fos_dev *d, int budget_ms)
+                     {
+                         /* as setup_maps: the size asked for, or the next one down there is memory for */
+                         int size = d->bsize;
+-                        while (size > FOS_SIZE_S && !big_setup(d, size, 0)) { big_free(d); size--; }
++                        while (size > FOS_SIZE_S && !big_setup(d, size, 0))
++                        {
++                            big_free(d);
++                            /* a portrait's passes may each sum fewer rows: slower, the same picture */
++                            if (d->rows_axis_x && d->big_band > 1) { d->big_band--; continue; }
++                            d->big_band = 0;
++                            size--;
++                        }
+                         if (size <= FOS_SIZE_S) return fail(d, "cannot allocate an enlargement workspace");
+                     }
+                     big_begin(d);

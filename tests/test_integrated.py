@@ -1,4 +1,5 @@
 """Populated production darkroom admission and output regression."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import sys
@@ -40,6 +41,34 @@ class Integrated(unittest.TestCase):
                     larger, stepped = trial(0, raw), trial(budget, raw)
                 self.assertEqual(larger['outputs']['IMG_0001.JPG']['dimensions'], [n*3//2 for n in size])
                 self.assertEqual((stepped['exit'], stepped['outputs']), (0, unrestricted['outputs']))
+
+    def test_stamped_rolls_fit_what_the_capture_pair_leaves(self):
+        """Every size that is accepted is finished, with its date, or the next one down is made."""
+        heap = json.loads((ROOT/'audit/memory-hardware.json').read_text())['free_heap_bytes']
+        capture = json.loads((ROOT/'audit/capture-build.json').read_text())
+        budget = heap - capture['module_residency']['resident'] - capture['core']['added_occupied'] - 16384
+        with tempfile.TemporaryDirectory(dir=ROOT/'build') as temp, mock.patch.dict(os.environ, FOS_STAMP='1'):
+            x = np.arange(5344, dtype=np.uint16)[None, :]
+            y = np.arange(3950, dtype=np.uint16)[:, None]
+            jobs = {}
+            # 840,000: room for a portrait L only when its passes sum fewer rows.
+            for size, limits in (('1', (0, budget)), ('2', (0, budget, 797584, 840000))):
+                with mock.patch.dict(os.environ, FOS_SIZE=size), ThreadPoolExecutor(4) as pool:
+                    for orientation in (1, 6):
+                        raw = Path(temp)/f'{orientation}.DNG'
+                        if not raw.exists():
+                            write_dng(raw, 127 + (3*(x//2) + 5*(y//2)) % 3500,
+                                      crop=(128, 40, 5184, 3888), orientation=orientation)
+                        for limit in limits:
+                            jobs[orientation, size, limit] = pool.submit(trial, limit, raw)
+            done = {key: job.result()['outputs'] for key, job in jobs.items()}
+        for orientation in (1, 6):
+            medium, large = done[orientation, '1', 0], done[orientation, '2', 0]
+            self.assertEqual(done[orientation, '1', budget], medium)
+            self.assertEqual(done[orientation, '2', budget], medium)
+            self.assertEqual(done[orientation, '2', 797584], medium)
+            self.assertEqual(done[orientation, '2', 840000], large if orientation == 6 else medium)
+            self.assertNotEqual(medium, large)
 
     def test_two_frame_production_grain_against_upstream(self):
         import subprocess
